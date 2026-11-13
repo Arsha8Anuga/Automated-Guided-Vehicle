@@ -7,7 +7,7 @@ namespace AGV.Controller
 {
     /// <summary>
     /// Simulasi sensor fisika pada AGV (Bagian 4 Performa, Bagian 5.3, Bagian 7 IF-05):
-    /// 1. ToF Depan (VL53L0X x3): Physics.BoxCast lebar 30 cm sepanjang obstacle_zone_cm
+    /// 1. ToF Depan (VL53L0X x3): Physics.BoxCast lebar 20 cm sepanjang obstacle_zone_cm
     ///    (35 cm default, otomatis menyusut ke 20 cm saat APPROACH_NODE sesuai PR-16 & FR-44).
     /// 2. Bumper micro switch depan / kiri / kanan (SR-16, SR-27): Physics.OverlapBox tipis di sisi bodi.
     ///    Bumper hanya bereaksi setelah KONTAK; tidak ada radar sapuan putar (dihapus pada revisi 13 Nov).
@@ -26,7 +26,7 @@ namespace AGV.Controller
         public Renderer payloadRenderer;
 
         [Header("1. Sensor ToF Depan (VL53L0X x3 - PR-15, PR-16, FR-44)")]
-        public float tofWidthM = 0.30f; // 30 cm selebar bodi AGV
+        public float tofWidthM = 0.20f; // 20 cm selebar bodi AGV
         public float tofHeightM = 0.16f; // Mencakup tinggi 8-20 cm dari lantai (PR-17)
         public float normalObstacleZoneCm = 35f; // 35 cm zona proteksi normal (PR-15)
         public float approachObstacleZoneCm = 20f; // 20 cm saat mendekati node stasiun (PR-16, FR-44)
@@ -39,7 +39,7 @@ namespace AGV.Controller
 
         [Header("2. Bumper Micro Switch Depan / Kiri / Kanan (SR-16, SR-27)")]
         public float bumperBodyLengthM = 0.30f; // Panjang bodi (sumbu maju); disamakan dengan AGVKinematics saat Start
-        public float bumperBodyWidthM = 0.30f;  // Lebar bodi (sumbu samping)
+        public float bumperBodyWidthM = 0.20f;  // Lebar bodi (sumbu samping)
         public float bumperTravelM = 0.01f;     // Tebal zona kontak di luar permukaan bodi (1 cm)
         public float bumperHeightM = 0.12f;     // Tinggi zona kontak
         public bool isBumperPressed = false;
@@ -130,7 +130,7 @@ namespace AGV.Controller
         }
 
         /// <summary>
-        /// 1. Simulasi ToF Depan (VL53L0X x3): Physics.BoxCast persegi panjang selebar 30 cm
+        /// 1. Simulasi ToF Depan (VL53L0X x3): Physics.BoxCast persegi panjang selebar 20 cm
         /// sepanjang obstacle_zone_cm (35 cm default, menyusut ke 20 cm saat APPROACH_NODE).
         /// </summary>
         public void ScanFrontToF()
@@ -412,7 +412,7 @@ namespace AGV.Controller
 
         private void OnDrawGizmos()
         {
-            // Visualisasi Gizmo Zona ToF Depan (30 cm x 35/20 cm)
+            // Visualisasi Gizmo Zona ToF Depan (20 cm x 35/20 cm)
             float zoneLengthM = (isApproachingTargetNode ? approachObstacleZoneCm : normalObstacleZoneCm) * 0.01f;
             Vector3 frontBumper = transform.position + new Vector3(0f, 0.10f, 0f) + transform.forward * 0.15f;
             Vector3 boxCenter = frontBumper + transform.forward * (zoneLengthM * 0.5f);

@@ -18,7 +18,7 @@ namespace AGV.EditorTools
     /// Menu: Tools -> AGV -> Build Arena & Robot
     /// 1. Menyalin seluruh kontrak JSON dari ../contracts/ ke Assets/StreamingAssets/contracts/
     /// 2. Membangun Arena 2.80 x 2.80 m, 9 Node (A-I), 12 Edge lakban hitam 19 mm, dan 4 Rak Stasiun
-    /// 3. Membangun Robot AGV (0.30 x 0.20 x 0.30 m) lengkap dengan 2 roda tengah Ø 60 mm,
+    /// 3. Membangun Robot AGV (0.30 m panjang x 0.20 m lebar) lengkap dengan 2 roda tengah Ø 60 mm,
     ///    4 ball caster sudut, tray load cell, strip LED keliling, dudukan HP, tombol E-Stop, dan sensor
     /// 4. Memasangkan SimpleMqttClient, DijkstraRouter, AGVStateMachine, dan AGVMqttBridge pada AGV_Robot
     /// 5. Mengatur Main Camera sudut isometrik & Directional Light serta menghubungkan seluruh referensi script.
@@ -188,7 +188,7 @@ namespace AGV.EditorTools
         }
 
         /// <summary>
-        /// Membangun model 3D AGV sesuai CON-03 (0.30 x 0.20 x 0.30 m), 2 roda tengah Ø 60 mm,
+        /// Membangun model 3D AGV sesuai CON-03 (0.30 m panjang x 0.20 m lebar), 2 roda tengah Ø 60 mm,
         /// 4 ball caster sudut, tray atas, strip LED keliling, sensor, serta komponen navigasi & MQTT.
         /// </summary>
         private static GameObject BuildAGVRobotHierarchy(MapLoader mapLoader, ArenaBuilder arenaBuilder)
@@ -205,189 +205,157 @@ namespace AGV.EditorTools
             agvRoot.transform.position = startPos;
             agvRoot.transform.rotation = MapLoader.ArenaThetaDegToRotation(0f);
 
-            // Rigidbody kinematik & BoxCollider utama bodi (0.30 x 0.20 x 0.30 m)
+            // Rigidbody kinematik & BoxCollider utama bodi (0.30 m panjang x 0.20 m lebar)
             Rigidbody rb = agvRoot.AddComponent<Rigidbody>();
             rb.isKinematic = true;
             rb.useGravity = false;
 
             BoxCollider bodyCol = agvRoot.AddComponent<BoxCollider>();
-            bodyCol.center = new Vector3(0f, 0.105f, 0f);
-            bodyCol.size = new Vector3(0.30f, 0.19f, 0.30f);
+            bodyCol.center = new Vector3(0f, 0.09f, 0f);
+            bodyCol.size = new Vector3(0.20f, 0.16f, 0.30f);
 
-            // 1. Sasis Bodi Utama (30 cm lebar X, 16 cm tinggi sasis, 30 cm panjang Z)
-            CreatePrimitiveChild(
-                PrimitiveType.Cube,
-                "Chassis_Body",
-                agvRoot.transform,
-                new Vector3(0f, 0.098f, 0f),
-                new Vector3(0.29f, 0.155f, 0.29f),
-                new Color(0.18f, 0.22f, 0.28f));
+            // Geometri S1: +X kanan, +Y atas, +Z maju; seluruh ukuran dalam meter.
+            Color wood = new Color(0.63f, 0.43f, 0.24f);
+            Color deck = new Color(0.48f, 0.52f, 0.56f);
+            Color metal = new Color(0.70f, 0.74f, 0.78f);
+            Color black = new Color(0.08f, 0.08f, 0.10f);
+            Color red = new Color(0.92f, 0.12f, 0.12f);
+            Color pcb = new Color(0.12f, 0.55f, 0.32f);
 
-            // Bumper depan
-            CreatePrimitiveChild(
-                PrimitiveType.Cube,
-                "Front_Bumper",
-                agvRoot.transform,
-                new Vector3(0f, 0.045f, 0.148f),
-                new Vector3(0.30f, 0.035f, 0.012f),
-                new Color(0.12f, 0.14f, 0.18f));
+            CreatePrimitiveChild(PrimitiveType.Cube, "Base", agvRoot.transform,
+                new Vector3(0f, 0.045f, 0f), new Vector3(0.200f, 0.012f, 0.300f), wood);
+            CreatePrimitiveChild(PrimitiveType.Cube, "Deck_Mid", agvRoot.transform,
+                new Vector3(0f, 0.090f, 0f), new Vector3(0.190f, 0.005f, 0.280f), deck);
+            CreatePrimitiveChild(PrimitiveType.Cube, "Deck_Top", agvRoot.transform,
+                new Vector3(0f, 0.140f, 0f), new Vector3(0.190f, 0.005f, 0.280f), deck);
 
-            // Bumper kiri & kanan (micro switch samping, keputusan 13 Nov). Hanya visual:
-            // deteksi kontak dilakukan AGVSensors.ScanBumpers (Physics.OverlapBox). Tidak ada bumper belakang.
-            CreatePrimitiveChild(
-                PrimitiveType.Cube,
-                "Left_Bumper",
-                agvRoot.transform,
-                new Vector3(-0.148f, 0.045f, 0f),
-                new Vector3(0.012f, 0.035f, 0.28f),
-                new Color(0.12f, 0.14f, 0.18f));
-            CreatePrimitiveChild(
-                PrimitiveType.Cube,
-                "Right_Bumper",
-                agvRoot.transform,
-                new Vector3(0.148f, 0.045f, 0f),
-                new Vector3(0.012f, 0.035f, 0.28f),
-                new Color(0.12f, 0.14f, 0.18f));
+            // Standoff menghubungkan permukaan antar-dek tanpa collider dekoratif.
+            for (int x = -1; x <= 1; x += 2)
+            {
+                for (int z = -1; z <= 1; z += 2)
+                {
+                    string corner = (z > 0 ? "F" : "B") + (x < 0 ? "L" : "R");
+                    CreatePrimitiveChild(PrimitiveType.Cylinder, "Standoff_Mid_" + corner, agvRoot.transform,
+                        new Vector3(x * 0.080f, 0.06925f, z * 0.120f),
+                        new Vector3(0.006f, 0.01825f, 0.006f), metal);
+                    CreatePrimitiveChild(PrimitiveType.Cylinder, "Standoff_Top_" + corner, agvRoot.transform,
+                        new Vector3(x * 0.080f, 0.115f, z * 0.120f),
+                        new Vector3(0.006f, 0.0225f, 0.006f), metal);
+                }
+            }
 
-            // 2. Dua Roda Penggerak Tengah (Diameter 60 mm = 0.060 m, tebal 26 mm = 0.026 m)
-            Transform leftWheelPivot = new GameObject("LeftWheel_Pivot").transform;
+            CreatePrimitiveChild(PrimitiveType.Cube, "Bumper_Front", agvRoot.transform,
+                new Vector3(0f, 0.040f, 0.155f), new Vector3(0.200f, 0.025f, 0.010f), red);
+            CreatePrimitiveChild(PrimitiveType.Cube, "Bumper_Left", agvRoot.transform,
+                new Vector3(-0.105f, 0.040f, 0f), new Vector3(0.010f, 0.025f, 0.220f), red);
+            CreatePrimitiveChild(PrimitiveType.Cube, "Bumper_Right", agvRoot.transform,
+                new Vector3(0.105f, 0.040f, 0f), new Vector3(0.010f, 0.025f, 0.220f), red);
+            // Kontak bumper tetap dibaca oleh OverlapBox pada AGVSensors.
+            CreatePrimitiveChild(PrimitiveType.Cube, "Bumper_Switch_FL", agvRoot.transform,
+                new Vector3(-0.060f, 0.040f, 0.145f), new Vector3(0.012f, 0.006f, 0.010f), black);
+            CreatePrimitiveChild(PrimitiveType.Cube, "Bumper_Switch_FR", agvRoot.transform,
+                new Vector3(0.060f, 0.040f, 0.145f), new Vector3(0.012f, 0.006f, 0.010f), black);
+            CreatePrimitiveChild(PrimitiveType.Cube, "Bumper_Switch_L", agvRoot.transform,
+                new Vector3(-0.095f, 0.040f, 0f), new Vector3(0.010f, 0.006f, 0.012f), black);
+            CreatePrimitiveChild(PrimitiveType.Cube, "Bumper_Switch_R", agvRoot.transform,
+                new Vector3(0.095f, 0.040f, 0f), new Vector3(0.010f, 0.006f, 0.012f), black);
+
+            // Roda sementara di dalam base; motor sepanjang X terpisah dari roda.
+            Transform leftWheelPivot = new GameObject("Wheel_L").transform;
             leftWheelPivot.SetParent(agvRoot.transform, false);
-            leftWheelPivot.localPosition = new Vector3(-0.135f, 0.030f, 0f);
-
-            GameObject leftWheelMesh = CreatePrimitiveChild(
-                PrimitiveType.Cylinder,
-                "LeftWheel_Mesh",
-                leftWheelPivot,
-                Vector3.zero,
-                new Vector3(0.060f, 0.013f, 0.060f),
-                new Color(0.10f, 0.10f, 0.12f));
+            leftWheelPivot.localPosition = new Vector3(-0.075f, 0.030f, 0f);
+            GameObject leftWheelMesh = CreatePrimitiveChild(PrimitiveType.Cylinder, "Wheel_L_Mesh",
+                leftWheelPivot, Vector3.zero, new Vector3(0.060f, 0.010f, 0.060f), black);
             leftWheelMesh.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
 
-            Transform rightWheelPivot = new GameObject("RightWheel_Pivot").transform;
+            Transform rightWheelPivot = new GameObject("Wheel_R").transform;
             rightWheelPivot.SetParent(agvRoot.transform, false);
-            rightWheelPivot.localPosition = new Vector3(0.135f, 0.030f, 0f);
-
-            GameObject rightWheelMesh = CreatePrimitiveChild(
-                PrimitiveType.Cylinder,
-                "RightWheel_Mesh",
-                rightWheelPivot,
-                Vector3.zero,
-                new Vector3(0.060f, 0.013f, 0.060f),
-                new Color(0.10f, 0.10f, 0.12f));
+            rightWheelPivot.localPosition = new Vector3(0.075f, 0.030f, 0f);
+            GameObject rightWheelMesh = CreatePrimitiveChild(PrimitiveType.Cylinder, "Wheel_R_Mesh",
+                rightWheelPivot, Vector3.zero, new Vector3(0.060f, 0.010f, 0.060f), black);
             rightWheelMesh.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
 
-            // 3. Empat Ball Caster Sudut (Diameter 18 mm = 0.018 m)
+            CreatePrimitiveChild(PrimitiveType.Cube, "Motor_L", agvRoot.transform,
+                new Vector3(-0.040f, 0.030f, 0f), new Vector3(0.034f, 0.010f, 0.012f), metal);
+            CreatePrimitiveChild(PrimitiveType.Cube, "Motor_R", agvRoot.transform,
+                new Vector3(0.040f, 0.030f, 0f), new Vector3(0.034f, 0.010f, 0.012f), metal);
+
+            string[] casterNames = { "Caster_FL", "Caster_FR", "Caster_BL", "Caster_BR" };
             Vector3[] casterOffsets =
             {
-                new Vector3(-0.115f, 0.009f,  0.115f),
-                new Vector3( 0.115f, 0.009f,  0.115f),
-                new Vector3(-0.115f, 0.009f, -0.115f),
-                new Vector3( 0.115f, 0.009f, -0.115f)
+                new Vector3(-0.075f, 0.010f, 0.125f),
+                new Vector3(0.075f, 0.010f, 0.125f),
+                new Vector3(-0.075f, 0.010f, -0.125f),
+                new Vector3(0.075f, 0.010f, -0.125f)
             };
             for (int i = 0; i < casterOffsets.Length; i++)
             {
-                CreatePrimitiveChild(
-                    PrimitiveType.Sphere,
-                    $"BallCaster_{i + 1}",
-                    agvRoot.transform,
-                    casterOffsets[i],
-                    new Vector3(0.018f, 0.018f, 0.018f),
-                    new Color(0.70f, 0.74f, 0.78f));
+                CreatePrimitiveChild(PrimitiveType.Sphere, casterNames[i], agvRoot.transform,
+                    casterOffsets[i], Vector3.one * 0.020f, metal);
             }
 
-            // 4. Strip Lampu LED Status Keliling Bodi (IF-32: Hijau / Kuning / Merah)
-            Transform ledRoot = new GameObject("Perimeter_LED_Strip").transform;
-            ledRoot.SetParent(agvRoot.transform, false);
+            CreatePrimitiveChild(PrimitiveType.Cube, "Load_Cell", agvRoot.transform,
+                new Vector3(0f, 0.145f, 0f), new Vector3(0.012f, 0.005f, 0.060f), metal);
+            GameObject tray = CreatePrimitiveChild(PrimitiveType.Cube, "Tray", agvRoot.transform,
+                new Vector3(0f, 0.150f, 0f), new Vector3(0.190f, 0.005f, 0.280f), deck);
+            // Bibir setinggi 10 mm dari permukaan tray, dengan parent berskala satu.
+            Transform trayRim = new GameObject("Tray_Rim").transform;
+            trayRim.SetParent(agvRoot.transform, false);
+            CreatePrimitiveChild(PrimitiveType.Cube, "Tray_Lip_F", trayRim,
+                new Vector3(0f, 0.1575f, 0.138f), new Vector3(0.190f, 0.010f, 0.004f), deck);
+            CreatePrimitiveChild(PrimitiveType.Cube, "Tray_Lip_B", trayRim,
+                new Vector3(0f, 0.1575f, -0.138f), new Vector3(0.190f, 0.010f, 0.004f), deck);
+            CreatePrimitiveChild(PrimitiveType.Cube, "Tray_Lip_L", trayRim,
+                new Vector3(-0.093f, 0.1575f, 0f), new Vector3(0.004f, 0.010f, 0.272f), deck);
+            CreatePrimitiveChild(PrimitiveType.Cube, "Tray_Lip_R", trayRim,
+                new Vector3(0.093f, 0.1575f, 0f), new Vector3(0.004f, 0.010f, 0.272f), deck);
 
-            Color initGreen = new Color(0.10f, 0.92f, 0.28f);
-            GameObject ledFront = CreatePrimitiveChild(
-                PrimitiveType.Cube, "LED_Front", ledRoot,
-                new Vector3(0f, 0.155f, 0.148f), new Vector3(0.295f, 0.012f, 0.008f), initGreen, true);
-            GameObject ledBack = CreatePrimitiveChild(
-                PrimitiveType.Cube, "LED_Back", ledRoot,
-                new Vector3(0f, 0.155f, -0.148f), new Vector3(0.295f, 0.012f, 0.008f), initGreen, true);
-            GameObject ledLeft = CreatePrimitiveChild(
-                PrimitiveType.Cube, "LED_Left", ledRoot,
-                new Vector3(-0.148f, 0.155f, 0f), new Vector3(0.008f, 0.012f, 0.295f), initGreen, true);
-            GameObject ledRight = CreatePrimitiveChild(
-                PrimitiveType.Cube, "LED_Right", ledRoot,
-                new Vector3(0.148f, 0.155f, 0f), new Vector3(0.008f, 0.012f, 0.295f), initGreen, true);
-
-            Renderer[] ledRenderers =
-            {
-                ledFront.GetComponent<Renderer>(),
-                ledBack.GetComponent<Renderer>(),
-                ledLeft.GetComponent<Renderer>(),
-                ledRight.GetComponent<Renderer>()
-            };
-
-            // 5. Tray Atas Load Cell (Tinggi permukaan 20 cm = 0.20 m) + Visual Payload Box
-            CreatePrimitiveChild(
-                PrimitiveType.Cube,
-                "Top_LoadCell_Tray",
-                agvRoot.transform,
-                new Vector3(0f, 0.19f, -0.015f),
-                new Vector3(0.26f, 0.02f, 0.22f),
-                new Color(0.28f, 0.33f, 0.40f));
-
-            GameObject payloadVisual = CreatePrimitiveChild(
-                PrimitiveType.Cube,
-                "PayloadBox_Visual",
-                agvRoot.transform,
-                new Vector3(0f, 0.26f, -0.015f),
-                new Vector3(0.18f, 0.12f, 0.16f),
-                new Color(0.20f, 0.58f, 0.92f));
+            GameObject payloadVisual = CreatePrimitiveChild(PrimitiveType.Cube, "PayloadBox_Visual",
+                agvRoot.transform, new Vector3(0f, 0.2125f, 0f),
+                new Vector3(0.150f, 0.120f, 0.160f), new Color(0.20f, 0.58f, 0.92f));
             payloadVisual.SetActive(false);
 
-            // 6. Dudukan Miring HP Android (Kontroler Utama / HMI) & Tombol Jamur Merah E-Stop
-            GameObject phoneMount = CreatePrimitiveChild(
-                PrimitiveType.Cube,
-                "AndroidPhone_HMI",
-                agvRoot.transform,
-                new Vector3(-0.05f, 0.205f, 0.115f),
-                new Vector3(0.12f, 0.01f, 0.065f),
-                new Color(0.08f, 0.12f, 0.20f));
+            CreatePrimitiveChild(PrimitiveType.Cylinder, "EStop", agvRoot.transform,
+                new Vector3(-0.070f, 0.160f, -0.120f), new Vector3(0.022f, 0.005f, 0.022f), red);
+            GameObject phoneMount = CreatePrimitiveChild(PrimitiveType.Cube, "Phone_Mount",
+                agvRoot.transform, new Vector3(0f, 0.165f, -0.110f),
+                new Vector3(0.080f, 0.010f, 0.165f), black);
             phoneMount.transform.localRotation = Quaternion.Euler(25f, 0f, 0f);
 
-            CreatePrimitiveChild(
-                PrimitiveType.Cylinder,
-                "EStop_Mushroom_Button",
-                agvRoot.transform,
-                new Vector3(0.095f, 0.205f, 0.115f),
-                new Vector3(0.036f, 0.014f, 0.036f),
-                new Color(0.92f, 0.12f, 0.12f));
-
-            // 7. Visualisasi Sensor ToF Depan (3x VL53L0X), RFID Reader, & Line Sensor Array
-            Transform sensorGroup = new GameObject("Sensors_Group").transform;
-            sensorGroup.SetParent(agvRoot.transform, false);
-
-            float[] tofXOffsets = { -0.11f, 0f, 0.11f };
-            for (int i = 0; i < tofXOffsets.Length; i++)
+            CreatePrimitiveChild(PrimitiveType.Cube, "IR_Array", agvRoot.transform,
+                new Vector3(0f, 0.008f, 0.130f), new Vector3(0.105f, 0.006f, 0.015f), black);
+            for (int i = 0; i < 8; i++)
             {
-                CreatePrimitiveChild(
-                    PrimitiveType.Cube,
-                    $"ToF_VL53L0X_{i + 1}",
-                    sensorGroup,
-                    new Vector3(tofXOffsets[i], 0.09f, 0.148f),
-                    new Vector3(0.024f, 0.016f, 0.008f),
-                    new Color(0.15f, 0.75f, 0.95f));
+                CreatePrimitiveChild(PrimitiveType.Cube, "IR_Channel_" + (i + 1), agvRoot.transform,
+                    new Vector3((i - 3.5f) * 0.0127f, 0.0045f, 0.130f),
+                    new Vector3(0.006f, 0.001f, 0.006f), pcb);
             }
+            string[] tofNames = { "ToF_L", "ToF_C", "ToF_R" };
+            for (int i = 0; i < 3; i++)
+            {
+                CreatePrimitiveChild(PrimitiveType.Cube, tofNames[i], agvRoot.transform,
+                    new Vector3((i - 1) * 0.060f, 0.060f, 0.150f),
+                    new Vector3(0.025f, 0.011f, 0.004f), pcb);
+            }
+            CreatePrimitiveChild(PrimitiveType.Cube, "RFID_RC522", agvRoot.transform,
+                new Vector3(0f, 0.030f, 0f), new Vector3(0.040f, 0.003f, 0.060f), pcb);
 
-            CreatePrimitiveChild(
-                PrimitiveType.Cube,
-                "RFID_Reader_RC522",
-                sensorGroup,
-                new Vector3(0f, 0.022f, 0f),
-                new Vector3(0.06f, 0.006f, 0.04f),
-                new Color(0.12f, 0.55f, 0.32f));
-
-            CreatePrimitiveChild(
-                PrimitiveType.Cube,
-                "IR_LineSensor_Array8",
-                sensorGroup,
-                new Vector3(0f, 0.020f, 0.125f),
-                new Vector3(0.12f, 0.006f, 0.018f),
-                new Color(0.85f, 0.65f, 0.15f));
+            // Delapan LED IF-32 tetap dikendalikan melalui statusLedRenderers.
+            Vector3[] ledPositions =
+            {
+                new Vector3(-0.060f, 0.145f, 0.137f), new Vector3(0.060f, 0.145f, 0.137f),
+                new Vector3(0.092f, 0.145f, 0.070f), new Vector3(0.092f, 0.145f, -0.070f),
+                new Vector3(0.060f, 0.145f, -0.137f), new Vector3(-0.060f, 0.145f, -0.137f),
+                new Vector3(-0.092f, 0.145f, -0.070f), new Vector3(-0.092f, 0.145f, 0.070f)
+            };
+            Renderer[] ledRenderers = new Renderer[8];
+            for (int i = 0; i < ledPositions.Length; i++)
+            {
+                GameObject led = CreatePrimitiveChild(PrimitiveType.Sphere, "LED_" + (i + 1),
+                    agvRoot.transform, ledPositions[i], Vector3.one * 0.005f,
+                    new Color(0.10f, 0.92f, 0.28f), true);
+                ledRenderers[i] = led.GetComponent<Renderer>();
+            }
 
             // 8. Pasang & hubungkan seluruh komponen Fisika, Navigasi, State Machine, dan MQTT
             AGVSensors sensors = agvRoot.AddComponent<AGVSensors>();
@@ -403,6 +371,9 @@ namespace AGV.EditorTools
             sensors.payloadVisualObject = payloadVisual;
             sensors.payloadRenderer = payloadVisual.GetComponent<Renderer>();
 
+            // Nilai geometri sementara; wheelTrackM tetap dapat diubah di Inspector.
+            kinematics.bodyWidthM = 0.20f;
+            kinematics.wheelTrackM = 0.15f;
             kinematics.mapLoader = mapLoader;
             kinematics.arenaBuilder = arenaBuilder;
             kinematics.sensors = sensors;
