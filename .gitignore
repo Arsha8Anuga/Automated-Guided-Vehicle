@@ -1,0 +1,32 @@
+# --- Unity (unity-sim/) ---
+unity-sim/Library/
+unity-sim/Logs/
+unity-sim/Temp/
+unity-sim/UserSettings/
+unity-sim/obj/
+unity-sim/Build/
+unity-sim/Builds/
+*.csproj
+*.sln
+
+# --- Python (server/backend/) ---
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# --- Node / Vite (server/frontend/) ---
+node_modules/
+dist/
+*.tsbuildinfo
+
+# --- Firmware (PlatformIO) ---
+.pio/
+
+# --- Rahasia & berkas lokal ---
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

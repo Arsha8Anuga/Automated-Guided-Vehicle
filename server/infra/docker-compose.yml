@@ -1,0 +1,52 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: agv-mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/acl.conf:/mosquitto/config/acl.conf:ro
+      - ./mosquitto/passwd:/mosquitto/config/passwd:rw
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        mkdir -p /tmp/mosquitto_cfg
+        tr -d '\r' < /mosquitto/config/mosquitto.conf | sed 's|/mosquitto/config/|/tmp/mosquitto_cfg/|g' > /tmp/mosquitto_cfg/mosquitto.conf
+        tr -d '\r' < /mosquitto/config/acl.conf > /tmp/mosquitto_cfg/acl.conf
+        mosquitto_passwd -b -c /tmp/mosquitto_cfg/passwd backend backend123
+        mosquitto_passwd -b /tmp/mosquitto_cfg/passwd hp hp123
+        mosquitto_passwd -b /tmp/mosquitto_cfg/passwd esp32 esp32123
+        mosquitto_passwd -b /tmp/mosquitto_cfg/passwd sim sim123
+        cp /tmp/mosquitto_cfg/passwd /mosquitto/config/passwd 2>/dev/null || true
+        chown -R mosquitto:mosquitto /tmp/mosquitto_cfg /mosquitto/data /mosquitto/log
+        chmod 0700 /tmp/mosquitto_cfg/passwd /tmp/mosquitto_cfg/acl.conf
+        exec /usr/sbin/mosquitto -c /tmp/mosquitto_cfg/mosquitto.conf
+    networks:
+      - agv_net
+
+  mongodb:
+    image: mongo:7.0
+    container_name: agv-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: agv_kelompok1
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - agv_net
+
+volumes:
+  mosquitto_data:
+  mosquitto_log:
+  mongodb_data:
+
+networks:
+  agv_net:
+    driver: bridge

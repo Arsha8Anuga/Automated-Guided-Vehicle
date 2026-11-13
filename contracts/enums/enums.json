@@ -1,0 +1,281 @@
+{
+  "contract_version": "1.1.0",
+  "modes": [
+    "AUTO",
+    "SEMI_AUTO",
+    "MANUAL",
+    "MAINTENANCE"
+  ],
+  "severities": [
+    "INFO",
+    "WARNING",
+    "CRITICAL"
+  ],
+  "agv_states": [
+    "BOOT",
+    "POSE_UNKNOWN",
+    "VERIFY_POSE",
+    "IDLE",
+    "MOVING",
+    "AT_STATION",
+    "WAIT_OBSTACLE",
+    "WAIT_DECISION",
+    "PAUSED",
+    "SAFE_STOP",
+    "E_STOP",
+    "FAULT",
+    "LOW_BATTERY",
+    "CHARGING"
+  ],
+  "agv_substates": [
+    "EDGE_CHECK",
+    "FOLLOW_LINE",
+    "APPROACH_NODE",
+    "AT_NODE",
+    "TURNING",
+    "RETURNING",
+    "MANUAL_DRIVE",
+    "LOADING",
+    "UNLOADING"
+  ],
+  "stm_states": [
+    "INIT",
+    "DISABLED",
+    "RUN",
+    "RAMP_STOP",
+    "LOCKED",
+    "FAULT",
+    "ESTOP"
+  ],
+  "esp_states": [
+    "STARTUP",
+    "NORMAL",
+    "HP_LOST",
+    "STM_LOST",
+    "HP_RESTART"
+  ],
+  "mission_statuses": [
+    "CREATED",
+    "QUEUED",
+    "DISPATCHED",
+    "ACCEPTED",
+    "TO_PICKUP",
+    "LOADING",
+    "TO_DROPOFF",
+    "UNLOADING",
+    "WAIT_DECISION",
+    "COMPLETED",
+    "FAILED",
+    "CANCELLED"
+  ],
+  "wo_statuses": [
+    "DRAFT",
+    "RELEASED",
+    "IN_PROGRESS",
+    "COMPLETED",
+    "CANCELLED"
+  ],
+  "alarm_codes": {
+    "E_STOP": {
+      "severity": "CRITICAL",
+      "source": "STM32",
+      "requirement": "SR-10"
+    },
+    "CMD_TIMEOUT": {
+      "severity": "CRITICAL",
+      "source": "STM32",
+      "requirement": "SR-11"
+    },
+    "HP_HEARTBEAT_LOST": {
+      "severity": "CRITICAL",
+      "source": "ESP32",
+      "requirement": "SR-12"
+    },
+    "STM_HANG": {
+      "severity": "CRITICAL",
+      "source": "ESP32",
+      "requirement": "SR-13"
+    },
+    "OBSTACLE": {
+      "severity": "WARNING",
+      "source": "STM32",
+      "requirement": "SR-15"
+    },
+    "BUMPER": {
+      "severity": "CRITICAL",
+      "source": "STM32",
+      "requirement": "SR-16, SR-27",
+      "data": {
+        "side": ["FRONT", "LEFT", "RIGHT", "UNKNOWN"]
+      },
+      "note": "v1.1: payload alarm membawa data.side (sisi bumper yang tertekan)"
+    },
+    "TRAY_LIMIT": {
+      "severity": "CRITICAL",
+      "source": "STM32",
+      "requirement": "SR-17",
+      "deprecated": true,
+      "note": "Tidak dipakai (FR-16 ditunda, tidak ada sensor limit tray); kode dipertahankan agar data lama tetap terbaca"
+    },
+    "OVERWEIGHT": {
+      "severity": "WARNING",
+      "source": "STM32",
+      "requirement": "SR-18"
+    },
+    "BATTERY_WARN": {
+      "severity": "WARNING",
+      "source": "STM32",
+      "requirement": "SR-19"
+    },
+    "BATTERY_LOW": {
+      "severity": "WARNING",
+      "source": "STM32",
+      "requirement": "SR-19"
+    },
+    "BATTERY_CRIT": {
+      "severity": "CRITICAL",
+      "source": "STM32",
+      "requirement": "SR-19"
+    },
+    "MOTOR_OVERCURRENT": {
+      "severity": "CRITICAL",
+      "source": "STM32",
+      "requirement": "SR-20"
+    },
+    "TEMP_WARN": {
+      "severity": "WARNING",
+      "source": "STM32",
+      "requirement": "SR-21"
+    },
+    "TEMP_CRIT": {
+      "severity": "CRITICAL",
+      "source": "STM32",
+      "requirement": "SR-21"
+    },
+    "SENSOR_FAULT": {
+      "severity": "CRITICAL",
+      "source": "STM32",
+      "requirement": "SR-22"
+    },
+    "ENCODER_MISMATCH": {
+      "severity": "CRITICAL",
+      "source": "STM32",
+      "requirement": "SR-23"
+    },
+    "LINE_LOST": {
+      "severity": "CRITICAL",
+      "source": "STM32",
+      "requirement": "SR-24"
+    },
+    "RFID_MISMATCH": {
+      "severity": "WARNING",
+      "source": "HP",
+      "requirement": "SR-25"
+    },
+    "LIFTED": {
+      "severity": "CRITICAL",
+      "source": "STM32",
+      "requirement": "SR-26"
+    },
+    "SCADA_LINK_LOST": {
+      "severity": "CRITICAL",
+      "source": "HP / ESP32",
+      "requirement": "SR-29"
+    },
+    "NO_ROUTE": {
+      "severity": "WARNING",
+      "source": "HP",
+      "requirement": "FR-21"
+    },
+    "MAP_MISMATCH": {
+      "severity": "WARNING",
+      "source": "Backend",
+      "requirement": "IF-21"
+    },
+    "PAYLOAD_LOST": {
+      "severity": "CRITICAL",
+      "source": "STM32",
+      "requirement": "FR-04a"
+    },
+    "POSE_UNKNOWN": {
+      "severity": "WARNING",
+      "source": "HP",
+      "requirement": "FR-32, FR-34"
+    },
+    "CHARGER_CONNECTED": {
+      "severity": "INFO",
+      "source": "STM32",
+      "requirement": "Keputusan 28 Okt",
+      "note": "v1.1: perintah gerak ditolak saat charger tercolok (state CHARGING, motor dikunci firmware)"
+    }
+  },
+  "bumper_sides": [
+    "FRONT",
+    "LEFT",
+    "RIGHT",
+    "UNKNOWN"
+  ],
+  "data_sources": [
+    "real",
+    "sim"
+  ],
+  "cmd_types": [
+    "start",
+    "pause",
+    "resume",
+    "stop",
+    "reset_fault",
+    "set_mode",
+    "set_pose",
+    "confirm_loaded",
+    "confirm_unloaded",
+    "decision",
+    "cancel_mission",
+    "queue_set",
+    "queue_append",
+    "queue_clear",
+    "manual_vel",
+    "shutdown_hp",
+    "learn_node",
+    "set_param"
+  ],
+  "decision_choices": [
+    "WAIT",
+    "RETURN_ORIGIN",
+    "CANCEL_STAY",
+    "MANUAL"
+  ],
+  "cancel_follow_ups": [
+    "UNLOAD_AT",
+    "NEAREST_NODE",
+    "RETURN_ORIGIN"
+  ],
+  "cmd_ack_results": [
+    "accepted",
+    "rejected",
+    "done"
+  ],
+  "map_ack_results": [
+    "LOADED",
+    "REJECTED"
+  ],
+  "event_types": [
+    "node_reached",
+    "rfid_read",
+    "edge_blocked_detected",
+    "payload_removed",
+    "reroute",
+    "pose_set",
+    "node_learned"
+  ],
+  "user_roles": [
+    "viewer",
+    "operator",
+    "engineer"
+  ],
+  "param_classes": [
+    "O",
+    "S",
+    "A"
+  ]
+}

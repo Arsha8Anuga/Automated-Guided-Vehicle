@@ -1,0 +1,346 @@
+{
+  "contract_version": "1.1.0",
+  "envelope": {
+    "v": 1,
+    "ts": "epoch_ms_utc (int64)",
+    "seq": "monotonic_counter_per_sender_per_topic (int)",
+    "src": "hp | esp | stm | mes | scada | backend",
+    "source": "real | sim (v1.1; bila tidak ada dianggap real, kecuali topik berprefix sim/1)"
+  },
+  "simulator": {
+    "topic_prefix": {
+      "agv/1": "Simulator Unity menggantikan AGV fisik yang belum ada",
+      "sim/1": "Simulator berjalan berdampingan dengan AGV fisik; seluruh topik agv/1/... dicerminkan menjadi sim/1/..."
+    },
+    "account": "sim",
+    "acl": ["readwrite sim/#", "read arena/#"],
+    "rules": [
+      "Setiap payload dari simulator membawa \"source\": \"sim\"",
+      "Backend menyimpan source di setiap dokumen dan menghitung KPI per source; data real dan sim tidak pernah dicampur",
+      "Simulator adalah acuan teoretis tanpa noise"
+    ]
+  },
+  "topics": [
+    {
+      "topic": "agv/1/telemetry",
+      "direction": "AGV -> server",
+      "qos": 0,
+      "retain": false,
+      "frequency": "5-10 Hz",
+      "description": "Pose, kecepatan, baterai, payload, suhu, rute aktif, dan RSSI. v1.1: source (real/sim) dan blok power (opsional; rails_a dari shunt R005 dibulatkan 0,01 A; vmot_l/vmot_r bergantung OPEN-21, bila ditolak kirim vmot gabungan)",
+      "example_payload": {
+        "v": 1,
+        "ts": 1791371400123,
+        "seq": 4182,
+        "src": "hp",
+        "source": "real",
+        "state": "MOVING",
+        "substate": "FOLLOW_LINE",
+        "stm_state": "RUN",
+        "mode": "AUTO",
+        "mission_id": "M-0007",
+        "step": "TO_DROPOFF",
+        "pose": {
+          "node": null,
+          "edge": ["B", "C"],
+          "s_cm": 42.5,
+          "x_cm": 182.5,
+          "y_cm": 40.0,
+          "theta_deg": 0.0
+        },
+        "vel": {
+          "v_mms": 120,
+          "w_mrads": 0
+        },
+        "battery": {
+          "soc": 0.78,
+          "v": 13.18,
+          "i_a": 0.92,
+          "level": "OK"
+        },
+        "power": {
+          "vbat_v": 13.18,
+          "ibat_a": 0.92,
+          "cells_v": [3.29, 3.30, 3.28, 3.31],
+          "rails_a": {
+            "vmot_l": 0.21,
+            "vmot_r": 0.19,
+            "v5": 0.35,
+            "v5_esp": 0.12,
+            "v3v3": 0.08,
+            "vhp": 0.60,
+            "chg": 0.0
+          }
+        },
+        "payload": {
+          "present": true,
+          "weight_g": 840
+        },
+        "temp_c": {
+          "driver": 41.2,
+          "battery": 33.0
+        },
+        "route": ["B", "C"],
+        "rssi_dbm": -58
+      }
+    },
+    {
+      "topic": "agv/1/status",
+      "direction": "AGV -> server",
+      "qos": 1,
+      "retain": true,
+      "frequency": "saat berubah + 1 Hz",
+      "description": "State, mode, kesiapan (ready), validitas pose, versi peta, alarm aktif, dan versi firmware",
+      "example_payload": {
+        "v": 1,
+        "ts": 1791371399000,
+        "seq": 91,
+        "src": "hp",
+        "state": "MOVING",
+        "mode": "AUTO",
+        "ready": false,
+        "pose_valid": true,
+        "map_version": 1,
+        "active_alarms": ["BATTERY_WARN"],
+        "fw": {
+          "stm": "0.4.1",
+          "esp": "0.3.0",
+          "hp": "0.5.2"
+        }
+      }
+    },
+    {
+      "topic": "agv/1/conn/hp",
+      "direction": "AGV -> server",
+      "qos": 1,
+      "retain": true,
+      "frequency": "LWT / saat koneksi berubah",
+      "description": "Status koneksi MQTT HP agent (Last Will = offline, keep-alive 2 s)",
+      "example_payload": {
+        "v": 1,
+        "ts": 1791371390000,
+        "seq": 1,
+        "src": "hp",
+        "status": "online"
+      }
+    },
+    {
+      "topic": "agv/1/conn/esp",
+      "direction": "AGV -> server",
+      "qos": 1,
+      "retain": true,
+      "frequency": "LWT / saat koneksi berubah",
+      "description": "Status koneksi MQTT ESP32 supervisor (Last Will = offline, keep-alive 2 s)",
+      "example_payload": {
+        "v": 1,
+        "ts": 1791371390000,
+        "seq": 1,
+        "src": "esp",
+        "status": "online"
+      }
+    },
+    {
+      "topic": "agv/1/supervisor",
+      "direction": "ESP32 -> server",
+      "qos": 1,
+      "retain": false,
+      "frequency": "1 Hz",
+      "description": "Status supervisi independen ESP32: hp_alive, stm_alive, safe_ok, dan tegangan baterai",
+      "example_payload": {
+        "v": 1,
+        "ts": 1791371400000,
+        "seq": 120,
+        "src": "esp",
+        "esp_state": "NORMAL",
+        "hp_alive": true,
+        "stm_alive": true,
+        "safe_ok": true,
+        "v_baterai": 13.2
+      }
+    },
+    {
+      "topic": "agv/1/event",
+      "direction": "AGV -> server",
+      "qos": 1,
+      "retain": false,
+      "frequency": "saat terjadi",
+      "description": "Event diskrit AGV: node_reached, rfid_read, edge_blocked_detected, payload_removed, reroute, pose_set, node_learned",
+      "example_payload": {
+        "v": 1,
+        "ts": 1791371402000,
+        "seq": 44,
+        "src": "hp",
+        "event": "node_reached",
+        "data": {
+          "node": "B",
+          "rfid_uid": "04A1B2C3",
+          "mission_id": "M-0007",
+          "elapsed_edge_s": 5.2
+        }
+      }
+    },
+    {
+      "topic": "agv/1/alarm",
+      "direction": "AGV -> server",
+      "qos": 1,
+      "retain": false,
+      "frequency": "saat berubah",
+      "description": "Notifikasi alarm aktif atau pulih dari STM32, ESP32, atau HP agent. v1.1: alarm BUMPER membawa data.side (FRONT | LEFT | RIGHT | UNKNOWN)",
+      "example_payload": {
+        "v": 1,
+        "ts": 1791371600000,
+        "seq": 8,
+        "src": "stm",
+        "alarm_id": "A-000123",
+        "code": "OBSTACLE",
+        "severity": "WARNING",
+        "active": true,
+        "data": {
+          "edge": ["E", "H"],
+          "distance_cm": 28
+        }
+      }
+    },
+    {
+      "topic": "agv/1/mission",
+      "direction": "server -> AGV",
+      "qos": 1,
+      "retain": false,
+      "frequency": "saat dispatch",
+      "description": "Penugasan mission transport baru dari modul MES ke AGV. payload_max_g default 1000 g (usulan OPEN-18, belum final); berat di atasnya memicu alarm OVERWEIGHT",
+      "example_payload": {
+        "v": 1,
+        "ts": 1791371300000,
+        "seq": 12,
+        "src": "mes",
+        "mission_id": "M-0007",
+        "wo_id": "WO-002",
+        "unit": 1,
+        "from": "A",
+        "to": "C",
+        "payload_max_g": 1000,
+        "map_version": 1
+      }
+    },
+    {
+      "topic": "agv/1/mission/status",
+      "direction": "AGV -> server",
+      "qos": 1,
+      "retain": false,
+      "frequency": "saat berubah",
+      "description": "Laporan perubahan tahap mission beserta rute aktif atau alasan kegagalan",
+      "example_payload": {
+        "v": 1,
+        "ts": 1791371301500,
+        "seq": 55,
+        "src": "hp",
+        "mission_id": "M-0007",
+        "status": "ACCEPTED",
+        "route": ["A", "B", "C"],
+        "reason": null
+      }
+    },
+    {
+      "topic": "agv/1/cmd",
+      "direction": "server -> AGV",
+      "qos": 1,
+      "retain": false,
+      "frequency": "saat perintah",
+      "description": "Perintah supervisory/kontrol dari operator atau engineer melalui SCADA",
+      "example_payload": {
+        "v": 1,
+        "ts": 1791371500000,
+        "seq": 30,
+        "src": "scada",
+        "cmd_id": "C-01HF8",
+        "type": "pause",
+        "args": {},
+        "by": "operator1"
+      }
+    },
+    {
+      "topic": "agv/1/cmd/ack",
+      "direction": "AGV -> server",
+      "qos": 1,
+      "retain": false,
+      "frequency": "per perintah",
+      "description": "Konfirmasi penerimaan atau penyelesaian perintah (accepted / rejected / done)",
+      "example_payload": {
+        "v": 1,
+        "ts": 1791371500180,
+        "seq": 77,
+        "src": "hp",
+        "cmd_id": "C-01HF8",
+        "result": "done",
+        "reason": null
+      }
+    },
+    {
+      "topic": "arena/edges",
+      "direction": "server -> AGV",
+      "qos": 1,
+      "retain": true,
+      "frequency": "saat berubah",
+      "description": "Status blokir seluruh edge pada versi peta aktif (Single Source of Truth untuk routing)",
+      "example_payload": {
+        "v": 1,
+        "ts": 1791371605000,
+        "seq": 19,
+        "src": "backend",
+        "map_version": 1,
+        "edges": [
+          {
+            "id": "E-H",
+            "blocked": true,
+            "source": "DETECTED",
+            "urgent": false,
+            "repeat_count": 1,
+            "reopen_at_ts": 1791371635000
+          }
+        ]
+      }
+    },
+    {
+      "topic": "arena/map",
+      "direction": "server -> AGV",
+      "qos": 1,
+      "retain": true,
+      "frequency": "saat versi baru",
+      "description": "Publikasi peta arena lengkap beserta map_version dan sidik jari sha256",
+      "example_payload": {
+        "v": 1,
+        "ts": 1791372000000,
+        "seq": 3,
+        "src": "backend",
+        "map_version": 1,
+        "sha256": "9f2c8d1e4a7b3c5f6e0d2a1b9c8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e",
+        "state": "ACTIVE",
+        "map": {
+          "map_version": 1,
+          "units": "cm",
+          "origin": "kiri-bawah",
+          "nodes": [],
+          "edges": []
+        }
+      }
+    },
+    {
+      "topic": "agv/1/map/ack",
+      "direction": "AGV -> server",
+      "qos": 1,
+      "retain": false,
+      "frequency": "per versi peta",
+      "description": "Konfirmasi validasi dan pemuatan peta baru oleh HP agent (LOADED / REJECTED)",
+      "example_payload": {
+        "v": 1,
+        "ts": 1791372001200,
+        "seq": 61,
+        "src": "hp",
+        "map_version": 1,
+        "sha256": "9f2c8d1e4a7b3c5f6e0d2a1b9c8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e",
+        "result": "LOADED",
+        "reason": null
+      }
+    }
+  ]
+}

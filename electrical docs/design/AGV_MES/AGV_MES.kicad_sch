@@ -1,0 +1,308 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "9.0")
+	(uuid "af3829d6-b257-4224-97dd-38e3317fe366")
+	(paper "A4")
+	(lib_symbols)
+	(sheet
+		(at 86.36 24.13)
+		(size 60.96 29.21)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "47613ed9-f016-46ea-88a6-bb36f088a6d5")
+		(property "Sheetname" "POWER SWITCH"
+			(at 86.36 23.4184 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power_line_2.kicad_sch"
+			(at 86.36 53.9246 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "AGV_MES"
+				(path "/af3829d6-b257-4224-97dd-38e3317fe366"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 156.21 63.5)
+		(size 60.96 29.21)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "4a1d3c52-6f0e-4d8a-9b31-5c2e7f1a0b01")
+		(property "Sheetname" "SENSOR"
+			(at 156.21 62.7884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "sensor.kicad_sch"
+			(at 156.21 93.2946 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "AGV_MES"
+				(path "/af3829d6-b257-4224-97dd-38e3317fe366"
+					(page "9")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 22.86 102.87)
+		(size 60.96 29.21)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "4a1d3c52-6f0e-4d8a-9b31-5c2e7f1a0b02")
+		(property "Sheetname" "HOUSEKEEPING"
+			(at 22.86 102.1584 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "housekeeping.kicad_sch"
+			(at 22.86 132.6646 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "AGV_MES"
+				(path "/af3829d6-b257-4224-97dd-38e3317fe366"
+					(page "10")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 86.36 63.5)
+		(size 60.96 29.21)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "70a22c72-7cc0-4ffb-a049-f1fa3ec6bc1d")
+		(property "Sheetname" "Actuator"
+			(at 86.36 62.7884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "actuator.kicad_sch"
+			(at 86.36 93.2946 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "AGV_MES"
+				(path "/af3829d6-b257-4224-97dd-38e3317fe366"
+					(page "8")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 156.21 24.13)
+		(size 60.96 29.21)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "98409d58-b7bd-40d3-9e5a-eaf8ed3a1b65")
+		(property "Sheetname" "MCU SAFETY"
+			(at 156.21 23.4184 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mcu_safety.kicad_sch"
+			(at 156.21 53.9246 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "AGV_MES"
+				(path "/af3829d6-b257-4224-97dd-38e3317fe366"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 22.86 24.13)
+		(size 57.15 29.21)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "e9e47d5c-cb0f-42f6-a960-bc0336724d33")
+		(property "Sheetname" "POWER DIST"
+			(at 22.86 23.4184 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power_line.kicad_sch"
+			(at 22.86 53.9246 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "AGV_MES"
+				(path "/af3829d6-b257-4224-97dd-38e3317fe366"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 22.86 63.5)
+		(size 57.15 29.21)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "feddb1ad-bd34-4ee7-b335-9d96287dbf98")
+		(property "Sheetname" "MOTOR"
+			(at 22.86 62.7884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "motor.kicad_sch"
+			(at 22.86 93.2946 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "AGV_MES"
+				(path "/af3829d6-b257-4224-97dd-38e3317fe366"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

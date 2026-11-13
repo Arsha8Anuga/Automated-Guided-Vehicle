@@ -1,0 +1,30 @@
+{
+  "map_version": 1,
+  "units": "cm",
+  "origin": "kiri-bawah",
+  "nodes": [
+    { "id": "A", "x": 40, "y": 40, "type": "station", "role": "gudang_bahan", "rfid_uid": "TBD", "mag_heading_deg": null },
+    { "id": "B", "x": 140, "y": 40, "type": "tee", "role": null, "rfid_uid": "TBD", "mag_heading_deg": null },
+    { "id": "C", "x": 240, "y": 40, "type": "station", "role": "proses_1", "rfid_uid": "TBD", "mag_heading_deg": null },
+    { "id": "D", "x": 40, "y": 140, "type": "tee", "role": null, "rfid_uid": "TBD", "mag_heading_deg": null },
+    { "id": "E", "x": 140, "y": 140, "type": "cross", "role": null, "rfid_uid": "TBD", "mag_heading_deg": null },
+    { "id": "F", "x": 240, "y": 140, "type": "tee", "role": null, "rfid_uid": "TBD", "mag_heading_deg": null },
+    { "id": "G", "x": 40, "y": 240, "type": "station", "role": "proses_2", "rfid_uid": "TBD", "mag_heading_deg": null },
+    { "id": "H", "x": 140, "y": 240, "type": "tee", "role": null, "rfid_uid": "TBD", "mag_heading_deg": null },
+    { "id": "I", "x": 240, "y": 240, "type": "station", "role": "gudang_jadi", "rfid_uid": "TBD", "mag_heading_deg": null }
+  ],
+  "edges": [
+    { "id": "A-B", "a": "A", "b": "B", "length_cm": 100, "heading_deg": 0 },
+    { "id": "B-C", "a": "B", "b": "C", "length_cm": 100, "heading_deg": 0 },
+    { "id": "D-E", "a": "D", "b": "E", "length_cm": 100, "heading_deg": 0 },
+    { "id": "E-F", "a": "E", "b": "F", "length_cm": 100, "heading_deg": 0 },
+    { "id": "G-H", "a": "G", "b": "H", "length_cm": 100, "heading_deg": 0 },
+    { "id": "H-I", "a": "H", "b": "I", "length_cm": 100, "heading_deg": 0 },
+    { "id": "A-D", "a": "A", "b": "D", "length_cm": 100, "heading_deg": 90 },
+    { "id": "D-G", "a": "D", "b": "G", "length_cm": 100, "heading_deg": 90 },
+    { "id": "B-E", "a": "B", "b": "E", "length_cm": 100, "heading_deg": 90 },
+    { "id": "E-H", "a": "E", "b": "H", "length_cm": 100, "heading_deg": 90 },
+    { "id": "C-F", "a": "C", "b": "F", "length_cm": 100, "heading_deg": 90 },
+    { "id": "F-I", "a": "F", "b": "I", "length_cm": 100, "heading_deg": 90 }
+  ]
+}

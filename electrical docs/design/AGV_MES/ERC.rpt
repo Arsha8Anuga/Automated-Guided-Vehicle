@@ -1,0 +1,347 @@
+ERC report (2026-11-10T10:24:52+0700, Encoding UTF8)
+
+***** Sheet /
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(2400 mils, 1500 mils): Symbol U1 [BMS_4S_LiFePO4_BM3451]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(5850 mils, 1850 mils): Symbol U8 [INA3221_Module]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(2400 mils, 6200 mils): Symbol K1 [Relay_Auto_12V_30A]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(5800 mils, 3550 mils): Symbol U9 [INA3221_Module]
+[footprint_link_issues]: The current configuration does not include the footprint library 'C83846'.
+    ; warning
+    @(3700 mils, 6500 mils): Symbol D3 [SMBJ15A_C83846]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(5850 mils, 5100 mils): Symbol U7 [INA226_Module]
+[undefined_netclass]: Netclass  is not defined
+    ; error
+    @(5150 mils, 6450 mils): Global Label 'INA_ALERT'
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(8600 mils, 1300 mils): Symbol U5 [XL4015_Module]
+[lib_symbol_mismatch]: Symbol 'XL4015_Module' doesn't match copy in library 'Modul_Custom'
+    ; warning
+    @(8600 mils, 1300 mils): Symbol U5 [XL4015_Module]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(8550 mils, 2700 mils): Symbol U6 [Mini560_Pro_Module]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(8500 mils, 4050 mils): Symbol U2 [MP1584_Module]
+[lib_symbol_mismatch]: Symbol 'MP1584_Module' doesn't match copy in library 'Modul_Custom'
+    ; warning
+    @(8500 mils, 4050 mils): Symbol U2 [MP1584_Module]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(8550 mils, 5400 mils): Symbol U3 [MP1584_Module]
+[lib_symbol_mismatch]: Symbol 'MP1584_Module' doesn't match copy in library 'Modul_Custom'
+    ; warning
+    @(8550 mils, 5400 mils): Symbol U3 [MP1584_Module]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(3500 mils, 1800 mils): Symbol U19 [BTS7960_IBT-2]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(5300 mils, 1800 mils): Symbol M1 [Motor_JGB37-520_Encoder]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(3500 mils, 4750 mils): Symbol U20 [BTS7960_IBT-2]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(5300 mils, 4750 mils): Symbol M2 [Motor_JGB37-520_Encoder]
+[footprint_link_issues]: The current configuration does not include the footprint library 'C83846'.
+    ; warning
+    @(4800 mils, 5650 mils): Symbol D15 [SMBJ15A_C83846]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(6700 mils, 4800 mils): Symbol U4 [XL4005_Module]
+[lib_symbol_mismatch]: Symbol 'XL4005_Module' doesn't match copy in library 'Modul_Custom'
+    ; warning
+    @(6700 mils, 4800 mils): Symbol U4 [XL4005_Module]
+[footprint_link_issues]: The current configuration does not include the footprint library 'SB560-3G'.
+    ; warning
+    @(8400 mils, 5650 mils): Symbol D1 [SB560-3G]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(2400 mils, 2300 mils): Symbol U21 [PCA9685_Module]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(4900 mils, 1700 mils): Symbol M3 [Servo_MG90S]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(4900 mils, 2500 mils): Symbol M4 [Servo_MG90S]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(2200 mils, 1600 mils): Symbol J2 [HP_USB_OTG]
+[undefined_netclass]: Netclass  is not defined
+    ; error
+    @(1400 mils, 4900 mils): Global Label 'ENC_L_B'
+[undefined_netclass]: Netclass  is not defined
+    ; error
+    @(3550 mils, 3900 mils): Global Label 'IR2'
+[undefined_netclass]: Netclass  is not defined
+    ; error
+    @(1400 mils, 5100 mils): Global Label 'PWM_LR'
+[undefined_netclass]: Netclass  is not defined
+    ; error
+    @(3550 mils, 4100 mils): Global Label 'IR4'
+[undefined_netclass]: Netclass  is not defined
+    ; error
+    @(3550 mils, 4300 mils): Global Label 'IR6'
+[undefined_netclass]: Netclass  is not defined
+    ; error
+    @(3550 mils, 4500 mils): Global Label 'ENC_R_B'
+[undefined_netclass]: Netclass  is not defined
+    ; error
+    @(1400 mils, 5800 mils): Global Label 'F401_RXD'
+[undefined_netclass]: Netclass  is not defined
+    ; error
+    @(3550 mils, 5350 mils): Global Label 'IR8'
+[undefined_netclass]: Netclass  is not defined
+    ; error
+    @(3550 mils, 5550 mils): Global Label 'I2C2_SDA'
+[undefined_netclass]: Netclass  is not defined
+    ; error
+    @(3550 mils, 5950 mils): Global Label 'I2C1_SDA'
+[undefined_netclass]: Netclass  is not defined
+    ; error
+    @(3550 mils, 6150 mils): Global Label 'PWM_LL'
+[undefined_netclass]: Netclass  is not defined
+    ; error
+    @(3550 mils, 6650 mils): Global Label 'RC522_MISO'
+[undefined_netclass]: Netclass  is not defined
+    ; error
+    @(8800 mils, 1400 mils): Global Label 'LED7'
+[undefined_netclass]: Netclass  is not defined
+    ; error
+    @(8800 mils, 1500 mils): Global Label 'LED6'
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(7850 mils, 5550 mils): Symbol U18 [CD74HC4067_Module]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(9600 mils, 2200 mils): Symbol U15 [BluePill_STM32F103C6T6]
+[lib_symbol_mismatch]: Symbol 'BluePill_STM32F103C6T6' doesn't match copy in library 'Modul_Custom'
+    ; warning
+    @(9600 mils, 2200 mils): Symbol U15 [BluePill_STM32F103C6T6]
+[undefined_netclass]: Netclass  is not defined
+    ; error
+    @(10400 mils, 1200 mils): Global Label 'LED8'
+[undefined_netclass]: Netclass  is not defined
+    ; error
+    @(10400 mils, 1600 mils): Global Label 'F103_RXD'
+[undefined_netclass]: Netclass  is not defined
+    ; error
+    @(10400 mils, 2400 mils): Global Label 'LED3'
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(2000 mils, 1600 mils): Symbol U23 [IR_Array_8ch_Connector]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(2300 mils, 5050 mils): Symbol U24 [TCA9548A_Module]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(5600 mils, 1000 mils): Symbol U25 [VL53L0X_GY530]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(5600 mils, 1750 mils): Symbol U26 [VL53L0X_GY530]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(5600 mils, 2500 mils): Symbol U27 [VL53L0X_GY530]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(5600 mils, 3250 mils): Symbol U28 [VL53L0X_GY530]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(5600 mils, 4000 mils): Symbol U29 [VL53L0X_GY530]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(5600 mils, 4750 mils): Symbol U30 [VL6180X_GY6180]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(5600 mils, 5500 mils): Symbol U31 [VL6180X_GY6180]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(8900 mils, 1300 mils): Symbol U32 [MPU6050_GY521]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(8900 mils, 2200 mils): Symbol U33 [QMC5883L_GY271]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(8900 mils, 3450 mils): Symbol U34 [RC522_RFID_Module]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(8900 mils, 4350 mils): Symbol U35 [HC-SR04P_Module]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(8950 mils, 5350 mils): Symbol U36 [HX711_Module]
+[footprint_link_issues]: The current configuration does not include the footprint library 'Modul_Custom'.
+    ; warning
+    @(8950 mils, 6200 mils): Symbol U37 [LoadCell_4Wire]
+
+***** Sheet /POWER DIST/
+[pin_to_pin]: Pins of type Power output and Power output are connected
+    ; error
+    @(2000 mils, 1200 mils): Symbol U1 Pin 2 [P-, Power output, Line]
+    @(1800 mils, 1200 mils): Symbol #FLG02 Pin 1 [Power output, Line]
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
+    ; error
+    @(1200 mils, 2150 mils): Symbol #PWR04 Pin 1 [Power input, Line]
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
+    ; error
+    @(2800 mils, 1200 mils): Symbol U1 Pin 1 [B-, Power input, Line]
+[multiple_net_names]: Both I2C1_SCL and INA3221#1_SCL are attached to the same items; I2C1_SCL will be used in the netlist
+    ; warning
+    @(1750 mils, 4450 mils): Global Label 'I2C1_SCL'
+    @(5350 mils, 1550 mils): Global Label 'INA3221#1_SCL'
+[multiple_net_names]: Both I2C1_SDA and INA3221#2_SDA are attached to the same items; I2C1_SDA will be used in the netlist
+    ; warning
+    @(1750 mils, 4550 mils): Global Label 'I2C1_SDA'
+    @(5300 mils, 3350 mils): Global Label 'INA3221#2_SDA'
+[multiple_net_names]: Both INA_ALERT and INA_ALERT_RAW are attached to the same items; INA_ALERT will be used in the netlist
+    ; warning
+    @(5150 mils, 6450 mils): Global Label 'INA_ALERT'
+    @(6350 mils, 1450 mils): Global Label 'INA_ALERT_RAW'
+[pin_to_pin]: Pins of type Unspecified and Power output are connected
+    ; warning
+    @(3700 mils, 6300 mils): Symbol D3 Pin 1 [1, Unspecified, Line]
+    @(3700 mils, 6200 mils): Symbol #FLG04 Pin 1 [Power output, Line]
+[pin_to_pin]: Pins of type Unspecified and Power input are connected
+    ; warning
+    @(3700 mils, 6700 mils): Symbol D3 Pin 2 [2, Unspecified, Line]
+    @(3700 mils, 6800 mils): Symbol #PWR09 Pin 1 [Power input, Line]
+[pin_to_pin]: Pins of type Power output and Power output are connected
+    ; error
+    @(9000 mils, 1300 mils): Symbol U5 Pin 4 [OUT-, Power output, Line]
+    @(8900 mils, 4050 mils): Symbol U2 Pin 4 [OUT-, Power output, Line]
+[pin_to_pin]: Pins of type Power output and Power output are connected
+    ; error
+    @(8900 mils, 4050 mils): Symbol U2 Pin 4 [OUT-, Power output, Line]
+    @(2000 mils, 1200 mils): Symbol U1 Pin 2 [P-, Power output, Line]
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
+    ; error
+    @(9900 mils, 1150 mils): Symbol #PWR025 Pin 1 [Power input, Line]
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
+    ; error
+    @(9850 mils, 2550 mils): Symbol #PWR029 Pin 1 [Power input, Line]
+[pin_to_pin]: Pins of type Power output and Power output are connected
+    ; error
+    @(8950 mils, 5400 mils): Symbol U3 Pin 4 [OUT-, Power output, Line]
+    @(8900 mils, 4050 mils): Symbol U2 Pin 4 [OUT-, Power output, Line]
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
+    ; error
+    @(9800 mils, 3900 mils): Symbol #PWR012 Pin 1 [Power input, Line]
+
+***** Sheet /POWER SWITCH/
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
+    ; error
+    @(6300 mils, 4700 mils): Symbol U4 Pin 1 [IN+, Power input, Line]
+[pin_to_pin]: Pins of type Power output and Power output are connected
+    ; error
+    @(7100 mils, 4800 mils): Symbol U4 Pin 4 [OUT-, Power output, Line]
+    @(8950 mils, 5400 mils): Symbol U3 Pin 4 [OUT-, Power output, Line]
+[multiple_net_names]: Both DIP_6 and MOTOR_EN are attached to the same items; DIP_6 will be used in the netlist
+    ; warning
+    @(5800 mils, 6100 mils): Global Label 'DIP_6'
+    @(6300 mils, 6100 mils): Global Label 'MOTOR_EN'
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
+    ; error
+    @(8000 mils, 4650 mils): Symbol #PWR021 Pin 1 [Power input, Line]
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
+    ; error
+    @(10750 mils, 5350 mils): Symbol #PWR032 Pin 1 [Power input, Line]
+
+***** Sheet /MCU SAFETY/
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
+    ; error
+    @(1550 mils, 4350 mils): Symbol U11 Pin 45 [D2, Power input, Line]
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
+    ; error
+    @(2550 mils, 7200 mils): Symbol U11 Pin 59 [GND, Power input, Line]
+[power_pin_not_driven]: Input Power pin not driven by any Output Power pins
+    ; error
+    @(2700 mils, 7200 mils): Symbol U11 Pin 60 [3V3, Power input, Line]
+[pin_to_pin]: Pins of type Tri-state and Power input are connected
+    ; warning
+    @(5000 mils, 6300 mils): Symbol U17 Pin 6 [A4, Tri-state, Line]
+    @(4650 mils, 6500 mils): Symbol #PWR0106 Pin 1 [Power input, Line]
+[pin_to_pin]: Pins of type Tri-state and Power input are connected
+    ; warning
+    @(5000 mils, 6400 mils): Symbol U17 Pin 7 [A5, Tri-state, Line]
+    @(4650 mils, 6500 mils): Symbol #PWR0106 Pin 1 [Power input, Line]
+[pin_to_pin]: Pins of type Tri-state and Power input are connected
+    ; warning
+    @(5000 mils, 6500 mils): Symbol U17 Pin 8 [A6, Tri-state, Line]
+    @(4650 mils, 6500 mils): Symbol #PWR0106 Pin 1 [Power input, Line]
+[pin_to_pin]: Pins of type Tri-state and Power input are connected
+    ; warning
+    @(5000 mils, 6600 mils): Symbol U17 Pin 9 [A7, Tri-state, Line]
+    @(4650 mils, 6500 mils): Symbol #PWR0106 Pin 1 [Power input, Line]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(8250 mils, 4850 mils): Symbol U18 Pin 10 [C14, Bidirectional, Line]
+    @(9000 mils, 1300 mils): Symbol U5 Pin 4 [OUT-, Power output, Line]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(8250 mils, 4950 mils): Symbol U18 Pin 11 [C13, Bidirectional, Line]
+    @(9000 mils, 1300 mils): Symbol U5 Pin 4 [OUT-, Power output, Line]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(8250 mils, 5050 mils): Symbol U18 Pin 12 [C12, Bidirectional, Line]
+    @(9000 mils, 1300 mils): Symbol U5 Pin 4 [OUT-, Power output, Line]
+
+***** Sheet /MCU SAFETY/AUX MCU SAFETY/
+[multiple_net_names]: Both PWM_RL and PWM_RL_A0 are attached to the same items; PWM_RL will be used in the netlist
+    ; warning
+    @(3700 mils, 4500 mils): Global Label 'PWM_RL'
+    @(4400 mils, 4500 mils): Global Label 'PWM_RL_A0'
+[multiple_net_names]: Both PWM_LL and PWM_LL_A1 are attached to the same items; PWM_LL will be used in the netlist
+    ; warning
+    @(5550 mils, 4500 mils): Global Label 'PWM_LL'
+    @(6250 mils, 4500 mils): Global Label 'PWM_LL_A1'
+[multiple_net_names]: Both PWM_LR and PWM_LR_A3 are attached to the same items; PWM_LR will be used in the netlist
+    ; warning
+    @(7400 mils, 4500 mils): Global Label 'PWM_LR'
+    @(8250 mils, 4500 mils): Global Label 'PWM_LR_A3'
+[multiple_net_names]: Both PWM_RR and PWM_RR_A2 are attached to the same items; PWM_RR will be used in the netlist
+    ; warning
+    @(9450 mils, 4500 mils): Global Label 'PWM_RR'
+    @(10300 mils, 4500 mils): Global Label 'PWM_RR_A2'
+
+***** Sheet /MCU SAFETY/AUX MCU SAFETY 2/
+
+***** Sheet /MOTOR/
+[pin_to_pin]: Pins of type Output and Output are connected
+    ; error
+    @(3100 mils, 1800 mils): Symbol U19 Pin 5 [R_IS, Output, Line]
+    @(3100 mils, 1900 mils): Symbol U19 Pin 6 [L_IS, Output, Line]
+[pin_to_pin]: Pins of type Output and Output are connected
+    ; error
+    @(3100 mils, 4750 mils): Symbol U20 Pin 5 [R_IS, Output, Line]
+    @(3100 mils, 4850 mils): Symbol U20 Pin 6 [L_IS, Output, Line]
+[pin_to_pin]: Pins of type Unspecified and Power input are connected
+    ; warning
+    @(4800 mils, 5450 mils): Symbol D15 Pin 1 [1, Unspecified, Line]
+    @(4800 mils, 5450 mils): Symbol #PWR142 Pin 1 [Power input, Line]
+[pin_to_pin]: Pins of type Unspecified and Power input are connected
+    ; warning
+    @(4800 mils, 5850 mils): Symbol D15 Pin 2 [2, Unspecified, Line]
+    @(4800 mils, 5850 mils): Symbol #PWR143 Pin 1 [Power input, Line]
+
+***** Sheet /Actuator/
+
+***** Sheet /SENSOR/
+
+***** Sheet /HOUSEKEEPING/
+[multiple_net_names]: Both MUX_C12 and MUX_C13 are attached to the same items; MUX_C12 will be used in the netlist
+    ; warning
+    @(9700 mils, 4000 mils): Global Label 'MUX_C12'
+    @(9700 mils, 4300 mils): Global Label 'MUX_C13'
+
+ ** ERC messages: 99  Errors 36  Warnings 63
