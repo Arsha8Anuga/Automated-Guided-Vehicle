@@ -256,6 +256,28 @@ namespace AGV.Controller
             EnterState(AGVState.SAFE_STOP, AGVSubstate.NONE);
         }
 
+        private bool _rfidPoseRequired;
+
+        public void NotifyRfidRead(string node, string uid)
+        {
+            if (kinematics == null || kinematics.useLegacyEdgeMotion) return;
+            EmitEvent("rfid_read", new Dictionary<string, object> { { "node", node }, { "rfid_uid", uid } });
+        }
+
+        public void NotifyRfidFailure(string reason, string expectedNode, string actualNode)
+        {
+            kinematics?.StopMotion(true);
+            poseValid = false;
+            _rfidPoseRequired = true;
+            stmState = STMState.DISABLED;
+            SetAlarmActive(reason == "RFID_MISMATCH" ? "RFID_MISMATCH" : "POSE_UNKNOWN",
+                "WARNING", "hp", true, new Dictionary<string, object>
+                {
+                    { "reason", reason }, { "expected_node", expectedNode }, { "actual_node", actualNode }
+                });
+            EnterState(AGVState.POSE_UNKNOWN, AGVSubstate.NONE);
+        }
+
         // =====================================================================
         // Logika Setiap State Utama
         // =====================================================================
@@ -452,17 +474,20 @@ namespace AGV.Controller
                 }
 
                 // 3. Cek apakah sudah tiba di pusat node tujuan (_nextHopNode)
-                if (kinematics.IsSegmentComplete)
+                if (kinematics.IsSegmentComplete && (kinematics.useLegacyEdgeMotion || kinematics.RfidArrivalConfirmed))
                 {
                     currentNode = _nextHopNode;
                     _atNodeDwellTimerS = 0f;
 
-                    string rfidUid = mapLoader != null ? mapLoader.GetRfidUid(currentNode) : "04A10001";
-                    EmitEvent("rfid_read", new Dictionary<string, object>
-                    {
-                        { "node", currentNode },
-                        { "rfid_uid", rfidUid }
-                    });
+                    string rfidUid = kinematics.useLegacyEdgeMotion
+                        ? (mapLoader != null ? mapLoader.GetRfidUid(currentNode) : "04A10001")
+                        : kinematics.ConfirmedRfidUid;
+                    if (kinematics.useLegacyEdgeMotion)
+                        EmitEvent("rfid_read", new Dictionary<string, object>
+                        {
+                            { "node", currentNode },
+                            { "rfid_uid", rfidUid }
+                        });
                     // `edge` disertakan agar server tidak perlu menebak edge dari node sebelumnya
                     EmitEvent("node_reached", new Dictionary<string, object>
                     {
@@ -508,13 +533,16 @@ namespace AGV.Controller
                 SetAlarmActive("OBSTACLE", "WARNING", "stm", false, null);
             }
 
-            if (kinematics == null || kinematics.IsSegmentComplete)
+            if (kinematics == null || (kinematics.IsSegmentComplete &&
+                (kinematics.useLegacyEdgeMotion || kinematics.RfidArrivalConfirmed)))
             {
                 // Telah kembali di _edgeStartNode!
                 currentNode = _edgeStartNode;
                 _isReturningToPreviousNode = false;
 
-                string rfidUid = mapLoader != null ? mapLoader.GetRfidUid(currentNode) : "04A10001";
+                string rfidUid = kinematics != null && !kinematics.useLegacyEdgeMotion
+                    ? kinematics.ConfirmedRfidUid
+                    : (mapLoader != null ? mapLoader.GetRfidUid(currentNode) : "04A10001");
                 EmitEvent("node_reached", new Dictionary<string, object>
                 {
                     { "node", currentNode },
@@ -1367,6 +1395,11 @@ namespace AGV.Controller
                 return false;
             }
 
+            if (_rfidPoseRequired && kinematics != null && !kinematics.useLegacyEdgeMotion)
+            {
+                reason = "POSE_INVALID_SET_POSE_REQUIRED";
+                return false;
+            }
             bool wasEStopOrFault = (currentState == AGVState.E_STOP || currentState == AGVState.FAULT || currentState == AGVState.SAFE_STOP);
             kinematics?.ResetFault();
 
@@ -1493,6 +1526,8 @@ namespace AGV.Controller
             kinematics?.SnapToNode(nodeId, targetTheta);
             sensors?.ScanRfidNode();
 
+            _rfidPoseRequired = false;
+            SetAlarmActive("RFID_MISMATCH", "WARNING", "hp", false, null);
             poseValid = true;
             SetAlarmActive("POSE_UNKNOWN", "WARNING", "hp", false, null);
             EmitEvent("pose_set", new Dictionary<string, object>

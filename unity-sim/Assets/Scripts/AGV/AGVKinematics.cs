@@ -115,6 +115,9 @@ namespace AGV.Controller
         public float bias_dps = 0;
         public float noise_dps = 0;
         public bool headingFromLine = true;
+        public float gyroBiasGain = 0.5f;
+        public double HeadingSlopeMmPer300Mm => _headingCorrector.SlopeMmPer300Mm;
+        public double HeadingMeanPosMm => _headingCorrector.MeanPosMm;
         public ImuModel Imu { get; private set; }
         public NodeTurnController TurnController { get; } = new NodeTurnController();
         public double TurnElapsedS { get; private set; }
@@ -138,6 +141,18 @@ namespace AGV.Controller
         public Vector2 LastRfidCorrectionVectorMm { get; private set; }
         public Vector2 LastPreRfidDriftMm { get; private set; }
         public int RfidCorrectionCount { get; private set; }
+        [Header("Konfirmasi RFID S5b (parameter lokal)")]
+        public float rfidReadRadiusM = 0.02f; // TODO: ukur jarak baca RC522 nyata
+        public float rfidSearchM = 0.08f;
+        public bool RfidArrivalConfirmed { get; private set; }
+        public bool RfidSearching { get; private set; }
+        public double RfidSearchDistanceM { get; private set; }
+        public string ConfirmedRfidUid { get; private set; } = "";
+        public bool RfidExitFallbackUsed { get; private set; }
+        public double RfidEntryPhysicalDistanceMm { get; private set; }
+        public double RfidPassedDistanceMm { get; private set; }
+        private double _rfidSearchStartM;
+        private bool _sourceTagDeparted;
         private bool _rfidCorrectedThisVisit;
         private double _creepStartTravelM;
         private Vector3 MotionPosition => useLegacyEdgeMotion || EstimatedPose == null ? transform.position :
@@ -386,6 +401,7 @@ namespace AGV.Controller
             if (!_headingCorrector.Step(headingFromLine, follow, _nodeCreep, isTurningInPlace,
                 line, line ? irArray.Reading.PosMm : double.NaN, OmegaCommandRadps, deltaEncoderM)) return;
             double targetYaw = (90 - mapLoader.GetDirectedEdgeHeadingDeg(edgeNodeA, edgeNodeB)) * Math.PI / 180;
+            Imu.BiasGain = gyroBiasGain;
             LastHeadingCorrectionDeg = Imu.CorrectHeading(targetYaw) * 180 / Math.PI;
             EstimatedPose.SetHeading(Imu.Yaw);
             HeadingCorrectionCount++;
@@ -485,12 +501,10 @@ namespace AGV.Controller
             float remaining = length - projection;
             float creepBudgetM = NodeCreepBudgetM;
 
-            if (remaining <= 0f)
-            {
-                FinishIrEdge(direction);
-                return;
-            }
-            if (_nodeCreep)
+            if (!CheckRfidArrival(origin, direction, length)) return;
+            remaining = length - Vector3.Dot(MotionPosition - origin, direction);
+            bool rfidPhase = RfidSearching || _rfidCorrectedThisVisit;
+            if (_nodeCreep && !rfidPhase)
             {
                 NodeCreepDistanceM = (float)Math.Max(0, EstimatedPose.TravelM - _creepStartTravelM);
                 if (NodeCreepDistanceM >= creepBudgetM)
@@ -500,7 +514,7 @@ namespace AGV.Controller
                 }
             }
 
-            if (!_nodeCreep)
+            if (!_nodeCreep && !rfidPhase)
             {
                 if (irArray == null || !irArray.Ready || !irArray.Reading.Valid)
                 {
@@ -524,7 +538,7 @@ namespace AGV.Controller
                 else if (!node) _unexpectedNodeWarned = false;
             }
 
-            isApproachingNode = _nodeCreep || remaining <= approachDistanceM;
+            isApproachingNode = rfidPhase || _nodeCreep || remaining <= approachDistanceM;
             double vTarget = isSafetyPause ? 0 : (isApproachingNode ? vApproachMps : vEdgeMps);
             double vLeft, vRight;
             bool lineValid = irArray != null && irArray.Ready && irArray.Reading.Valid &&
@@ -554,7 +568,7 @@ namespace AGV.Controller
             _targetAngularSpeedRadps = (float)_lineController.OmegaCommand;
             // yaw Unity positif ke kanan, omega differential drive positif ke kiri.
             float motionDt = dt;
-            if (_nodeCreep)
+            if (_nodeCreep && !rfidPhase)
             {
                 float projectedSpeed = _currentLinearSpeedMps;
                 if (projectedSpeed > 0f)
@@ -564,8 +578,9 @@ namespace AGV.Controller
 
             float after = Vector3.Dot(MotionPosition - origin, direction);
             if (_nodeCreep) NodeCreepDistanceM = (float)Math.Max(0, EstimatedPose.TravelM - _creepStartTravelM);
-            if (after >= length) FinishIrEdge(direction);
-            else if (_nodeCreep && NodeCreepDistanceM >= creepBudgetM - 0.000001f) StopForLineLost("NODE_CREEP_LIMIT");
+            if (!CheckRfidArrival(origin, direction, length)) return;
+            if (!_rfidCorrectedThisVisit && !RfidSearching && _nodeCreep &&
+                NodeCreepDistanceM >= creepBudgetM - 0.000001f) StopForLineLost("NODE_CREEP_LIMIT");
         }
 
         private void FinishIrEdge(Vector3 direction)
@@ -578,12 +593,8 @@ namespace AGV.Controller
                 MapLoader.DirectionToArenaThetaDeg(transform.forward), MapLoader.DirectionToArenaThetaDeg(direction)));
             if (NodeArrivalErrorMm > 10f || NodeArrivalHeadingErrorDeg > 3f)
                 Debug.LogWarning($"[S3] Galat tiba node {edgeNodeB}: posisi={NodeArrivalErrorMm:F3} mm; heading={NodeArrivalHeadingErrorDeg:F3} deg.");
-            if (sensors != null)
-            {
-                // Pembacaan fisik pada langkah kedatangan, tidak bergantung laju render.
-                sensors.ScanRfidNode();
-                CorrectEstimatedPoseFromRfid(edgeNodeB);
-            }
+            // Posisi sudah dikoreksi di tepi masuk RFID; tidak dikoreksi ulang saat berhenti.
+            RfidArrivalConfirmed = true;
             ResetDrive();
             isExecutingSegment = false;
             isApproachingNode = false;
@@ -779,13 +790,13 @@ namespace AGV.Controller
             EstimatedPose = new Odometry(wheelDiameterM, wheelTrackM, encoderCprAssumed);
             Imu = new ImuModel();
             Imu.Reset(yaw);
-            _headingCorrector.ResetEdge();
+            _headingCorrector.ResetPose();
             _headingEdgeActive = false;
             _headingEdgeKey = "";
             HeadingCorrectionCount = 0;
             LastHeadingCorrectionDeg = 0;
             EstimatedPose.SetPose(commanded.x, commanded.z, yaw);
-            _rfidCorrectedThisVisit = false;
+            ResetRfidVisit();
             RfidCorrectionCount = 0;
             LastRfidCorrectionNode = "";
             LastRfidCorrectionMm = 0;
@@ -793,27 +804,105 @@ namespace AGV.Controller
             LastTurnSnapDeg = 0;
         }
 
-        /// <summary>Koreksi satu kali per kunjungan setelah kedatangan odometrik diterima.</summary>
+        private void ResetRfidVisit()
+        {
+            _rfidCorrectedThisVisit = false;
+            _sourceTagDeparted = false;
+            RfidArrivalConfirmed = RfidSearching = RfidExitFallbackUsed = false;
+            RfidSearchDistanceM = RfidPassedDistanceMm = 0;
+            RfidEntryPhysicalDistanceMm = double.NaN;
+            ConfirmedRfidUid = "";
+        }
+
+        // Selalu memakai pembacaan sensor fisik, bukan posisi estimasi sebagai bukti tag.
+        private bool CheckRfidArrival(Vector3 origin, Vector3 direction, float length)
+        {
+            if (sensors != null) sensors.rfidToleranceM = rfidReadRadiusM;
+            // Sampel sah dari loop sensor sebelumnya dapat membuktikan tag bila tepi masuk
+            // terlewat sebelum langkah kendali ini. Jangan mengarang pembacaan dari odometri.
+            bool priorExpected = sensors != null && sensors.isAtNodeCenter &&
+                sensors.detectedNodeId == edgeNodeB && sensors.lastRfidUid == mapLoader.GetRfidUid(edgeNodeB);
+            string priorUid = priorExpected ? sensors.lastRfidUid : "";
+            sensors?.ScanRfidNode();
+            bool readable = sensors != null && sensors.isAtNodeCenter;
+            if (!readable || sensors.detectedNodeId != edgeNodeA) _sourceTagDeparted = true;
+            bool departingSource = readable && !_sourceTagDeparted && sensors.detectedNodeId == edgeNodeA;
+            if (readable && !departingSource && (sensors.detectedNodeId != edgeNodeB ||
+                sensors.lastRfidUid != mapLoader.GetRfidUid(edgeNodeB)))
+            {
+                StopForRfid("RFID_MISMATCH");
+                return false;
+            }
+            if (readable && !departingSource && !_rfidCorrectedThisVisit)
+                CorrectEstimatedPoseFromRfid(edgeNodeB);
+            else if (!readable && priorExpected && !_rfidCorrectedThisVisit)
+                ApplyRfidPosition(edgeNodeB, priorUid, true);
+            float projection = Vector3.Dot(MotionPosition - origin, direction);
+            if (_rfidCorrectedThisVisit)
+            {
+                // Jarak fisik hanya diagnostik; keputusan berhenti memakai proyeksi odometri.
+                RfidPassedDistanceMm = Math.Max(0, Vector3.Dot(transform.position - _segmentTargetWorld, direction) * 1000);
+                if (projection >= length)
+                {
+                    FinishIrEdge(direction);
+                    return false;
+                }
+                return true;
+            }
+            if (!RfidSearching && projection >= length)
+            {
+                RfidSearching = true;
+                _rfidSearchStartM = EstimatedPose.TravelM;
+            }
+            if (RfidSearching)
+            {
+                RfidSearchDistanceM = Math.Max(0, EstimatedPose.TravelM - _rfidSearchStartM);
+                if (RfidSearchDistanceM >= rfidSearchM)
+                {
+                    StopForRfid("RFID_NOT_FOUND");
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private void StopForRfid(string reason)
+        {
+            StopMotion(true);
+            RfidArrivalConfirmed = false;
+            GetComponent<AGVStateMachine>()?.NotifyRfidFailure(reason, edgeNodeB,
+                sensors != null && sensors.isAtNodeCenter ? sensors.detectedNodeId : null);
+        }
+
+        /// <summary>Koreksi posisi tepi masuk satu kali per kunjungan; yaw dan encoder tetap.</summary>
         public bool CorrectEstimatedPoseFromRfid(string expectedNode)
         {
             if (useLegacyEdgeMotion || EstimatedPose == null || sensors == null || !sensors.isAtNodeCenter) return false;
-            if (sensors.detectedNodeId != expectedNode)
-            {
-                Debug.LogWarning($"[S4] RFID node tak sesuai: diharapkan={expectedNode}, terbaca={sensors.detectedNodeId}; pose estimasi tidak dikoreksi.");
-                return false;
-            }
+            if (sensors.detectedNodeId != expectedNode || sensors.lastRfidUid != mapLoader.GetRfidUid(expectedNode)) return false;
+            return ApplyRfidPosition(expectedNode, sensors.lastRfidUid, false);
+        }
+
+        private bool ApplyRfidPosition(string expectedNode, string uid, bool exitFallback)
+        {
             if (_rfidCorrectedThisVisit) return false;
-            MapNodeData node = mapLoader.GetNode(expectedNode);
-            if (node == null) return false;
-            Vector3 target = node.ToWorldPosition(0f);
+            MapNodeData node = mapLoader.GetNode(expectedNode), from = mapLoader.GetNode(edgeNodeA);
+            if (node == null || from == null) return false;
+            Vector3 center = node.ToWorldPosition(0f);
+            Vector3 direction = (center - from.ToWorldPosition(0f)).normalized;
+            Vector3 target = center + direction * (exitFallback ? rfidReadRadiusM : -rfidReadRadiusM);
             LastPreRfidDriftMm = new Vector2((float)((EstimatedPose.X - transform.position.x) * 1000),
                 (float)((EstimatedPose.Z - transform.position.z) * 1000));
             LastRfidCorrectionVectorMm = new Vector2((float)((target.x - EstimatedPose.X) * 1000),
                 (float)((target.z - EstimatedPose.Z) * 1000));
             LastRfidCorrectionMm = EstimatedPose.CorrectPosition(target.x, target.z) * 1000;
             LastRfidCorrectionNode = expectedNode;
+            RfidEntryPhysicalDistanceMm = Vector3.Distance(transform.position, center) * 1000;
+            ConfirmedRfidUid = uid;
+            RfidExitFallbackUsed = exitFallback;
             RfidCorrectionCount++;
             _rfidCorrectedThisVisit = true;
+            // Event tepat pada pembacaan pertama yang sah, sebelum melanjutkan ke pusat estimasi.
+            GetComponent<AGVStateMachine>()?.NotifyRfidRead(expectedNode, ConfirmedRfidUid);
             return true;
         }
 
@@ -993,7 +1082,8 @@ namespace AGV.Controller
         {
             if (isEStopLatched || LineLost || mapLoader == null) return false;
             bool sameVisit = edgeNodeA == fromNodeId && edgeNodeB == targetNodeId;
-            if (!sameVisit) _rfidCorrectedThisVisit = false;
+            if (!sameVisit && !useLegacyEdgeMotion) ResetRfidVisit();
+            else if (!sameVisit) _rfidCorrectedThisVisit = false;
             bool keepCreep = _nodeCreep && sameVisit;
             ResetIrSegment(keepCreep);
             MapNodeData targetNode = mapLoader.GetNode(targetNodeId);
@@ -1071,7 +1161,8 @@ namespace AGV.Controller
             sCm = 0f;
             isExecutingSegment = true;
 
-            _rfidCorrectedThisVisit = false;
+            if (!useLegacyEdgeMotion) ResetRfidVisit();
+            else _rfidCorrectedThisVisit = false;
             float desiredTheta = MapLoader.DirectionToArenaThetaDeg(delta.normalized);
             float currentTheta = useLegacyEdgeMotion ? MapLoader.DirectionToArenaThetaDeg(transform.forward) : thetaDeg;
             if (Mathf.Abs(Mathf.DeltaAngle(currentTheta, desiredTheta)) > 3.0f)
