@@ -27,6 +27,7 @@ namespace AGV.Controller
         public AGVMqttBridge mqttBridge;
         public ObstacleManager obstacleManager;
         public MapLoader mapLoader;
+        public AGVIrArray irArray;
 
         [Header("Pengaturan Tampilan HUD")]
         public bool showHud = true;
@@ -51,6 +52,7 @@ namespace AGV.Controller
             if (mqttBridge == null) mqttBridge = FindObjectOfType<AGVMqttBridge>();
             if (obstacleManager == null) obstacleManager = FindObjectOfType<ObstacleManager>();
             if (mapLoader == null) mapLoader = FindObjectOfType<MapLoader>();
+            if (irArray == null) irArray = FindFirstObjectByType<AGVIrArray>();
         }
 
         private void EnsureStyles()
@@ -97,7 +99,7 @@ namespace AGV.Controller
             EnsureStyles();
 
             float panelWidth = 385f;
-            float panelHeight = 685f;
+            float panelHeight = 730f;
             Rect panelRect = new Rect(12f, 12f, panelWidth, panelHeight);
 
             GUI.color = new Color(0.08f, 0.11f, 0.16f, 0.93f);
@@ -113,6 +115,7 @@ namespace AGV.Controller
             GUILayout.Space(5f);
 
             DrawTelemetrySection();
+            DrawIrSection();
             GUILayout.Space(5f);
 
             DrawEStopAndPoseSection();
@@ -179,6 +182,22 @@ namespace AGV.Controller
                 $"<b>Koordinat:</b> ({kinematics.xCm:F1}, {kinematics.yCm:F1}) cm | θ={kinematics.thetaDeg:F1}° | v={kinematics.vMms} mm/s\n" +
                 $"<b>RFID:</b> UID={sensors.lastRfidUid} (AtNode={sensors.isAtNodeCenter}) | <b>LED:</b> <color={ledHex}>{kinematics.currentLedColor}</color>\n" +
                 $"<b>ToF Depan:</b> {sensors.frontDistanceMm} mm (Zona {sensors.activeObstacleZoneCm:F0} cm, Blocked={sensors.isFrontObstacleDetected}) | <b>Bumper:</b> {(sensors.isBumperPressed ? sensors.bumperSide : "-")}",
+                _labelStyle);
+        }
+
+
+        private void DrawIrSection()
+        {
+            if (irArray == null || !irArray.Ready)
+            {
+                GUILayout.Label("IR: belum siap", _labelStyle);
+                return;
+            }
+            var reading = irArray.Reading;
+            string pos = reading.Valid ? reading.PosMm.ToString("F1", System.Globalization.CultureInfo.InvariantCulture) : "—";
+            GUILayout.Label(
+                "<b>IR ADC (1–8):</b> " + string.Join(" / ", reading.Adc) + "\n" +
+                "<b>pos_mm:</b> " + pos + " | <b>Status:</b> " + reading.Status,
                 _labelStyle);
         }
 

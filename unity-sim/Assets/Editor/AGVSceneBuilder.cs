@@ -71,6 +71,11 @@ namespace AGV.EditorTools
             runtimeHud.mqttBridge = mqttBridge;
             runtimeHud.obstacleManager = obstacleManager;
             runtimeHud.mapLoader = mapLoader;
+            AGVIrArray irArray = agvRoot.AddComponent<AGVIrArray>();
+            irArray.mapLoader = mapLoader;
+            for (int i = 0; i < 8; i++)
+                irArray.channels[i] = agvRoot.transform.Find("IR_Channel_" + (i + 1));
+            runtimeHud.irArray = irArray;
 
             // 6. Konfigurasi Main Camera sudut isometrik & Directional Light
             SetupIsometricCameraAndLight();
