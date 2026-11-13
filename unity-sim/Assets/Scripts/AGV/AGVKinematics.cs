@@ -105,7 +105,25 @@ namespace AGV.Controller
         private readonly MotorModel _rightMotor = new MotorModel();
         private bool _nodeCreep;
         private bool _unexpectedNodeWarned;
-        private float _creepStartProjectionM;
+
+        [Header("Encoder S4 (parameter lokal sampai S6)")]
+        public int encoderCpr = EncoderModel.DefaultCpr; // TODO: konfirmasi PPR × rasio gearbox × 4 dari datasheet atau ukur
+        public EncoderModel LeftEncoder { get; private set; }
+        public EncoderModel RightEncoder { get; private set; }
+        public Odometry EstimatedPose { get; private set; }
+        public double InitialPoseErrorMm { get; private set; }
+        public float LastTurnSnapDeg { get; private set; }
+        public double LastTurnSnapWheelArcMm => Math.Abs(LastTurnSnapDeg) * Math.PI / 180 * wheelTrackM * 0.5 * 1000;
+        public string LastRfidCorrectionNode { get; private set; } = "";
+        public double LastRfidCorrectionMm { get; private set; }
+        public Vector2 LastRfidCorrectionVectorMm { get; private set; }
+        public Vector2 LastPreRfidDriftMm { get; private set; }
+        public int RfidCorrectionCount { get; private set; }
+        private bool _rfidCorrectedThisVisit;
+        private double _creepStartTravelM;
+        private Vector3 MotionPosition => useLegacyEdgeMotion || EstimatedPose == null ? transform.position :
+            new Vector3((float)EstimatedPose.X, 0f, (float)EstimatedPose.Z);
+        private Vector3 EstimatedForward => new Vector3((float)Math.Sin(EstimatedPose.Yaw), 0f, (float)Math.Cos(EstimatedPose.Yaw));
 
         // Target kontrol internal
         private float _currentLinearSpeedMps = 0f;
@@ -149,7 +167,12 @@ namespace AGV.Controller
         private void Start()
         {
             ApplyRuntimeParamsFromContract();
-            UpdateOdometryFromTransform();
+            if (EstimatedPose == null)
+            {
+                float heading = mapLoader != null ? mapLoader.GetDirectedEdgeHeadingDeg(edgeNodeA, edgeNodeB) : 0f;
+                ResetEstimatedPose(currentNodeId, heading);
+            }
+            UpdateReportedPose();
             SetStatusLED(LEDStatusColor.GREEN);
         }
 
@@ -199,7 +222,7 @@ namespace AGV.Controller
                 _routeQueue.Clear();
                 SetStatusLED(LEDStatusColor.RED);
                 ApplyWheelAndTransformMotion(dt);
-                UpdateOdometryFromTransform();
+                UpdateReportedPose();
                 return;
             }
 
@@ -216,7 +239,7 @@ namespace AGV.Controller
             if (!useLegacyEdgeMotion && isExecutingSegment && !_hasTargetTurn)
             {
                 StepIrEdge(dt);
-                UpdateOdometryFromTransform();
+                UpdateReportedPose();
                 if (!stateMachineControlled) UpdateAutomaticLEDColor();
                 return;
             }
@@ -239,7 +262,7 @@ namespace AGV.Controller
             ApplyWheelAndTransformMotion(dt);
 
             // 7. Hitung odometri (x_cm, y_cm, s_cm, theta_deg)
-            UpdateOdometryFromTransform();
+            UpdateReportedPose();
 
             if (!stateMachineControlled)
             {
@@ -296,6 +319,8 @@ namespace AGV.Controller
 
             if (Mathf.Abs(deltaDeg) <= 0.8f)
             {
+                // S5: snap lama dipertahankan; bukan gerak roda dan TIDAK masuk encoder.
+                LastTurnSnapDeg = Mathf.DeltaAngle(transform.eulerAngles.y, 90f - _targetTurnThetaDeg);
                 transform.rotation = MapLoader.ArenaThetaDegToRotation(_targetTurnThetaDeg);
                 _currentAngularSpeedRadps = 0f;
                 _targetAngularSpeedRadps = 0f;
@@ -359,7 +384,7 @@ namespace AGV.Controller
             }
         }
 
-        // TODO S4: jarak dari odometri encoder, bukan proyeksi Transform
+        // Keputusan gerak S4 hanya dari estimasi; Transform dipakai sensor dan validasi.
         private void StepIrEdge(float dt)
         {
             MapNodeData from = mapLoader != null ? mapLoader.GetNode(edgeNodeA) : null;
@@ -368,7 +393,7 @@ namespace AGV.Controller
             direction.y = 0f;
             float length = direction.magnitude;
             direction /= Mathf.Max(length, 0.000001f);
-            float projection = Vector3.Dot(transform.position - origin, direction);
+            float projection = Vector3.Dot(MotionPosition - origin, direction);
             float remaining = length - projection;
             float creepBudgetM = NodeCreepBudgetM;
 
@@ -379,7 +404,7 @@ namespace AGV.Controller
             }
             if (_nodeCreep)
             {
-                NodeCreepDistanceM = Mathf.Max(0f, projection - _creepStartProjectionM);
+                NodeCreepDistanceM = (float)Math.Max(0, EstimatedPose.TravelM - _creepStartTravelM);
                 if (NodeCreepDistanceM >= creepBudgetM)
                 {
                     StopForLineLost("NODE_CREEP_LIMIT");
@@ -398,9 +423,9 @@ namespace AGV.Controller
                 if (node && remaining <= creepBudgetM)
                 {
                     _nodeCreep = true;
-                    _creepStartProjectionM = projection;
+                    _creepStartTravelM = EstimatedPose.TravelM;
                     NodeCreepDistanceM = 0f;
-                    FirstNodeDistanceMm = Vector3.Distance(new Vector3(transform.position.x, 0f, transform.position.z), _segmentTargetWorld) * 1000f;
+                    FirstNodeDistanceMm = Vector3.Distance(MotionPosition, _segmentTargetWorld) * 1000f;
                     _lineController.Reset();
                 }
                 else if (node && !_unexpectedNodeWarned)
@@ -443,21 +468,21 @@ namespace AGV.Controller
             float motionDt = dt;
             if (_nodeCreep)
             {
-                float projectedSpeed = _currentLinearSpeedMps * Vector3.Dot(transform.forward, direction);
+                float projectedSpeed = _currentLinearSpeedMps;
                 if (projectedSpeed > 0f)
                     motionDt = Mathf.Clamp((creepBudgetM - NodeCreepDistanceM) / projectedSpeed, 0f, dt);
             }
             ApplyWheelAndTransformMotion(motionDt);
 
-            float after = Vector3.Dot(transform.position - origin, direction);
-            if (_nodeCreep) NodeCreepDistanceM = Mathf.Max(0f, after - _creepStartProjectionM);
+            float after = Vector3.Dot(MotionPosition - origin, direction);
+            if (_nodeCreep) NodeCreepDistanceM = (float)Math.Max(0, EstimatedPose.TravelM - _creepStartTravelM);
             if (after >= length) FinishIrEdge(direction);
             else if (_nodeCreep && NodeCreepDistanceM >= creepBudgetM - 0.000001f) StopForLineLost("NODE_CREEP_LIMIT");
         }
 
         private void FinishIrEdge(Vector3 direction)
         {
-            // TODO S4/S5: kedatangan dan koreksi pose lewat RFID/odometri; ukur sebelum koreksi.
+            // Ukur galat fisik sebelum koreksi RFID; tidak memindahkan Transform.
             Vector3 error = transform.position - _segmentTargetWorld;
             error.y = 0f;
             NodeArrivalErrorMm = error.magnitude * 1000f;
@@ -465,6 +490,12 @@ namespace AGV.Controller
                 MapLoader.DirectionToArenaThetaDeg(transform.forward), MapLoader.DirectionToArenaThetaDeg(direction)));
             if (NodeArrivalErrorMm > 10f || NodeArrivalHeadingErrorDeg > 3f)
                 Debug.LogWarning($"[S3] Galat tiba node {edgeNodeB}: posisi={NodeArrivalErrorMm:F3} mm; heading={NodeArrivalHeadingErrorDeg:F3} deg.");
+            if (sensors != null)
+            {
+                // Pembacaan fisik pada langkah kedatangan, tidak bergantung laju render.
+                sensors.ScanRfidNode();
+                CorrectEstimatedPoseFromRfid(edgeNodeB);
+            }
             ResetDrive();
             isExecutingSegment = false;
             isApproachingNode = false;
@@ -557,6 +588,16 @@ namespace AGV.Controller
                 }
             }
 
+            if (EstimatedPose != null)
+            {
+                // Hanya gerak yang benar-benar diterapkan di atas; snap tidak melewati jalur ini.
+                double appliedV = Mathf.Abs(_currentLinearSpeedMps) > 0.0001f ? _currentLinearSpeedMps : 0;
+                double appliedW = Mathf.Abs(_currentAngularSpeedRadps) > 0.0001f ? _currentAngularSpeedRadps : 0;
+                long dl = LeftEncoder.Step((appliedV - appliedW * wheelTrackM * 0.5) * dt, wheelDiameterM);
+                long dr = RightEncoder.Step((appliedV + appliedW * wheelTrackM * 0.5) * dt, wheelDiameterM);
+                EstimatedPose.Step(dl, dr);
+            }
+
             float wheelRadiusM = Mathf.Max(0.01f, wheelDiameterM * 0.5f);
             float vLeft = _currentLinearSpeedMps - (_currentAngularSpeedRadps * wheelTrackM * 0.5f);
             float vRight = _currentLinearSpeedMps + (_currentAngularSpeedRadps * wheelTrackM * 0.5f);
@@ -617,6 +658,74 @@ namespace AGV.Controller
             if (sensors != null && sensors.isAtNodeCenter && !string.IsNullOrEmpty(sensors.detectedNodeId))
             {
                 currentNodeId = sensors.detectedNodeId;
+            }
+        }
+
+
+        /// <summary>Set pose dari koordinat node perintah, tidak menyalin Transform.</summary>
+        private void ResetEstimatedPose(string nodeId, float? arenaHeadingDeg)
+        {
+            MapNodeData node = mapLoader != null ? mapLoader.GetNode(nodeId) : null;
+            if (node == null) return;
+            double yaw = arenaHeadingDeg.HasValue ? (90.0 - arenaHeadingDeg.Value) * Math.PI / 180 :
+                (EstimatedPose != null ? EstimatedPose.Yaw : 0);
+            Vector3 commanded = node.ToWorldPosition(0f);
+            LeftEncoder = new EncoderModel(encoderCpr);
+            RightEncoder = new EncoderModel(encoderCpr);
+            EstimatedPose = new Odometry(wheelDiameterM, wheelTrackM, encoderCpr);
+            EstimatedPose.SetPose(commanded.x, commanded.z, yaw);
+            _rfidCorrectedThisVisit = false;
+            RfidCorrectionCount = 0;
+            LastRfidCorrectionNode = "";
+            LastRfidCorrectionMm = 0;
+            LastRfidCorrectionVectorMm = LastPreRfidDriftMm = Vector2.zero;
+            LastTurnSnapDeg = 0;
+        }
+
+        /// <summary>Koreksi satu kali per kunjungan setelah kedatangan odometrik diterima.</summary>
+        public bool CorrectEstimatedPoseFromRfid(string expectedNode)
+        {
+            if (useLegacyEdgeMotion || EstimatedPose == null || sensors == null || !sensors.isAtNodeCenter) return false;
+            if (sensors.detectedNodeId != expectedNode)
+            {
+                Debug.LogWarning($"[S4] RFID node tak sesuai: diharapkan={expectedNode}, terbaca={sensors.detectedNodeId}; pose estimasi tidak dikoreksi.");
+                return false;
+            }
+            if (_rfidCorrectedThisVisit) return false;
+            MapNodeData node = mapLoader.GetNode(expectedNode);
+            if (node == null) return false;
+            Vector3 target = node.ToWorldPosition(0f);
+            LastPreRfidDriftMm = new Vector2((float)((EstimatedPose.X - transform.position.x) * 1000),
+                (float)((EstimatedPose.Z - transform.position.z) * 1000));
+            LastRfidCorrectionVectorMm = new Vector2((float)((target.x - EstimatedPose.X) * 1000),
+                (float)((target.z - EstimatedPose.Z) * 1000));
+            LastRfidCorrectionMm = EstimatedPose.CorrectPosition(target.x, target.z) * 1000;
+            LastRfidCorrectionNode = expectedNode;
+            RfidCorrectionCount++;
+            _rfidCorrectedThisVisit = true;
+            return true;
+        }
+
+        private void UpdateReportedPose()
+        {
+            if (useLegacyEdgeMotion)
+            {
+                UpdateOdometryFromTransform();
+                return;
+            }
+            if (EstimatedPose == null) return;
+            xCm = (float)(EstimatedPose.X * 100);
+            yCm = (float)(EstimatedPose.Z * 100);
+            thetaDeg = Mathf.DeltaAngle(0f, (float)(90 - EstimatedPose.Yaw * 180 / Math.PI));
+            vMms = Mathf.RoundToInt(_currentLinearSpeedMps * 1000);
+            wMrads = Mathf.RoundToInt(_currentAngularSpeedRadps * 1000);
+            MapNodeData a = mapLoader != null ? mapLoader.GetNode(edgeNodeA) : null;
+            MapNodeData b = mapLoader != null ? mapLoader.GetNode(edgeNodeB) : null;
+            if (a != null && b != null && a != b)
+            {
+                Vector3 origin = a.ToWorldPosition(0f);
+                Vector3 direction = (b.ToWorldPosition(0f) - origin).normalized;
+                sCm = Mathf.Clamp(Vector3.Dot(MotionPosition - origin, direction) * 100, 0, activeEdgeLengthCm);
             }
         }
 
@@ -721,6 +830,7 @@ namespace AGV.Controller
             LineLost = false;
             LineLostReason = "";
             Vector3 worldPos = node.ToWorldPosition(0f);
+            ResetEstimatedPose(nodeId, arenaHeadingDeg);
             transform.position = worldPos;
             if (arenaHeadingDeg.HasValue)
             {
@@ -740,8 +850,9 @@ namespace AGV.Controller
             isTurningInPlace = false;
             isApproachingNode = false;
             _routeQueue.Clear();
+            InitialPoseErrorMm = Vector3.Distance(MotionPosition, transform.position) * 1000.0;
 
-            UpdateOdometryFromTransform();
+            UpdateReportedPose();
         }
 
         /// <summary>
@@ -751,6 +862,7 @@ namespace AGV.Controller
         {
             if (isEStopLatched) return;
             ResetIrSegment();
+            LastTurnSnapDeg = 0f;
             _targetTurnThetaDeg = Mathf.Repeat(targetArenaThetaDeg, 360f);
             _hasTargetTurn = true;
             isTurningInPlace = true;
@@ -763,12 +875,14 @@ namespace AGV.Controller
         public bool BeginStraightEdgeFollow(string fromNodeId, string targetNodeId)
         {
             if (isEStopLatched || LineLost || mapLoader == null) return false;
-            bool keepCreep = _nodeCreep && edgeNodeA == fromNodeId && edgeNodeB == targetNodeId;
+            bool sameVisit = edgeNodeA == fromNodeId && edgeNodeB == targetNodeId;
+            if (!sameVisit) _rfidCorrectedThisVisit = false;
+            bool keepCreep = _nodeCreep && sameVisit;
             ResetIrSegment(keepCreep);
             MapNodeData targetNode = mapLoader.GetNode(targetNodeId);
             if (targetNode == null) return false;
 
-            Vector3 startPos = new Vector3(transform.position.x, 0f, transform.position.z);
+            Vector3 startPos = new Vector3(MotionPosition.x, 0f, MotionPosition.z);
             Vector3 targetPos = targetNode.ToWorldPosition(0f);
             float distM = Vector3.Distance(startPos, targetPos);
 
@@ -816,7 +930,7 @@ namespace AGV.Controller
             MapNodeData targetNode = mapLoader.GetNode(targetNodeId);
             if (targetNode == null) return false;
 
-            Vector3 startPos = new Vector3(transform.position.x, 0f, transform.position.z);
+            Vector3 startPos = new Vector3(MotionPosition.x, 0f, MotionPosition.z);
             Vector3 targetPos = targetNode.ToWorldPosition(0f);
             Vector3 delta = targetPos - startPos;
             delta.y = 0f;
@@ -838,8 +952,9 @@ namespace AGV.Controller
             sCm = 0f;
             isExecutingSegment = true;
 
+            _rfidCorrectedThisVisit = false;
             float desiredTheta = MapLoader.DirectionToArenaThetaDeg(delta.normalized);
-            float currentTheta = MapLoader.DirectionToArenaThetaDeg(transform.forward);
+            float currentTheta = useLegacyEdgeMotion ? MapLoader.DirectionToArenaThetaDeg(transform.forward) : thetaDeg;
             if (Mathf.Abs(Mathf.DeltaAngle(currentTheta, desiredTheta)) > 3.0f)
             {
                 _targetTurnThetaDeg = desiredTheta;
@@ -863,7 +978,7 @@ namespace AGV.Controller
             _routeQueue.Clear();
             for (int i = 0; i < path.Count; i++)
             {
-                if (i == 0 && path[i] == startNode && Vector3.Distance(transform.position, mapLoader.GetNode(startNode).ToWorldPosition(0f)) < 0.05f)
+                if (i == 0 && path[i] == startNode && Vector3.Distance(MotionPosition, mapLoader.GetNode(startNode).ToWorldPosition(0f)) < 0.05f)
                 {
                     continue;
                 }
