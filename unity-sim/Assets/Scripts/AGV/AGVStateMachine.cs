@@ -34,6 +34,7 @@ namespace AGV.Controller
     ///   putar balik 180° (`RETURNING`), dan rerouting `DijkstraRouter` / `WAIT_DECISION` (`NO_ROUTE`)
     /// - Manajemen baterai 3 tingkat (`BATTERY_WARN` <=30%, `BATTERY_LOW` <=20%, `BATTERY_CRIT` <=10%).
     /// </summary>
+    [DefaultExecutionOrder(100)] // Keputusan gerak sebelum integrasi; MQTT tetap melalui Update bridge.
     public class AGVStateMachine : MonoBehaviour
     {
         [Header("Referensi Komponen Inti")]
@@ -166,7 +167,20 @@ namespace AGV.Controller
             EvaluatePayloadSafetyLogic();
             EvaluateBumperSafetyLogic();
 
-            // 3. Jalankan mesin state utama
+            if (kinematics == null || kinematics.useLegacyEdgeMotion) StepMotionDecisions(dt);
+            UpdateReadinessAndLED();
+        }
+
+        private void FixedUpdate()
+        {
+            if (kinematics == null || kinematics.useLegacyEdgeMotion || kinematics.isEStopLatched) return;
+            StepMotionDecisions(Time.fixedDeltaTime);
+            UpdateReadinessAndLED();
+        }
+
+        private void StepMotionDecisions(float dt)
+        {
+            // 3. Keputusan state dan gerak; handler perintah dan watchdog MQTT tetap di pemanggil lama.
             switch (currentState)
             {
                 case AGVState.BOOT:
@@ -227,8 +241,19 @@ namespace AGV.Controller
                     stmState = STMState.LOCKED;
                     break;
             }
+        }
 
-            UpdateReadinessAndLED();
+        /// <summary>Alarm SR-24 yang sudah ada pada kontrak v1.1; tidak membuat kode alarm baru.</summary>
+        public void NotifyLineLost(string reason)
+        {
+            kinematics?.StopMotion(true);
+            poseValid = false;
+            SetAlarmActive("LINE_LOST", "CRITICAL", "stm", true, new Dictionary<string, object>
+            {
+                { "reason", reason },
+                { "edge", new[] { _edgeStartNode, _nextHopNode } }
+            });
+            EnterState(AGVState.SAFE_STOP, AGVSubstate.NONE);
         }
 
         // =====================================================================
@@ -1350,6 +1375,7 @@ namespace AGV.Controller
             SetAlarmActive("NO_ROUTE", "WARNING", "hp", false, null);
             SetAlarmActive("OBSTACLE", "WARNING", "stm", false, null);
             SetAlarmActive("BUMPER", "CRITICAL", "stm", false, null);
+            SetAlarmActive("LINE_LOST", "CRITICAL", "stm", false, null);
 
             if (wasEStopOrFault && (sensors == null || !sensors.isAtNodeCenter))
             {
