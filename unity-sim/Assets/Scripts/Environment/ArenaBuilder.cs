@@ -5,37 +5,6 @@ using UnityEngine;
 namespace AGV.Environment
 {
     /// <summary>
-    /// Komponen penanda metadata pada setiap objek Node (A-I) di Arena 3D.
-    /// Dipakai oleh RFID Reader (`RC522`) dan sistem navigasi.
-    /// </summary>
-    public class NodeMarker : MonoBehaviour
-    {
-        public string nodeId;
-        public string nodeType;
-        public string role;
-        public string rfidUid;
-        public Vector2 arenaPositionCm;
-        public Vector3 worldPosition;
-    }
-
-    /// <summary>
-    /// Komponen penanda metadata pada setiap segmen garis lakban Edge (12 edge @ 100 cm).
-    /// </summary>
-    public class EdgeMarker : MonoBehaviour
-    {
-        public string edgeId;
-        public string nodeA;
-        public string nodeB;
-        public float lengthCm = 100f;
-        public float headingDeg = 0f;
-        public Vector3 startWorld;
-        public Vector3 endWorld;
-        public Vector3 centerWorld;
-        public bool isBlocked = false;
-        public Renderer tapeRenderer;
-    }
-
-    /// <summary>
     /// Membangun Arena Grid 3x3 secara prosedural sesuai Bagian 1 Desain Arena & AGV:
     /// - Lantai permukaan arena 2.80 x 2.80 m (280 x 280 cm) doff terang, titik asal (0,0,0) di sudut kiri-bawah
     /// - Margin aman 0.40 m di keempat sisi (area jalur 2.00 x 2.00 m dari (0.40, 0.40) s/d (2.40, 2.40))
