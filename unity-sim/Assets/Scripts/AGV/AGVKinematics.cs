@@ -107,7 +107,26 @@ namespace AGV.Controller
         private bool _unexpectedNodeWarned;
 
         [Header("Encoder S4 (parameter lokal sampai S6)")]
-        public int encoderCpr = EncoderModel.DefaultCpr; // TODO: konfirmasi PPR × rasio gearbox × 4 dari datasheet atau ukur
+        [UnityEngine.Serialization.FormerlySerializedAs("encoderCpr")]
+        public int encoderCprTrue = EncoderModel.DefaultCpr; // TODO: konfirmasi PPR × rasio gearbox × 4 dari datasheet atau ukur
+        public int encoderCprAssumed = EncoderModel.DefaultCpr;
+        // Kompatibilitas probe S4; kendali S5 memakai kedua parameter terpisah.
+        public int encoderCpr { get => encoderCprTrue; set { encoderCprTrue = value; encoderCprAssumed = value; } }
+        public float bias_dps = 0;
+        public float noise_dps = 0;
+        public bool headingFromLine = true;
+        public ImuModel Imu { get; private set; }
+        public NodeTurnController TurnController { get; } = new NodeTurnController();
+        public double TurnElapsedS { get; private set; }
+        public float TurnHandoffPhysicalHeadingErrorDeg { get; private set; }
+        public double TurnHandoffPosMm { get; private set; }
+        public int HeadingCorrectionCount { get; private set; }
+        public double LastHeadingCorrectionDeg { get; private set; }
+        public double HeadingStableDistanceM => _headingCorrector.StableDistanceM;
+        private readonly LineHeadingCorrector _headingCorrector = new LineHeadingCorrector();
+        private AGVStateMachine _headingState;
+        private bool _headingEdgeActive;
+        private string _headingEdgeKey = "";
         public EncoderModel LeftEncoder { get; private set; }
         public EncoderModel RightEncoder { get; private set; }
         public Odometry EstimatedPose { get; private set; }
@@ -161,6 +180,7 @@ namespace AGV.Controller
             if (sensors == null) sensors = GetComponent<AGVSensors>();
             if (irArray == null) irArray = GetComponent<AGVIrArray>();
             _lineController = new LineFollowController(wheelTrackM);
+            _headingState = GetComponent<AGVStateMachine>();
         }
 
 
@@ -236,6 +256,14 @@ namespace AGV.Controller
                 sensors.isApproachingTargetNode = isApproachingNode;
             }
 
+            if (!useLegacyEdgeMotion && _hasTargetTurn)
+            {
+                StepWheelTurn(dt);
+                UpdateReportedPose();
+                if (!stateMachineControlled) UpdateAutomaticLEDColor();
+                return;
+            }
+
             if (!useLegacyEdgeMotion && isExecutingSegment && !_hasTargetTurn)
             {
                 StepIrEdge(dt);
@@ -301,6 +329,66 @@ namespace AGV.Controller
                 isSafetyPause = false;
                 isEmergencyBraking = false;
             }
+        }
+
+
+        private void StepWheelTurn(float dt)
+        {
+            TurnElapsedS += dt;
+            bool line = irArray != null && irArray.Ready && irArray.Reading.Valid &&
+                irArray.Reading.Status == IrLineSensorModel.LineStatus.LINE;
+            bool stopped = Math.Abs(_leftMotor.SpeedMps) <= 0.000001 && Math.Abs(_rightMotor.SpeedMps) <= 0.000001;
+            TurnController.Step(Imu.Yaw, line, line ? irArray.Reading.PosMm : double.NaN, stopped, turnSpeedRadps);
+            if (TurnController.Phase == NodeTurnController.TurnPhase.NO_LINE)
+            {
+                StopForLineLost("TURN_NO_LINE");
+                return;
+            }
+            if (TurnController.Phase == NodeTurnController.TurnPhase.COMPLETE)
+            {
+                TurnHandoffPhysicalHeadingErrorDeg = Mathf.DeltaAngle(_targetTurnThetaDeg,
+                    MapLoader.DirectionToArenaThetaDeg(transform.forward));
+                TurnHandoffPosMm = irArray.Reading.PosMm;
+                _targetLinearSpeedMps = _targetAngularSpeedRadps = 0;
+                _currentLinearSpeedMps = _currentAngularSpeedRadps = 0;
+                _hasTargetTurn = false;
+                isTurningInPlace = false;
+                return;
+            }
+            double omega = isSafetyPause ? 0 : -TurnController.YawRateCommand;
+            double left = _leftMotor.Step(-omega * wheelTrackM * 0.5, dt);
+            double right = _rightMotor.Step(omega * wheelTrackM * 0.5, dt);
+            _currentLinearSpeedMps = (float)((left + right) * 0.5);
+            _currentAngularSpeedRadps = (float)((right - left) / wheelTrackM);
+            _targetLinearSpeedMps = 0;
+            _targetAngularSpeedRadps = (float)omega;
+            ApplyWheelAndTransformMotion(dt);
+        }
+
+        private void PrepareHeadingEdge()
+        {
+            if (useLegacyEdgeMotion) return;
+            string key = edgeNodeA + "->" + edgeNodeB;
+            if (!_headingEdgeActive || key != _headingEdgeKey)
+            {
+                _headingCorrector.ResetEdge();
+                LastHeadingCorrectionDeg = 0;
+                _headingEdgeKey = key;
+                _headingEdgeActive = true;
+            }
+        }
+
+        private void UpdateHeadingFromLine(double deltaEncoderM)
+        {
+            bool follow = _headingState != null && _headingState.currentSubstate == AGVSubstate.FOLLOW_LINE;
+            bool line = irArray != null && irArray.Ready && irArray.Reading.Valid &&
+                irArray.Reading.Status == IrLineSensorModel.LineStatus.LINE;
+            if (!_headingCorrector.Step(headingFromLine, follow, _nodeCreep, isTurningInPlace,
+                line, line ? irArray.Reading.PosMm : double.NaN, OmegaCommandRadps, deltaEncoderM)) return;
+            double targetYaw = (90 - mapLoader.GetDirectedEdgeHeadingDeg(edgeNodeA, edgeNodeB)) * Math.PI / 180;
+            LastHeadingCorrectionDeg = Imu.CorrectHeading(targetYaw) * 180 / Math.PI;
+            EstimatedPose.SetHeading(Imu.Yaw);
+            HeadingCorrectionCount++;
         }
 
         private void StepTurnInPlace(float dt)
@@ -502,6 +590,7 @@ namespace AGV.Controller
             _nodeCreep = false;
             currentNodeId = edgeNodeB;
             sCm = activeEdgeLengthCm;
+            _headingEdgeActive = false;
             if (!stateMachineControlled && _routeQueue.Count > 0) StartMoveToAdjacentNode(_routeQueue.Dequeue());
         }
 
@@ -567,6 +656,7 @@ namespace AGV.Controller
 
         private void ApplyWheelAndTransformMotion(float dt)
         {
+            float physicalYawBefore = transform.eulerAngles.y;
             if (Mathf.Abs(_currentAngularSpeedRadps) > 0.0001f)
             {
                 float yawDeltaDeg = -_currentAngularSpeedRadps * Mathf.Rad2Deg * dt;
@@ -595,7 +685,21 @@ namespace AGV.Controller
                 double appliedW = Mathf.Abs(_currentAngularSpeedRadps) > 0.0001f ? _currentAngularSpeedRadps : 0;
                 long dl = LeftEncoder.Step((appliedV - appliedW * wheelTrackM * 0.5) * dt, wheelDiameterM);
                 long dr = RightEncoder.Step((appliedV + appliedW * wheelTrackM * 0.5) * dt, wheelDiameterM);
-                EstimatedPose.Step(dl, dr);
+                if (useLegacyEdgeMotion) EstimatedPose.Step(dl, dr);
+                else
+                {
+                    // Laju sensor dari perubahan orientasi fisik, bukan dari setpoint atau encoder.
+                    double measuredYawDelta = Mathf.DeltaAngle(physicalYawBefore, transform.eulerAngles.y) * Math.PI / 180;
+                    if (dt > 0)
+                    {
+                        Imu.bias_dps = bias_dps;
+                        Imu.noise_dps = noise_dps;
+                        Imu.Step(measuredYawDelta / dt, dt);
+                    }
+                    double beforeTravel = EstimatedPose.TravelM;
+                    EstimatedPose.Step(dl, dr, Imu.Yaw);
+                    UpdateHeadingFromLine(EstimatedPose.TravelM - beforeTravel);
+                }
             }
 
             float wheelRadiusM = Mathf.Max(0.01f, wheelDiameterM * 0.5f);
@@ -670,9 +774,16 @@ namespace AGV.Controller
             double yaw = arenaHeadingDeg.HasValue ? (90.0 - arenaHeadingDeg.Value) * Math.PI / 180 :
                 (EstimatedPose != null ? EstimatedPose.Yaw : 0);
             Vector3 commanded = node.ToWorldPosition(0f);
-            LeftEncoder = new EncoderModel(encoderCpr);
-            RightEncoder = new EncoderModel(encoderCpr);
-            EstimatedPose = new Odometry(wheelDiameterM, wheelTrackM, encoderCpr);
+            LeftEncoder = new EncoderModel(encoderCprTrue);
+            RightEncoder = new EncoderModel(encoderCprTrue);
+            EstimatedPose = new Odometry(wheelDiameterM, wheelTrackM, encoderCprAssumed);
+            Imu = new ImuModel();
+            Imu.Reset(yaw);
+            _headingCorrector.ResetEdge();
+            _headingEdgeActive = false;
+            _headingEdgeKey = "";
+            HeadingCorrectionCount = 0;
+            LastHeadingCorrectionDeg = 0;
             EstimatedPose.SetPose(commanded.x, commanded.z, yaw);
             _rfidCorrectedThisVisit = false;
             RfidCorrectionCount = 0;
@@ -864,6 +975,12 @@ namespace AGV.Controller
             ResetIrSegment();
             LastTurnSnapDeg = 0f;
             _targetTurnThetaDeg = Mathf.Repeat(targetArenaThetaDeg, 360f);
+            if (!useLegacyEdgeMotion)
+            {
+                TurnController.Start(Imu.Yaw, (90 - _targetTurnThetaDeg) * Math.PI / 180);
+                TurnElapsedS = 0;
+                _headingCorrector.Step(false, false, false, true, false, 0, 0, 0);
+            }
             _hasTargetTurn = true;
             isTurningInPlace = true;
         }
@@ -889,6 +1006,7 @@ namespace AGV.Controller
             edgeNodeA = string.IsNullOrEmpty(fromNodeId) ? currentNodeId : fromNodeId;
             edgeNodeB = targetNodeId;
             facingEdgeId = $"{edgeNodeA}-{edgeNodeB}";
+            PrepareHeadingEdge();
             _segmentStartWorld = startPos;
             _segmentTargetWorld = targetPos;
             _segmentTotalDistM = Mathf.Max(0.01f, distM);
@@ -944,6 +1062,7 @@ namespace AGV.Controller
             edgeNodeA = string.IsNullOrEmpty(currentNodeId) ? "A" : currentNodeId;
             edgeNodeB = targetNodeId;
             facingEdgeId = $"{edgeNodeA}-{edgeNodeB}";
+            PrepareHeadingEdge();
             _segmentStartWorld = startPos;
             _segmentTargetWorld = targetPos;
             _segmentTotalDistM = delta.magnitude;
@@ -957,9 +1076,13 @@ namespace AGV.Controller
             float currentTheta = useLegacyEdgeMotion ? MapLoader.DirectionToArenaThetaDeg(transform.forward) : thetaDeg;
             if (Mathf.Abs(Mathf.DeltaAngle(currentTheta, desiredTheta)) > 3.0f)
             {
-                _targetTurnThetaDeg = desiredTheta;
-                _hasTargetTurn = true;
-                isTurningInPlace = true;
+                if (useLegacyEdgeMotion)
+                {
+                    _targetTurnThetaDeg = desiredTheta;
+                    _hasTargetTurn = true;
+                    isTurningInPlace = true;
+                }
+                else StartTurnToAngle(desiredTheta);
             }
 
             return true;

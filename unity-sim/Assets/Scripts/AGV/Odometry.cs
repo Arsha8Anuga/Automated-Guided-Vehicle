@@ -43,6 +43,18 @@ namespace AGV.Controller
             TravelM += distanceM;
         }
 
+        /// <summary>Mode S5: translasi dari encoder, yaw dari IMU.</summary>
+        public void Step(long deltaLeft, long deltaRight, double imuYaw)
+        {
+            double distanceM = (deltaLeft + deltaRight) * 0.5 * Math.PI * WheelDiameterM / EncoderCpr;
+            Yaw = imuYaw;
+            X += distanceM * Math.Sin(Yaw);
+            Z += distanceM * Math.Cos(Yaw);
+            TravelM += distanceM;
+        }
+
+        public void SetHeading(double yaw) { Yaw = yaw; }
+
         /// <summary>RFID hanya memberi posisi; tidak mengoreksi yaw atau perjalanan encoder.</summary>
         public double CorrectPosition(double x, double z)
         {
