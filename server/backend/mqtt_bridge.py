@@ -121,6 +121,11 @@ def make_initial_snapshot(source: str = DEFAULT_SOURCE) -> Dict[str, Any]:
         "vel": {"v_mms": None, "w_mrads": None},
         "battery": {"soc": None, "v": None, "i_a": None, "level": None},
         "power": None,
+        # v1.2 (opsional): status IR, encoder, IMU, dan skor anomali ML; diteruskan apa adanya
+        "line": None,
+        "enc": None,
+        "imu": None,
+        "ml": None,
         "payload": {"present": False, "weight_g": None, "stable": None},
         "temp_c": {"driver": None, "battery": None},
         "route": [],
@@ -694,6 +699,10 @@ class MQTTBridge:
             if payload.get("power") is not None:
                 # Blok `power` (v1.1) disimpan dan diteruskan apa adanya
                 agv["power"] = copy.deepcopy(payload["power"])
+            for block in ("line", "enc", "imu", "ml"):
+                # Blok v1.2 disimpan dan diteruskan apa adanya (tanpa perubahan perilaku backend)
+                if payload.get(block) is not None:
+                    agv[block] = copy.deepcopy(payload[block])
             if payload.get("payload"):
                 agv["payload"].update(payload["payload"])
             if payload.get("temp_c"):

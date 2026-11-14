@@ -2,7 +2,9 @@
 Kalkulator ETA, Kalibrasi EWMA, Routing Dijkstra, dan KPI MES / OEE — AGV Kelompok 1.
 Mengimplementasikan seluruh rumus Bagian 11 pada `docs/dokumen-agv.html` (FR-59, FR-62, FR-63, FR-64):
 - ETA Teori:
-  t_hat_m = sum(l_e / v_edge) + n_node * dt_approach + n_90 * t_90 + n_180 * t_180 + t_load + t_unload
+  t_hat_m = sum(l_e / v_edge) + n_node * (dt_approach + t_node) + n_90 * t_90 + n_180 * t_180 + t_load + t_unload
+  v1.2: dt_approach memakai jarak perlambatan efektif (NODE_CREEP mulai ir_offset + marker/2 sebelum node),
+  t_node = node_overhead_s, dan t_90/t_180 dari parameter acuan yang terukur di simulator Unity.
 - Kalibrasi EWMA per edge (alpha = 0.2 setelah >= 3 sampel):
   t_bar_e <- (1 - alpha) * t_bar_e + alpha * t_e
 - KPI MES:
@@ -32,10 +34,13 @@ except ImportError:
 
 EWMA_ALPHA = 0.2
 EWMA_MIN_SAMPLES = 3
-# Waktu putar di tempat (Bagian 11): omega = 0.5 rad/s (FR-50), tanpa waktu pindai (t_scan dihapus, OPEN-07)
+# Waktu putar di tempat (Bagian 11, FR-50). v1.2: nilai acuan diambil dari parameter kontrak
+# `t_turn_90_s` / `t_turn_180_s` (terukur di simulator: putar 0,5 rad/s + fase cari garis + pengereman).
+# Konstanta di bawah hanya cadangan bila parameter tidak tersedia, dan sama dengan default kontrak v1.2.
 TURN_OMEGA_RAD_S = 0.5
-DEFAULT_TURN_90_S = (math.pi / 2.0) / TURN_OMEGA_RAD_S   # ~3.14 s
-DEFAULT_TURN_180_S = math.pi / TURN_OMEGA_RAD_S          # ~6.28 s
+DEFAULT_TURN_90_S = 3.99
+DEFAULT_TURN_180_S = 7.13
+DEFAULT_NODE_OVERHEAD_S = 0.10
 DEFAULT_LOAD_S = 20.0
 DEFAULT_UNLOAD_S = 20.0
 # Insiden Quality (Bagian 11): PAYLOAD_LOST, BUMPER, atau gagal. TRAY_LIMIT tidak dipakai lagi (v1.1).
@@ -157,13 +162,29 @@ def count_route_turns(route: List[str], edges_by_id: Dict[str, Dict[str, Any]]) 
     return n_90, n_180
 
 
+def compute_effective_approach_distance_m(params_map: Dict[str, Any]) -> float:
+    """
+    Jarak perlambatan efektif sebelum node (v1.2):
+    d_eff = max(approach_distance_cm, ir_offset_cm + node_marker_cm / 2 - ir_spot_d_mm / 20)
+    Array IR berada ir_offset di depan poros, sehingga penanda node terdeteksi (dan NODE_CREEP pada
+    v_approach dimulai) saat poros masih sekitar 13 + 6 - 0,3 = 18,7 cm dari pusat node.
+    """
+    d_app_cm = float(params_map.get("approach_distance_cm", 15.0))
+    creep_cm = (
+        float(params_map.get("ir_offset_cm", 13.0))
+        + float(params_map.get("node_marker_cm", 12.0)) / 2.0
+        - float(params_map.get("ir_spot_d_mm", 6.0)) / 20.0
+    )
+    return max(d_app_cm, creep_cm) / 100.0
+
+
 def compute_approach_delta_s(params_map: Dict[str, Any]) -> float:
     """
     Menghitung tambahan waktu melambat di node (Bagian 11):
-    dt_approach = d_app * (1 / v_app - 1 / v_edge)
-    Default v1.1: 0.15 * (1 / 0.06 - 1 / 0.12) = 1.25 s
+    dt_approach = d_eff * (1 / v_app - 1 / v_edge)
+    Default v1.2: 0.187 * (1 / 0.06 - 1 / 0.12) = 1.5583 s (v1.1 dengan 15 cm: 1.25 s)
     """
-    d_app_m = float(params_map.get("approach_distance_cm", 15.0)) / 100.0
+    d_app_m = compute_effective_approach_distance_m(params_map)
     v_edge = float(params_map.get("v_edge", 0.12))
     v_app = float(params_map.get("v_approach", 0.06))
     if v_edge <= 0 or v_app <= 0:
@@ -235,14 +256,18 @@ def calculate_mission_eta(
     t_unload_s: float = DEFAULT_UNLOAD_S,
 ) -> Dict[str, Any]:
     """
-    Menghitung ETA satu mission (Bagian 11):
-    t_hat_m = sum_{e in rute} t_bar_e + n_node * dt_approach + n_90 * t_90 + n_180 * t_180 + t_load + t_unload
-    Contoh A -> C (rute ["A", "B", "C"], tanpa belok, v1.1):
-    200/12 + 2*(1.25) + 0 + 0 + 20 + 20 = 59.17 s.
+    Menghitung ETA satu mission (Bagian 11, v1.2):
+    t_hat_m = sum_{e in rute} t_bar_e + n_node * (dt_approach + t_node) + n_90 * t_90 + n_180 * t_180 + t_load + t_unload
+    Contoh A -> C (rute ["A", "B", "C"], tanpa belok, v1.2):
+    200/12 + 2*(1.5583 + 0.10) + 0 + 0 + 20 + 20 = 59.98 s
+    (tanpa load/unload 19.98 s, sama dengan waktu terukur simulator Unity S3-S5).
     """
     params = params_map or {}
     v_edge = float(params.get("v_edge", 0.12))
     dt_approach = compute_approach_delta_s(params)
+    t_node = float(params.get("node_overhead_s", DEFAULT_NODE_OVERHEAD_S))
+    t_90 = float(params.get("t_turn_90_s", DEFAULT_TURN_90_S))
+    t_180 = float(params.get("t_turn_180_s", DEFAULT_TURN_180_S))
 
     edges_by_id = {e["id"]: e for e in edges}
     edge_time_sum_s = 0.0
@@ -264,8 +289,8 @@ def calculate_mission_eta(
     n_node = max(0, len(route) - 1)
     n_90, n_180 = count_route_turns(route, edges_by_id)
 
-    approach_total_s = n_node * dt_approach
-    turn_total_s = n_90 * DEFAULT_TURN_90_S + n_180 * DEFAULT_TURN_180_S
+    approach_total_s = n_node * (dt_approach + t_node)
+    turn_total_s = n_90 * t_90 + n_180 * t_180
 
     eta_s = edge_time_sum_s + approach_total_s + turn_total_s + t_load_s + t_unload_s
     theory_eta_s = theory_edge_sum_s + approach_total_s + turn_total_s + t_load_s + t_unload_s

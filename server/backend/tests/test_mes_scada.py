@@ -13,7 +13,7 @@ Cakupan Pengujian:
    rumus exponential backoff T_n = min(T_0 * 2^(n-1), T_max), auto-reopen, dan penguncian permanen
    setelah mencapai `edge_block_repeat_limit = 3` (FR-25, FR-25a).
 5. Downsampling telemetry 1 Hz, `agv_state_log`, WebSocket `/ws` snapshot & broadcast,
-   perhitungan ETA teori (59.17 s untuk A->B->C, kontrak v1.1) + kalibrasi EWMA (alpha=0.2 setelah >= 3 sampel),
+   perhitungan ETA teori (59.98 s untuk A->B->C, kontrak v1.2) + kalibrasi EWMA (alpha=0.2 setelah >= 3 sampel),
    serta akurasi perhitungan seluruh KPI MES & OEE Bagian 11 (CT_m, LT_u, Q_m, R_p, U, A, P, Q, OEE).
 """
 
@@ -520,11 +520,12 @@ def test_eta_ewma_telemetry_ws_and_kpi_oee_accuracy(test_env):
     operator_hdr = _login_headers(client, "operator1", "operator123")
 
     # 1. Verifikasi rumus ETA teori Bagian 11 untuk A -> B -> C (tanpa belok):
-    # Kontrak v1.1 (v_edge 0.12, v_approach 0.06): 200/12 + 2*(1.25) + 20 + 20 = 59.1667 s
+    # Kontrak v1.2 (v_edge 0.12, v_approach 0.06, perlambatan efektif 18,7 cm, node_overhead 0,10 s):
+    # 200/12 + 2*(1.5583 + 0.10) + 20 + 20 = 59.9833 s
     edges_initial = client.get("/api/edges", headers=viewer_hdr).json()
     params_map = {p["key"]: p["value"] for p in client.get("/api/params", headers=viewer_hdr).json()}
     eta_theory = calculate_mission_eta(["A", "B", "C"], edges_initial, params_map)
-    eta_v11 = 200.0 / 12.0 + 2 * 1.25 + 40.0
+    eta_v11 = 200.0 / 12.0 + 2 * (0.187 * (1 / 0.06 - 1 / 0.12) + 0.10) + 40.0
     t_edge = 100.0 / 12.0  # 8.3333 s per edge 100 cm
     assert eta_theory["eta_s"] == pytest.approx(eta_v11, abs=1e-3)
     assert eta_theory["method"] == "THEORY"

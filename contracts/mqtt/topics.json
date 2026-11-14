@@ -1,5 +1,5 @@
 {
-  "contract_version": "1.1.0",
+  "contract_version": "1.2.0",
   "envelope": {
     "v": 1,
     "ts": "epoch_ms_utc (int64)",
@@ -27,7 +27,7 @@
       "qos": 0,
       "retain": false,
       "frequency": "5-10 Hz",
-      "description": "Pose, kecepatan, baterai, payload, suhu, rute aktif, dan RSSI. v1.1: source (real/sim) dan blok power (opsional; rails_a dari shunt R005 dibulatkan 0,01 A; vmot_l/vmot_r bergantung OPEN-21, bila ditolak kirim vmot gabungan)",
+      "description": "Pose, kecepatan, baterai, payload, suhu, rute aktif, dan RSSI. v1.1: source (real/sim) dan blok power (opsional; rails_a dari shunt R005 dibulatkan 0,01 A; vmot_l/vmot_r bergantung OPEN-21, bila ditolak kirim vmot gabungan). v1.2 (opsional): blok line (status IR dan pos_mm; ir_raw 8 nilai opsional laju rendah), enc (tick kumulatif kiri/kanan dan cpr), imu (yaw dan estimasi bias gyro), ml (anomaly_score, null bila model belum ada)",
       "example_payload": {
         "v": 1,
         "ts": 1791371400123,
@@ -79,6 +79,22 @@
         "temp_c": {
           "driver": 41.2,
           "battery": 33.0
+        },
+        "line": {
+          "status": "LINE",
+          "pos_mm": -0.4
+        },
+        "enc": {
+          "ticks_l": 31200,
+          "ticks_r": 31201,
+          "cpr": 5880
+        },
+        "imu": {
+          "yaw_deg": 0.02,
+          "bias_est_dps": 0.0
+        },
+        "ml": {
+          "anomaly_score": null
         },
         "route": ["B", "C"],
         "rssi_dbm": -58

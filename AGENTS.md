@@ -8,7 +8,7 @@ AGV (Automated Guided Vehicle) tugas kelompok, terintegrasi dengan MES dan SCADA
 
 | Folder | Isi |
 |---|---|
-| `contracts/` | Sumber kebenaran tunggal: enum, parameter, topik MQTT, peta. Versi **1.1.0** |
+| `contracts/` | Sumber kebenaran tunggal: enum, parameter, topik MQTT, peta. Versi **1.2.0** (14 Nov: parameter simulator, acuan KPI terukur Unity, blok telemetri line/enc/imu/ml) |
 | `unity-sim/` | Simulator Unity 6 (6000.3.28f1). Salinan kontrak ada di `unity-sim/Assets/StreamingAssets/contracts/` |
 | `server/backend/` | FastAPI + MongoDB + MQTT (MES dan SCADA). Tes di `server/backend/tests/` |
 | `server/frontend/` | Vue 3 + TypeScript + Tailwind (dasbor SCADA dan MES) |
@@ -44,7 +44,7 @@ Bahasa: komentar, teks UI, dan dokumen dalam Bahasa Indonesia. Pertahankan gaya 
 
 ## Verifikasi (wajib sebelum menyatakan selesai)
 
-**Backend** (19 tes lulus per 13 Nov):
+**Backend** (23 tes lulus per 14 Nov):
 
 ```
 MQTT_MOCK=1 USE_MONGOMOCK=1 python -m pytest -q server/backend/tests

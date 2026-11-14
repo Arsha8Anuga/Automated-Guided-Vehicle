@@ -78,10 +78,10 @@ def _published(bridge, topic: str):
 # =============================================================================
 # A. Kontrak v1.1
 # =============================================================================
-def test_contract_v11_values_and_copies_identical():
+def test_contract_v12_values_and_copies_identical():
     c = load_all_contracts()
     for name in ("enums", "default_params", "topics"):
-        assert c[name]["contract_version"] == "1.1.0"
+        assert c[name]["contract_version"] == "1.2.0"
 
     params = c["default_params"]["params"]
     assert (params["v_max"]["default"], params["v_max"]["class"]) == (0.15, "S")
@@ -204,11 +204,11 @@ def test_performance_uses_fixed_theory_reference_not_ewma(env):
 
     edges = client.get("/api/edges", headers=hdr).json()
     theory = calculate_theory_reference_s(["A", "B", "C"], edges)
-    # Bagian 11: 200/12 + 2 * 1.25 + 20 + 20 = 59.17 s
-    assert theory == pytest.approx(200.0 / 12.0 + 2.5 + 40.0, abs=1e-3)
-    # Belok 90 derajat: (pi/2)/0.5 = 3.14 s, tanpa t_scan
+    # Bagian 11 (v1.2): 200/12 + 2 * (0.187 * (1/0.06 - 1/0.12) + 0.10) + 20 + 20 = 59.98 s
+    assert theory == pytest.approx(200.0 / 12.0 + 2 * (0.187 * (1 / 0.06 - 1 / 0.12) + 0.10) + 40.0, abs=1e-3)
+    # Belok 90 derajat (v1.2): acuan terukur simulator t_turn_90_s = 3.99 s
     theory_turn = calculate_theory_reference_s(["A", "B", "E"], edges)
-    assert theory_turn - theory == pytest.approx(3.1416, abs=1e-3)
+    assert theory_turn - theory == pytest.approx(3.99, abs=1e-3)
 
     _status(bridge)
     r = client.post("/api/mes/missions", json={"from": "A", "to": "C"}, headers=hdr)
@@ -428,7 +428,7 @@ def test_data_separated_by_source_real_vs_sim(env):
     assert kpi_sim["source"] == "sim" and kpi_real["source"] == "real"
     assert kpi_sim["counts"]["missions_completed"] == 1
     assert kpi_sim["quality"] == 1.0
-    assert kpi_sim["performance"] == pytest.approx((200.0 / 12.0 + 42.5) / 60.0, abs=1e-3)
+    assert kpi_sim["performance"] == pytest.approx((200.0 / 12.0 + 2 * (0.187 * (1 / 0.06 - 1 / 0.12) + 0.10) + 40.0) / 60.0, abs=1e-3)
     assert kpi_sim["availability"] == 1.0
     assert kpi_real["counts"]["missions_completed"] == 0
     for key in ("availability", "performance", "quality", "oee"):
@@ -602,7 +602,7 @@ def test_cors_origins_from_env_and_health_endpoint(monkeypatch):
     assert health.status_code == 200
     body = health.json()
     assert body["db_mode"] == "mock"
-    assert body["contract_version"] == "1.1.0"
+    assert body["contract_version"] == "1.2.0"
     assert body["mqtt_mode"] == "mock"
 
 
