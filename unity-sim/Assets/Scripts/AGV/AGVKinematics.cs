@@ -116,6 +116,10 @@ namespace AGV.Controller
         public float noise_dps = 0;
         public bool headingFromLine = true;
         public float gyroBiasGain = 0.5f;
+        public float psiAlignMaxDeg = 0.05f;
+        public double HeadingMeanAbsOmegaRadps => _headingCorrector.MeanAbsOmegaRadps;
+        public double LastHeadingOmegaAlignMaxRadps { get; private set; }
+        public double LastHeadingPhysicalYawErrorDeg { get; private set; }
         public double HeadingSlopeMmPer300Mm => _headingCorrector.SlopeMmPer300Mm;
         public double HeadingMeanPosMm => _headingCorrector.MeanPosMm;
         public ImuModel Imu { get; private set; }
@@ -398,9 +402,13 @@ namespace AGV.Controller
             bool follow = _headingState != null && _headingState.currentSubstate == AGVSubstate.FOLLOW_LINE;
             bool line = irArray != null && irArray.Ready && irArray.Reading.Valid &&
                 irArray.Reading.Status == IrLineSensorModel.LineStatus.LINE;
+            double omegaAlignMax = psiAlignMaxDeg * Math.PI / 180 * Math.Abs(_targetLinearSpeedMps) / irOffsetM;
             if (!_headingCorrector.Step(headingFromLine, follow, _nodeCreep, isTurningInPlace,
-                line, line ? irArray.Reading.PosMm : double.NaN, OmegaCommandRadps, deltaEncoderM)) return;
+                line, line ? irArray.Reading.PosMm : double.NaN, OmegaCommandRadps, deltaEncoderM, omegaAlignMax)) return;
+            LastHeadingOmegaAlignMaxRadps = omegaAlignMax;
             double targetYaw = (90 - mapLoader.GetDirectedEdgeHeadingDeg(edgeNodeA, edgeNodeB)) * Math.PI / 180;
+            // Transform hanya untuk diagnostik; tidak masuk syarat atau nilai koreksi heading.
+            LastHeadingPhysicalYawErrorDeg = Mathf.DeltaAngle((float)(targetYaw * 180 / Math.PI), transform.eulerAngles.y);
             Imu.BiasGain = gyroBiasGain;
             LastHeadingCorrectionDeg = Imu.CorrectHeading(targetYaw) * 180 / Math.PI;
             EstimatedPose.SetHeading(Imu.Yaw);
@@ -1068,7 +1076,7 @@ namespace AGV.Controller
             {
                 TurnController.Start(Imu.Yaw, (90 - _targetTurnThetaDeg) * Math.PI / 180);
                 TurnElapsedS = 0;
-                _headingCorrector.Step(false, false, false, true, false, 0, 0, 0);
+                _headingCorrector.Step(false, false, false, true, false, 0, 0, 0, 0);
             }
             _hasTargetTurn = true;
             isTurningInPlace = true;
