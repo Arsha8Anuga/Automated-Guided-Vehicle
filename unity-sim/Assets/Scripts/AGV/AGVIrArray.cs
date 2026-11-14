@@ -25,6 +25,16 @@ namespace AGV.Controller
         private readonly IrLineSensorModel.Point[] _centers = new IrLineSensorModel.Point[8];
         private readonly List<IrLineSensorModel.Shape> _shapes = new List<IrLineSensorModel.Shape>();
 
+        private void Start()
+        {
+            // Kalibrasi ADC boleh mengikuti kontrak; geometri dunia tetap dari builder/model.
+            if (mapLoader == null) mapLoader = GetComponent<AGVKinematics>()?.mapLoader;
+            var p = mapLoader != null ? mapLoader.RuntimeParams : null;
+            if (p == null) return;
+            adcWhite = Mathf.RoundToInt(p.ir_adc_white);
+            adcBlack = Mathf.RoundToInt(p.ir_adc_black);
+        }
+
         private void FixedUpdate()
         {
             Ready = false;

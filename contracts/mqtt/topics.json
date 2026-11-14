@@ -27,7 +27,7 @@
       "qos": 0,
       "retain": false,
       "frequency": "5-10 Hz",
-      "description": "Pose, kecepatan, baterai, payload, suhu, rute aktif, dan RSSI. v1.1: source (real/sim) dan blok power (opsional; rails_a dari shunt R005 dibulatkan 0,01 A; vmot_l/vmot_r bergantung OPEN-21, bila ditolak kirim vmot gabungan). v1.2 (opsional): blok line (status IR dan pos_mm; ir_raw 8 nilai opsional laju rendah), enc (tick kumulatif kiri/kanan dan cpr), imu (yaw dan estimasi bias gyro), ml (anomaly_score, null bila model belum ada)",
+      "description": "Pose, kecepatan, baterai, payload, suhu, rute aktif, dan RSSI. v1.1: source (real/sim) dan blok power (opsional; rails_a dari shunt R005 dibulatkan 0,01 A; vmot_l/vmot_r bergantung OPEN-21, bila ditolak kirim vmot gabungan). v1.2 (opsional): blok line (status IR dan pos_mm; ir_raw 8 nilai opsional laju rendah), enc (tick kumulatif kiri/kanan dan cpr), imu (yaw_deg dan bias_est_dps dalam konvensi yang SAMA dengan pose.theta_deg: derajat, 0 = arah +x arena, positif ke arah +y arena), ml (anomaly_score, null bila model belum ada)",
       "example_payload": {
         "v": 1,
         "ts": 1791371400123,

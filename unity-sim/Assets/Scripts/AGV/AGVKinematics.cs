@@ -84,8 +84,12 @@ namespace AGV.Controller
         public float pidWMax = 0.50f;
         public float irOffsetM = 0.130f;
         public float creepMarginM = 0.02f;
-        // Ukuran penanda memakai sumber yang sama dengan model IR, bukan salinan konstanta.
-        public float nodeMarkerHalfM => irArray == null ? 0f : irArray.nodeMarkerSizeM * 0.5f;
+        // Keyakinan firmware terpisah dari ukuran penanda dunia di AGVIrArray.
+        public float nodeMarkerHalfM = 0.06f;
+        public float lineLostLimitM = 0.05f;
+        public double LineLostDistanceM { get; private set; }
+        private bool _lineMissing;
+        private double _lineMissingStartTravelM;
         public float NodeCreepBudgetM => irOffsetM + nodeMarkerHalfM + creepMarginM;
 
         public bool LineLost { get; private set; }
@@ -206,6 +210,7 @@ namespace AGV.Controller
         private void Start()
         {
             ApplyRuntimeParamsFromContract();
+            CheckContractConsistency();
             if (EstimatedPose == null)
             {
                 float heading = mapLoader != null ? mapLoader.GetDirectedEdgeHeadingDeg(edgeNodeA, edgeNodeB) : 0f;
@@ -231,7 +236,61 @@ namespace AGV.Controller
                 approachDistanceM = Mathf.Max(0.05f, p.approach_distance_cm * 0.01f);
                 emergencyDecelMps2 = Mathf.Max(0.5f, p.decel_emergency);
                 maxReverseDistanceM = Mathf.Max(0.01f, p.reverse_max_cm * 0.01f);
+                irOffsetM = p.ir_offset_cm * 0.01f;
+                nodeMarkerHalfM = p.node_marker_cm * 0.005f;
+                creepMarginM = p.node_creep_margin_cm * 0.01f;
+                pidKp = p.pid_kp;
+                pidKi = p.pid_ki;
+                pidKd = p.pid_kd;
+                pidWMax = p.pid_w_max;
+                encoderCprAssumed = p.encoder_cpr;
+                rfidReadRadiusM = p.rfid_read_radius_mm * 0.001f;
+                rfidSearchM = p.rfid_search_mm * 0.001f;
+                psiAlignMaxDeg = p.psi_align_max_deg;
+                gyroBiasGain = p.gyro_bias_gain;
+                TurnController.HeadingToleranceDeg = p.heading_tolerance_deg;
+                lineLostLimitM = p.line_lost_cm * 0.01f;
             }
+        }
+
+        [Serializable]
+        public sealed class ConsistencyCheck
+        {
+            public string parameter, component, unit;
+            public double world, belief, tolerance;
+            public bool matches;
+        }
+
+        public List<ConsistencyCheck> CheckContractConsistency(bool logWarnings = true)
+        {
+            var checks = new List<ConsistencyCheck>();
+            AddConsistency(checks, "encoder_cpr", "EncoderModel / Odometry", "count/rev", encoderCprTrue, encoderCprAssumed, 1, logWarnings);
+            AddConsistency(checks, "rfid_read_radius_mm", "AGVSensors / AGVKinematics", "mm", sensors == null ? double.NaN : sensors.rfidToleranceM * 1000.0, rfidReadRadiusM * 1000.0, 0.5, logWarnings);
+            for (int i = 0; i < 8; i++)
+            {
+                var channel = irArray != null && irArray.channels != null && i < irArray.channels.Length ? irArray.channels[i] : null;
+                double offsetMm = channel == null ? double.NaN : transform.InverseTransformPoint(channel.position).z * 1000.0;
+                AddConsistency(checks, "ir_offset_cm", "IR channel " + i + " / AGVKinematics", "mm", offsetMm, irOffsetM * 1000.0, 0.5, logWarnings);
+            }
+            AddConsistency(checks, "node_marker_cm", "AGVIrArray / AGVKinematics", "mm", irArray == null ? double.NaN : irArray.nodeMarkerSizeM * 1000.0, nodeMarkerHalfM * 2000.0, 0.5, logWarnings);
+            var p = mapLoader != null ? mapLoader.RuntimeParams : null;
+            AddConsistency(checks, "ir_spot_d_mm", "IrLineSensorModel / kontrak", "mm", IrLineSensorModel.SpotDiameterMm, p == null ? 6 : p.ir_spot_d_mm, 0.5, logWarnings);
+            return checks;
+        }
+
+        private static void AddConsistency(List<ConsistencyCheck> checks, string parameter, string component, string unit, double world, double belief, double tolerance, bool logWarnings)
+        {
+            bool matches = !double.IsNaN(world) && !double.IsInfinity(world) && Math.Abs(world - belief) <= tolerance;
+            checks.Add(new ConsistencyCheck { parameter = parameter, component = component, unit = unit, world = world, belief = belief, tolerance = tolerance, matches = matches });
+            if (!matches && logWarnings)
+                Debug.LogWarning(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                    "[S6b Consistency] {0} ({1}): dunia={2:F3} {3}, keyakinan={4:F3} {3}, toleransi={5:F3} {3}.", parameter, component, world, unit, belief, tolerance));
+        }
+
+        private void ResetLineMissing()
+        {
+            _lineMissing = false;
+            LineLostDistanceM = 0;
         }
 
         private void Update()
@@ -524,12 +583,25 @@ namespace AGV.Controller
 
             if (!_nodeCreep && !rfidPhase)
             {
-                if (irArray == null || !irArray.Ready || !irArray.Reading.Valid)
+                bool missing = irArray == null || !irArray.Ready || !irArray.Reading.Valid ||
+                    irArray.Reading.Status == IrLineSensorModel.LineStatus.LOST;
+                if (missing)
                 {
-                    StopForLineLost("IR_LOST");
-                    return;
+                    if (!_lineMissing)
+                    {
+                        _lineMissing = true;
+                        _lineMissingStartTravelM = EstimatedPose.TravelM;
+                        _lineController.Reset();
+                    }
+                    LineLostDistanceM = Math.Max(0, EstimatedPose.TravelM - _lineMissingStartTravelM);
+                    if (LineLostDistanceM >= lineLostLimitM) { StopForLineLost("IR_LOST"); return; }
                 }
-                bool node = irArray.Reading.Status == IrLineSensorModel.LineStatus.NODE;
+                else if (_lineMissing)
+                {
+                    _lineController.Reset();
+                    ResetLineMissing();
+                }
+                bool node = !missing && irArray.Reading.Status == IrLineSensorModel.LineStatus.NODE;
                 if (node && remaining <= creepBudgetM)
                 {
                     _nodeCreep = true;
@@ -586,6 +658,11 @@ namespace AGV.Controller
 
             float after = Vector3.Dot(MotionPosition - origin, direction);
             if (_nodeCreep) NodeCreepDistanceM = (float)Math.Max(0, EstimatedPose.TravelM - _creepStartTravelM);
+            if (_lineMissing && !_nodeCreep && !rfidPhase)
+            {
+                LineLostDistanceM = Math.Max(0, EstimatedPose.TravelM - _lineMissingStartTravelM);
+                if (LineLostDistanceM >= lineLostLimitM) { StopForLineLost("IR_LOST"); return; }
+            }
             if (!CheckRfidArrival(origin, direction, length)) return;
             if (!_rfidCorrectedThisVisit && !RfidSearching && _nodeCreep &&
                 NodeCreepDistanceM >= creepBudgetM - 0.000001f) StopForLineLost("NODE_CREEP_LIMIT");
@@ -635,6 +712,7 @@ namespace AGV.Controller
         private void ResetIrSegment(bool keepCreep = false)
         {
             if (!useLegacyEdgeMotion) ResetDrive();
+            ResetLineMissing();
             _unexpectedNodeWarned = false;
             if (keepCreep) return;
             _nodeCreep = false;
@@ -825,7 +903,6 @@ namespace AGV.Controller
         // Selalu memakai pembacaan sensor fisik, bukan posisi estimasi sebagai bukti tag.
         private bool CheckRfidArrival(Vector3 origin, Vector3 direction, float length)
         {
-            if (sensors != null) sensors.rfidToleranceM = rfidReadRadiusM;
             // Sampel sah dari loop sensor sebelumnya dapat membuktikan tag bila tepi masuk
             // terlewat sebelum langkah kendali ini. Jangan mengarang pembacaan dari odometri.
             bool priorExpected = sensors != null && sensors.isAtNodeCenter &&

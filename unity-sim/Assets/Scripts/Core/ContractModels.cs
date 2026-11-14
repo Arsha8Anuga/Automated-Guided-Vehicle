@@ -170,7 +170,7 @@ namespace AGV.Core
     [Serializable]
     public class EnumsContract
     {
-        public string contract_version = "1.1.0";
+        public string contract_version = "1.2.0";
         public List<string> modes = new List<string>();
         public List<string> severities = new List<string>();
         public List<string> agv_states = new List<string>();
@@ -233,12 +233,30 @@ namespace AGV.Core
         public ParamEntryFloat hp_heartbeat_timeout_ms;
         public ParamEntryFloat decel_emergency;
         public ParamEntryFloat reverse_max_cm;
+        public ParamEntryFloat ir_offset_cm;
+        public ParamEntryFloat ir_spot_d_mm;
+        public ParamEntryFloat ir_adc_white;
+        public ParamEntryFloat ir_adc_black;
+        public ParamEntryFloat node_marker_cm;
+        public ParamEntryFloat node_creep_margin_cm;
+        public ParamEntryFloat pid_kp;
+        public ParamEntryFloat pid_ki;
+        public ParamEntryFloat pid_kd;
+        public ParamEntryFloat pid_w_max;
+        public ParamEntryFloat encoder_cpr;
+        public ParamEntryFloat rfid_read_radius_mm;
+        public ParamEntryFloat rfid_search_mm;
+        public ParamEntryFloat psi_align_max_deg;
+        public ParamEntryFloat gyro_bias_gain;
+        public ParamEntryFloat node_overhead_s;
+        public ParamEntryFloat t_turn_90_s;
+        public ParamEntryFloat t_turn_180_s;
     }
 
     [Serializable]
     public class DefaultParamsContract
     {
-        public string contract_version = "1.1.0";
+        public string contract_version = "1.2.0";
         public ParamClassesDefinition classes;
         public DefaultParamsMap @params;
     }
@@ -273,6 +291,26 @@ namespace AGV.Core
         public float hp_heartbeat_timeout_ms = 500f;
         public float decel_emergency = 1.0f;
         public float reverse_max_cm = 5f;
+
+        [Header("Parameter Kontrak v1.2 - Keyakinan Firmware")]
+        public float ir_offset_cm = 13f;
+        public float ir_spot_d_mm = 6f;
+        public float ir_adc_white = 300f;
+        public float ir_adc_black = 3800f;
+        public float node_marker_cm = 12f;
+        public float node_creep_margin_cm = 2f;
+        public float pid_kp = 0.02f;
+        public float pid_ki = 0f;
+        public float pid_kd = 0.001f;
+        public float pid_w_max = 0.5f;
+        public int encoder_cpr = 5880;
+        public float rfid_read_radius_mm = 20f;
+        public float rfid_search_mm = 80f;
+        public float psi_align_max_deg = 0.05f;
+        public float gyro_bias_gain = 0.5f;
+        public float node_overhead_s = 0.1f;
+        public float t_turn_90_s = 3.99f;
+        public float t_turn_180_s = 7.13f;
 
         [Header("Konstanta Kinematika & Baterai Bagian 4")]
         public float accel_normal = 0.50f;
@@ -317,6 +355,25 @@ namespace AGV.Core
             if (m.hp_heartbeat_timeout_ms != null && m.hp_heartbeat_timeout_ms.@default > 0) p.hp_heartbeat_timeout_ms = m.hp_heartbeat_timeout_ms.@default;
             if (m.decel_emergency != null && m.decel_emergency.@default > 0) p.decel_emergency = m.decel_emergency.@default;
             if (m.reverse_max_cm != null && m.reverse_max_cm.@default > 0) p.reverse_max_cm = m.reverse_max_cm.@default;
+
+            if (m.ir_offset_cm != null && m.ir_offset_cm.@default > 0) p.ir_offset_cm = m.ir_offset_cm.@default;
+            if (m.ir_spot_d_mm != null && m.ir_spot_d_mm.@default > 0) p.ir_spot_d_mm = m.ir_spot_d_mm.@default;
+            if (m.ir_adc_white != null && m.ir_adc_white.@default >= 0) p.ir_adc_white = m.ir_adc_white.@default;
+            if (m.ir_adc_black != null && m.ir_adc_black.@default > 0) p.ir_adc_black = m.ir_adc_black.@default;
+            if (m.node_marker_cm != null && m.node_marker_cm.@default > 0) p.node_marker_cm = m.node_marker_cm.@default;
+            if (m.node_creep_margin_cm != null && m.node_creep_margin_cm.@default >= 0) p.node_creep_margin_cm = m.node_creep_margin_cm.@default;
+            if (m.pid_kp != null && m.pid_kp.@default >= 0) p.pid_kp = m.pid_kp.@default;
+            if (m.pid_ki != null && m.pid_ki.@default >= 0) p.pid_ki = m.pid_ki.@default;
+            if (m.pid_kd != null && m.pid_kd.@default >= 0) p.pid_kd = m.pid_kd.@default;
+            if (m.pid_w_max != null && m.pid_w_max.@default > 0) p.pid_w_max = m.pid_w_max.@default;
+            if (m.encoder_cpr != null && m.encoder_cpr.@default > 0) p.encoder_cpr = Mathf.RoundToInt(m.encoder_cpr.@default);
+            if (m.rfid_read_radius_mm != null && m.rfid_read_radius_mm.@default > 0) p.rfid_read_radius_mm = m.rfid_read_radius_mm.@default;
+            if (m.rfid_search_mm != null && m.rfid_search_mm.@default > 0) p.rfid_search_mm = m.rfid_search_mm.@default;
+            if (m.psi_align_max_deg != null && m.psi_align_max_deg.@default > 0) p.psi_align_max_deg = m.psi_align_max_deg.@default;
+            if (m.gyro_bias_gain != null && m.gyro_bias_gain.@default >= 0) p.gyro_bias_gain = m.gyro_bias_gain.@default;
+            if (m.node_overhead_s != null && m.node_overhead_s.@default >= 0) p.node_overhead_s = m.node_overhead_s.@default;
+            if (m.t_turn_90_s != null && m.t_turn_90_s.@default > 0) p.t_turn_90_s = m.t_turn_90_s.@default;
+            if (m.t_turn_180_s != null && m.t_turn_180_s.@default > 0) p.t_turn_180_s = m.t_turn_180_s.@default;
 
             return p;
         }

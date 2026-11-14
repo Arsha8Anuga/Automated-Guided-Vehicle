@@ -302,6 +302,19 @@ namespace AGV.Network
             sb.Append($"\"battery\":{{\"soc\":{F2(socFraction)},\"v\":{F2(sensors.voltageV)},\"i_a\":{F2(sensors.currentA)},\"level\":\"{sensors.batteryLevel}\"}},");
             sb.Append($"\"payload\":{{\"present\":{BoolJson(sensors.isPayloadPresent)},\"weight_g\":{Mathf.RoundToInt(sensors.payloadWeightG)}}},");
             sb.Append($"\"temp_c\":{{\"driver\":{F1(sensors.tempDriverC)},\"battery\":{F1(sensors.tempBatteryC)}}},");
+            // Kontrak v1.2: model fisik tidak tersedia pada mode gerak legacy.
+            var ir = kinematics.irArray;
+            bool positionValid = ir != null && ir.Ready && ir.Reading.Valid &&
+                !double.IsNaN(ir.Reading.PosMm) && !double.IsInfinity(ir.Reading.PosMm);
+            string lineStatus = ir != null && ir.Ready ? ir.Reading.Status.ToString() : "LOST";
+            string positionJson = positionValid ? ir.Reading.PosMm.ToString("R", CultureInfo.InvariantCulture) : "null";
+            sb.Append($"\"line\":{{\"status\":\"{lineStatus}\",\"pos_mm\":{positionJson}}},");
+            if (!kinematics.useLegacyEdgeMotion)
+            {
+                sb.Append($"\"enc\":{{\"ticks_l\":{kinematics.LeftEncoder.Ticks},\"ticks_r\":{kinematics.RightEncoder.Ticks},\"cpr\":{kinematics.EstimatedPose.EncoderCpr}}},");
+                sb.Append($"\"imu\":{{\"yaw_deg\":{(kinematics.Imu.Yaw * 180 / Math.PI).ToString("R", CultureInfo.InvariantCulture)},\"bias_est_dps\":{kinematics.Imu.BiasEstimateDps.ToString("R", CultureInfo.InvariantCulture)}}},");
+                sb.Append("\"ml\":{\"anomaly_score\":null},");
+            }
             sb.Append($"\"route\":{routeJson},\"rssi_dbm\":-56");
             sb.Append('}');
 

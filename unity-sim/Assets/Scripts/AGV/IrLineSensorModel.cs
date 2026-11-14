@@ -65,6 +65,7 @@ namespace AGV.Controller
             public LineStatus Status = LineStatus.LOST;
         }
 
+        public const double SpotDiameterMm = 6; // Dunia fisik; tidak ditimpa kontrak.
         public int AdcWhite = 300;
         public int AdcBlack = 3800;
         public double GridStepMm = 0.2;
@@ -85,13 +86,14 @@ namespace AGV.Controller
             if (_cachedStep != GridStepMm)
             {
                 _samples.Clear();
-                int count = Math.Max(1, (int)Math.Ceiling(6 / GridStepMm));
-                double step = 6.0 / count;
+                double radius = SpotDiameterMm * 0.5;
+                int count = Math.Max(1, (int)Math.Ceiling(SpotDiameterMm / GridStepMm));
+                double step = SpotDiameterMm / count;
                 for (int z = 0; z < count; z++)
                     for (int x = 0; x < count; x++)
                     {
-                        double dx = (x + 0.5) * step - 3, dz = (z + 0.5) * step - 3;
-                        if (dx * dx + dz * dz <= 9) _samples.Add(new Point(dx, dz));
+                        double dx = (x + 0.5) * step - radius, dz = (z + 0.5) * step - radius;
+                        if (dx * dx + dz * dz <= radius * radius) _samples.Add(new Point(dx, dz));
                     }
                 _cachedStep = GridStepMm;
             }
@@ -102,7 +104,7 @@ namespace AGV.Controller
             {
                 _candidates.Clear();
                 for (int j = 0; j < shapes.Count; j++)
-                    if (shapes[j].Near(centers[i], 3)) _candidates.Add(shapes[j]);
+                    if (shapes[j].Near(centers[i], SpotDiameterMm * 0.5)) _candidates.Add(shapes[j]);
                 int hits = 0;
                 if (_candidates.Count > 0)
                     for (int k = 0; k < _samples.Count; k++)

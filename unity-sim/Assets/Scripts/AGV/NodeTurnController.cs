@@ -8,6 +8,7 @@ namespace AGV.Controller
         public enum TurnPhase { FAST, SEARCH, BRAKE, COMPLETE, NO_LINE }
         public TurnPhase Phase { get; private set; }
         public double TargetYaw { get; private set; }
+        public double HeadingToleranceDeg = 12;
         public int Direction { get; private set; }
         public double YawRateCommand { get; private set; }
         public bool LastLineRejectedByHeading { get; private set; }
@@ -27,7 +28,7 @@ namespace AGV.Controller
         public void Step(double yaw, bool line, double posMm, bool wheelsStopped, double rateRadps)
         {
             double remaining = Direction * (TargetYaw - yaw);
-            bool headingAllowed = Math.Abs(TargetYaw - yaw) <= 20 * Deg;
+            bool headingAllowed = Math.Abs(TargetYaw - yaw) <= HeadingToleranceDeg * Deg;
             LastLineRejectedByHeading = line && !headingAllowed;
             if (Phase == TurnPhase.COMPLETE || Phase == TurnPhase.NO_LINE) { YawRateCommand = 0; return; }
             if (remaining < -30 * Deg)
