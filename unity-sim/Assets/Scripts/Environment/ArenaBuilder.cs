@@ -112,7 +112,9 @@ namespace AGV.Environment
             BuildMarginGuides(arenaRoot);
             BuildAllEdges(arenaRoot, map);
             BuildAllNodes(arenaRoot, map);
-            BuildStationRacks(arenaRoot, map);
+            // Blockout pabrik menggantikan rak generik tanpa menyentuh node atau jalur.
+            if (GameObject.Find("Env_Factory") == null)
+                BuildStationRacks(arenaRoot, map);
         }
 
         private void BuildArenaFloor(Transform parent)
