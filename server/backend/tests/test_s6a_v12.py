@@ -3,7 +3,7 @@ Uji S6a (14 November 2026) — kontrak v1.2 dan acuan KPI dari simulator.
 
 Cakupan:
  1. Parameter v1.2 ada di kontrak dengan kelas yang benar.
- 2. Acuan waktu teori sama dengan waktu terukur simulator Unity (A->C 19,98 s, A->E 23,97 s tanpa load/unload).
+ 2. Acuan waktu teori sama dengan waktu terukur simulator Unity (A->C 19,480 s, A->E 23,440 s tanpa load/unload).
  3. Jarak perlambatan efektif = max(approach_distance_cm, ir_offset + marker/2 - spot/2).
  4. Blok telemetri v1.2 (line, enc, imu, ml) diteruskan dan disimpan apa adanya; tanpa blok, nilainya None.
 """
@@ -32,9 +32,9 @@ from main import create_app  # noqa: E402
 
 T0 = 1791390000000
 
-# Waktu misi terukur di simulator Unity (S3-S5c), tanpa load/unload
-SIM_A_TO_C_S = 19.980
-SIM_A_TO_E_S = 23.970
+# Waktu misi terukur di simulator Unity (S6b, 17 Nov 2026), tanpa load/unload
+SIM_A_TO_C_S = 19.480
+SIM_A_TO_E_S = 23.440
 
 
 @pytest.fixture()
@@ -53,7 +53,7 @@ def _hdr(client: TestClient) -> dict:
 def test_v12_params_present_with_classes():
     params = load_all_contracts()["default_params"]["params"]
     expected = {
-        "ir_offset_cm": (13, "A"),
+        "ir_offset_cm": (10, "A"),
         "ir_spot_d_mm": (6, "A"),
         "ir_adc_white": (300, "O"),
         "ir_adc_black": (3800, "O"),
@@ -69,8 +69,8 @@ def test_v12_params_present_with_classes():
         "psi_align_max_deg": (0.05, "O"),
         "gyro_bias_gain": (0.5, "O"),
         "node_overhead_s": (0.10, "O"),
-        "t_turn_90_s": (3.99, "O"),
-        "t_turn_180_s": (7.13, "O"),
+        "t_turn_90_s": (3.960, "O"),
+        "t_turn_180_s": (7.095, "O"),
     }
     for key, (default, cls) in expected.items():
         assert (params[key]["default"], params[key]["class"]) == (default, cls), key
@@ -93,14 +93,14 @@ def test_theory_reference_matches_simulator_times(env):
 
 def test_effective_approach_distance():
     p = fixed_reference_params()
-    assert compute_effective_approach_distance_m(p) == pytest.approx(0.187, abs=1e-9)
-    assert compute_approach_delta_s(p) == pytest.approx(0.187 * (1 / 0.06 - 1 / 0.12), abs=1e-9)
+    assert compute_effective_approach_distance_m(p) == pytest.approx(0.157, abs=1e-9)
+    assert compute_approach_delta_s(p) == pytest.approx(0.157 * (1 / 0.06 - 1 / 0.12), abs=1e-9)
     # Bila operator memperpanjang zona approach melebihi jarak NODE_CREEP, nilai operator yang dipakai
     p2 = dict(p, approach_distance_cm=25)
     assert compute_effective_approach_distance_m(p2) == pytest.approx(0.25, abs=1e-9)
     # Penanda node lebih besar menggeser awal perlambatan
     p3 = dict(p, node_marker_cm=16)
-    assert compute_effective_approach_distance_m(p3) == pytest.approx(0.207, abs=1e-9)
+    assert compute_effective_approach_distance_m(p3) == pytest.approx(0.177, abs=1e-9)
 
 
 def test_v12_telemetry_blocks_passthrough(env):

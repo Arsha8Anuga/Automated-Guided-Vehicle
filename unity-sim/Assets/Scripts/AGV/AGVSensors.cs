@@ -39,7 +39,7 @@ namespace AGV.Controller
 
         [Header("2. Bumper Micro Switch Depan / Kiri / Kanan (SR-16, SR-27)")]
         public float bumperBodyLengthM = 0.30f; // Panjang bodi (sumbu maju); disamakan dengan AGVKinematics saat Start
-        public float bumperBodyWidthM = 0.20f;  // Lebar bodi (sumbu samping)
+        public float bumperBodyWidthM = 0.252f; // Lebar terluar batang bumper (sumbu samping): bar kiri/kanan di y ±118–126 mm, di luar roda (penempatan 16 Nov)
         public float bumperTravelM = 0.01f;     // Tebal zona kontak di luar permukaan bodi (1 cm)
         public float bumperHeightM = 0.12f;     // Tinggi zona kontak
         public bool isBumperPressed = false;
@@ -115,7 +115,8 @@ namespace AGV.Controller
             if (kinematics != null)
             {
                 bumperBodyLengthM = kinematics.bodyLengthM;
-                bumperBodyWidthM = kinematics.bodyWidthM;
+                // Lebar bumper TIDAK diambil dari bodyWidthM: batang bumper samping berada di luar roda,
+                // lebih lebar dari plat 200 mm. Nilainya diatur di bumperBodyWidthM.
             }
         }
 

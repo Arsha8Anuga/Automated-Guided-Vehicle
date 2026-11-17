@@ -312,7 +312,7 @@ namespace AGV.Network
             if (!kinematics.useLegacyEdgeMotion)
             {
                 sb.Append($"\"enc\":{{\"ticks_l\":{kinematics.LeftEncoder.Ticks},\"ticks_r\":{kinematics.RightEncoder.Ticks},\"cpr\":{kinematics.EstimatedPose.EncoderCpr}}},");
-                sb.Append($"\"imu\":{{\"yaw_deg\":{(kinematics.Imu.Yaw * 180 / Math.PI).ToString("R", CultureInfo.InvariantCulture)},\"bias_est_dps\":{kinematics.Imu.BiasEstimateDps.ToString("R", CultureInfo.InvariantCulture)}}},");
+                sb.Append($"\"imu\":{{\"yaw_deg\":{Mathf.DeltaAngle(0f, (float)(90 - kinematics.Imu.Yaw * 180 / Math.PI)).ToString("R", CultureInfo.InvariantCulture)},\"bias_est_dps\":{(-kinematics.Imu.BiasEstimateDps).ToString("R", CultureInfo.InvariantCulture)}}},");
                 sb.Append("\"ml\":{\"anomaly_score\":null},");
             }
             sb.Append($"\"route\":{routeJson},\"rssi_dbm\":-56");

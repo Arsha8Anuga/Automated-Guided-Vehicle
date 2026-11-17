@@ -36,8 +36,9 @@ namespace AGV.Controller
         public float bodyHeightM = 0.20f;
         public float bodyLengthM = 0.30f;
         public float wheelDiameterM = 0.060f; // Roda Ø60 mm (keputusan 13 Nov)
-        // TODO: lebar sumbu roda HARUS diukur dari sasis jadi; 0.26 m hanya nilai sementara, bukan hasil ukur.
-        public float wheelTrackM = 0.26f;
+        // Lebar sumbu roda (pusat ke pusat) dari penempatan 16 Nov: roda di luar plat, y ±103–113 mm -> ±0.108 m.
+        // TODO: ganti dengan hasil ukur sasis setelah motor terpasang.
+        public float wheelTrackM = 0.216f;
 
         [Header("Parameter Kecepatan & Akselerasi (Bagian 4 Performa)")]
         // Cadangan saja: nilai sebenarnya ditimpa dari default_params.json (ApplyRuntimeParamsFromContract)
@@ -82,7 +83,7 @@ namespace AGV.Controller
         public float pidKi = 0f;
         public float pidKd = 0.001f;
         public float pidWMax = 0.50f;
-        public float irOffsetM = 0.130f;
+        public float irOffsetM = 0.100f; // Dari kontrak ir_offset_cm (10 cm sejak 17 Nov)
         public float creepMarginM = 0.02f;
         // Keyakinan firmware terpisah dari ukuran penanda dunia di AGVIrArray.
         public float nodeMarkerHalfM = 0.06f;

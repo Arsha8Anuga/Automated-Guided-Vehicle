@@ -129,11 +129,11 @@
       "description": "Jarak mundur maksimum yang diizinkan untuk koreksi posisi di node"
     },
     "ir_offset_cm": {
-      "default": 13,
+      "default": 10,
       "unit": "cm",
       "class": "A",
       "requirement": ["SPEC-2.1"],
-      "description": "Jarak array IR ke poros roda (sumbu maju). Menentukan jarak NODE_CREEP dan konstanta peluruhan heading"
+      "description": "Jarak array IR ke poros roda (sumbu maju). Menentukan jarak NODE_CREEP dan konstanta peluruhan heading. 17 Nov: 13 -> 10 cm mengikuti penempatan 16 Nov (baris sensor x 250, poros x 150); t_turn_*_s dan acuan KPI diukur ulang lewat S6bValidationSuite (17 Nov 2026)"
     },
     "ir_spot_d_mm": {
       "default": 6,
@@ -241,18 +241,18 @@
       "description": "Acuan KPI: tambahan waktu per node (jeda AT_NODE dan lag motor), terukur di simulator Unity S3"
     },
     "t_turn_90_s": {
-      "default": 3.99,
+      "default": 3.960,
       "unit": "s",
       "class": "O",
       "requirement": ["FR-50", "FR-62", "SPEC-2.8"],
-      "description": "Acuan KPI: waktu belok 90 derajat termasuk fase cari garis dan pengereman, terukur di simulator Unity S5 (14 Nov 2026)"
+      "description": "Acuan KPI: waktu belok 90 derajat termasuk fase cari garis dan pengereman, terukur di simulator Unity S6b (17 Nov 2026)"
     },
     "t_turn_180_s": {
-      "default": 7.13,
+      "default": 7.095,
       "unit": "s",
       "class": "O",
       "requirement": ["FR-50", "FR-62", "SPEC-2.8"],
-      "description": "Acuan KPI: waktu putar balik 180 derajat, terukur di simulator Unity S5 (14 Nov 2026)"
+      "description": "Acuan KPI: waktu putar balik 180 derajat, terukur di simulator Unity S6b (17 Nov 2026)"
     }
   }
 }

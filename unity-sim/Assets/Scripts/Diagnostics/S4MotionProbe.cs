@@ -168,7 +168,7 @@ namespace AGV.Diagnostics
                     else
                     {
                         if (_kind == "OFFSET") _k.transform.position += _k.transform.right * 0.010f;
-                        if (_kind == "EARLY") _k.transform.position -= _k.transform.forward * 0.130f;
+                        if (_kind == "EARLY") _k.transform.position -= _k.transform.forward * _k.irOffsetM;
                         if (_kind == "LOST") _k.transform.position += _k.transform.right * 0.100f;
                         if (_kind == "CREEP_LOST") _k.transform.position += _k.transform.forward * 0.825f;
                         if (_kind == "EDGE") _k.vApproachMps = _k.vEdgeMps;

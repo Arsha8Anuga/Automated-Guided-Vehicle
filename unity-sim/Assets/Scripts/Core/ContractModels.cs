@@ -293,7 +293,7 @@ namespace AGV.Core
         public float reverse_max_cm = 5f;
 
         [Header("Parameter Kontrak v1.2 - Keyakinan Firmware")]
-        public float ir_offset_cm = 13f;
+        public float ir_offset_cm = 10f;
         public float ir_spot_d_mm = 6f;
         public float ir_adc_white = 300f;
         public float ir_adc_black = 3800f;

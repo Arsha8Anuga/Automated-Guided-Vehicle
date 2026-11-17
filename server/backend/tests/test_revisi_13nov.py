@@ -204,11 +204,11 @@ def test_performance_uses_fixed_theory_reference_not_ewma(env):
 
     edges = client.get("/api/edges", headers=hdr).json()
     theory = calculate_theory_reference_s(["A", "B", "C"], edges)
-    # Bagian 11 (v1.2): 200/12 + 2 * (0.187 * (1/0.06 - 1/0.12) + 0.10) + 20 + 20 = 59.98 s
-    assert theory == pytest.approx(200.0 / 12.0 + 2 * (0.187 * (1 / 0.06 - 1 / 0.12) + 0.10) + 40.0, abs=1e-3)
-    # Belok 90 derajat (v1.2): acuan terukur simulator t_turn_90_s = 3.99 s
+    # Bagian 11 (v1.2, ir_offset 10 cm sejak 17 Nov): 200/12 + 2 * (0.157 * (1/0.06 - 1/0.12) + 0.10) + 20 + 20 = 59.48 s
+    assert theory == pytest.approx(200.0 / 12.0 + 2 * (0.157 * (1 / 0.06 - 1 / 0.12) + 0.10) + 40.0, abs=1e-3)
+    # Belok 90 derajat (v1.2): acuan terukur simulator S6b 17 Nov: t_turn_90_s = 3.960 s
     theory_turn = calculate_theory_reference_s(["A", "B", "E"], edges)
-    assert theory_turn - theory == pytest.approx(3.99, abs=1e-3)
+    assert theory_turn - theory == pytest.approx(3.960, abs=1e-3)
 
     _status(bridge)
     r = client.post("/api/mes/missions", json={"from": "A", "to": "C"}, headers=hdr)
@@ -428,7 +428,7 @@ def test_data_separated_by_source_real_vs_sim(env):
     assert kpi_sim["source"] == "sim" and kpi_real["source"] == "real"
     assert kpi_sim["counts"]["missions_completed"] == 1
     assert kpi_sim["quality"] == 1.0
-    assert kpi_sim["performance"] == pytest.approx((200.0 / 12.0 + 2 * (0.187 * (1 / 0.06 - 1 / 0.12) + 0.10) + 40.0) / 60.0, abs=1e-3)
+    assert kpi_sim["performance"] == pytest.approx((200.0 / 12.0 + 2 * (0.157 * (1 / 0.06 - 1 / 0.12) + 0.10) + 40.0) / 60.0, abs=1e-3)
     assert kpi_sim["availability"] == 1.0
     assert kpi_real["counts"]["missions_completed"] == 0
     for key in ("availability", "performance", "quality", "oee"):

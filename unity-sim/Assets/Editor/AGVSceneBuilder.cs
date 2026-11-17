@@ -250,40 +250,40 @@ namespace AGV.EditorTools
             }
 
             CreatePrimitiveChild(PrimitiveType.Cube, "Bumper_Front", agvRoot.transform,
-                new Vector3(0f, 0.040f, 0.155f), new Vector3(0.200f, 0.025f, 0.010f), red);
+                new Vector3(0f, 0.040f, 0.155f), new Vector3(0.252f, 0.025f, 0.010f), red);
             CreatePrimitiveChild(PrimitiveType.Cube, "Bumper_Left", agvRoot.transform,
-                new Vector3(-0.105f, 0.040f, 0f), new Vector3(0.010f, 0.025f, 0.220f), red);
+                new Vector3(-0.121f, 0.040f, 0f), new Vector3(0.010f, 0.025f, 0.260f), red);
             CreatePrimitiveChild(PrimitiveType.Cube, "Bumper_Right", agvRoot.transform,
-                new Vector3(0.105f, 0.040f, 0f), new Vector3(0.010f, 0.025f, 0.220f), red);
+                new Vector3(0.121f, 0.040f, 0f), new Vector3(0.010f, 0.025f, 0.260f), red);
             // Kontak bumper tetap dibaca oleh OverlapBox pada AGVSensors.
             CreatePrimitiveChild(PrimitiveType.Cube, "Bumper_Switch_FL", agvRoot.transform,
                 new Vector3(-0.060f, 0.040f, 0.145f), new Vector3(0.012f, 0.006f, 0.010f), black);
             CreatePrimitiveChild(PrimitiveType.Cube, "Bumper_Switch_FR", agvRoot.transform,
                 new Vector3(0.060f, 0.040f, 0.145f), new Vector3(0.012f, 0.006f, 0.010f), black);
             CreatePrimitiveChild(PrimitiveType.Cube, "Bumper_Switch_L", agvRoot.transform,
-                new Vector3(-0.095f, 0.040f, 0f), new Vector3(0.010f, 0.006f, 0.012f), black);
+                new Vector3(-0.111f, 0.040f, 0f), new Vector3(0.010f, 0.006f, 0.012f), black);
             CreatePrimitiveChild(PrimitiveType.Cube, "Bumper_Switch_R", agvRoot.transform,
-                new Vector3(0.095f, 0.040f, 0f), new Vector3(0.010f, 0.006f, 0.012f), black);
+                new Vector3(0.111f, 0.040f, 0f), new Vector3(0.010f, 0.006f, 0.012f), black);
 
-            // Roda sementara di dalam base; motor sepanjang X terpisah dari roda.
+            // Roda di luar plat (penempatan 16 Nov): pusat roda ±0.108 m; motor N20 di bawah plat, y ±58–100 mm.
             Transform leftWheelPivot = new GameObject("Wheel_L").transform;
             leftWheelPivot.SetParent(agvRoot.transform, false);
-            leftWheelPivot.localPosition = new Vector3(-0.075f, 0.030f, 0f);
+            leftWheelPivot.localPosition = new Vector3(-0.108f, 0.030f, 0f);
             GameObject leftWheelMesh = CreatePrimitiveChild(PrimitiveType.Cylinder, "Wheel_L_Mesh",
                 leftWheelPivot, Vector3.zero, new Vector3(0.060f, 0.010f, 0.060f), black);
             leftWheelMesh.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
 
             Transform rightWheelPivot = new GameObject("Wheel_R").transform;
             rightWheelPivot.SetParent(agvRoot.transform, false);
-            rightWheelPivot.localPosition = new Vector3(0.075f, 0.030f, 0f);
+            rightWheelPivot.localPosition = new Vector3(0.108f, 0.030f, 0f);
             GameObject rightWheelMesh = CreatePrimitiveChild(PrimitiveType.Cylinder, "Wheel_R_Mesh",
                 rightWheelPivot, Vector3.zero, new Vector3(0.060f, 0.010f, 0.060f), black);
             rightWheelMesh.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
 
             CreatePrimitiveChild(PrimitiveType.Cube, "Motor_L", agvRoot.transform,
-                new Vector3(-0.040f, 0.030f, 0f), new Vector3(0.034f, 0.010f, 0.012f), metal);
+                new Vector3(-0.079f, 0.030f, 0f), new Vector3(0.042f, 0.010f, 0.012f), metal);
             CreatePrimitiveChild(PrimitiveType.Cube, "Motor_R", agvRoot.transform,
-                new Vector3(0.040f, 0.030f, 0f), new Vector3(0.034f, 0.010f, 0.012f), metal);
+                new Vector3(0.079f, 0.030f, 0f), new Vector3(0.042f, 0.010f, 0.012f), metal);
 
             string[] casterNames = { "Caster_FL", "Caster_FR", "Caster_BL", "Caster_BR" };
             Vector3[] casterOffsets =
@@ -321,18 +321,18 @@ namespace AGV.EditorTools
             payloadVisual.SetActive(false);
 
             CreatePrimitiveChild(PrimitiveType.Cylinder, "EStop", agvRoot.transform,
-                new Vector3(-0.070f, 0.160f, -0.120f), new Vector3(0.022f, 0.005f, 0.022f), red);
+                new Vector3(-0.070f, 0.160f, -0.120f), new Vector3(0.022f, 0.005f, 0.022f), red, true);
             GameObject phoneMount = CreatePrimitiveChild(PrimitiveType.Cube, "Phone_Mount",
                 agvRoot.transform, new Vector3(0f, 0.165f, -0.110f),
                 new Vector3(0.080f, 0.010f, 0.165f), black);
             phoneMount.transform.localRotation = Quaternion.Euler(25f, 0f, 0f);
 
             CreatePrimitiveChild(PrimitiveType.Cube, "IR_Array", agvRoot.transform,
-                new Vector3(0f, 0.008f, 0.130f), new Vector3(0.105f, 0.006f, 0.015f), black);
+                new Vector3(0f, 0.008f, 0.100f), new Vector3(0.105f, 0.006f, 0.015f), black);
             for (int i = 0; i < 8; i++)
             {
                 CreatePrimitiveChild(PrimitiveType.Cube, "IR_Channel_" + (i + 1), agvRoot.transform,
-                    new Vector3((i - 3.5f) * 0.0127f, 0.0045f, 0.130f),
+                    new Vector3((i - 3.5f) * 0.0127f, 0.0045f, 0.100f),
                     new Vector3(0.006f, 0.001f, 0.006f), pcb);
             }
             string[] tofNames = { "ToF_L", "ToF_C", "ToF_R" };
@@ -376,9 +376,9 @@ namespace AGV.EditorTools
             sensors.payloadVisualObject = payloadVisual;
             sensors.payloadRenderer = payloadVisual.GetComponent<Renderer>();
 
-            // Nilai geometri sementara; wheelTrackM tetap dapat diubah di Inspector.
+            // Geometri dari penempatan 16 Nov; wheelTrackM diganti hasil ukur setelah motor terpasang.
             kinematics.bodyWidthM = 0.20f;
-            kinematics.wheelTrackM = 0.15f;
+            kinematics.wheelTrackM = 0.216f;
             kinematics.mapLoader = mapLoader;
             kinematics.arenaBuilder = arenaBuilder;
             kinematics.sensors = sensors;
@@ -464,6 +464,14 @@ namespace AGV.EditorTools
             mainCam.clearFlags = CameraClearFlags.SolidColor;
             mainCam.backgroundColor = new Color(0.11f, 0.14f, 0.19f);
 
+            // Post-processing URP dipulihkan setiap kali builder dijalankan.
+            mainCam.allowHDR = true;
+            var cameraData = mainCam.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+            if (cameraData == null)
+                cameraData = mainCam.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+            cameraData.renderPostProcessing = true;
+
+
             Light dirLight = UnityEngine.Object.FindObjectOfType<Light>();
             if (dirLight == null)
             {
@@ -477,6 +485,17 @@ namespace AGV.EditorTools
             dirLight.transform.rotation = Quaternion.Euler(52f, -35f, 0f);
             dirLight.intensity = 1.15f;
             dirLight.color = new Color(1.0f, 0.98f, 0.94f);
+            dirLight.shadows = LightShadows.Soft;
+            dirLight.shadowStrength = 0.70f;
+            dirLight.shadowBias = 0.02f;
+            dirLight.shadowNormalBias = 0.10f;
+
+            // Cahaya lingkungan netral menjaga dek dan sensor tetap terbaca.
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.42f, 0.46f, 0.52f);
+            RenderSettings.ambientEquatorColor = new Color(0.25f, 0.28f, 0.32f);
+            RenderSettings.ambientGroundColor = new Color(0.12f, 0.13f, 0.15f);
+
         }
     }
 }

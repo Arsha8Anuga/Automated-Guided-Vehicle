@@ -525,7 +525,7 @@ def test_eta_ewma_telemetry_ws_and_kpi_oee_accuracy(test_env):
     edges_initial = client.get("/api/edges", headers=viewer_hdr).json()
     params_map = {p["key"]: p["value"] for p in client.get("/api/params", headers=viewer_hdr).json()}
     eta_theory = calculate_mission_eta(["A", "B", "C"], edges_initial, params_map)
-    eta_v11 = 200.0 / 12.0 + 2 * (0.187 * (1 / 0.06 - 1 / 0.12) + 0.10) + 40.0
+    eta_v11 = 200.0 / 12.0 + 2 * (0.157 * (1 / 0.06 - 1 / 0.12) + 0.10) + 40.0
     t_edge = 100.0 / 12.0  # 8.3333 s per edge 100 cm
     assert eta_theory["eta_s"] == pytest.approx(eta_v11, abs=1e-3)
     assert eta_theory["method"] == "THEORY"

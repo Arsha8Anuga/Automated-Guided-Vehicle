@@ -9,7 +9,7 @@ AGV (Automated Guided Vehicle) tugas kelompok, terintegrasi dengan MES dan SCADA
 | Folder | Isi |
 |---|---|
 | `contracts/` | Sumber kebenaran tunggal: enum, parameter, topik MQTT, peta. Versi **1.2.0** (14 Nov: parameter simulator, acuan KPI terukur Unity, blok telemetri line/enc/imu/ml) |
-| `unity-sim/` | Simulator Unity 6 (6000.3.28f1). Salinan kontrak ada di `unity-sim/Assets/StreamingAssets/contracts/` |
+| `unity-sim/` | Simulator Unity 6 (6000.0.71f1). Salinan kontrak ada di `unity-sim/Assets/StreamingAssets/contracts/` |
 | `server/backend/` | FastAPI + MongoDB + MQTT (MES dan SCADA). Tes di `server/backend/tests/` |
 | `server/frontend/` | Vue 3 + TypeScript + Tailwind (dasbor SCADA dan MES) |
 | `server/infra/` | docker-compose, Mosquitto (ACL dan akun) |
@@ -21,8 +21,10 @@ Bahasa: komentar, teks UI, dan dokumen dalam Bahasa Indonesia. Pertahankan gaya 
 ## Keputusan final (jangan diubah tanpa persetujuan tim)
 
 - **Motor:** N20 (JGA12-N20) 6 V 71 rpm + encoder, roda **Ø60 mm** (`wheelDiameterM` = 0.060). Rail motor 6,0–6,5 V dari XL4015 terpisah, jadi **tidak ada** parameter `pwm_duty_max`.
+- **Geometri (17 Nov):** `wheelTrackM` = 0.216 m (TODO: ganti dengan hasil ukur sasis), `ir_offset_cm` = 10 cm, lebar zona bumper = 252 mm.
+- **Render pipeline:** URP 17.0.4.
 - **Kecepatan:** `v_max` 0.15, `v_edge` 0.12, `v_approach` 0.06, `v_manual_max` 0.10 m/s. Kecepatan putar 0.5 rad/s. Waktu teori per edge 100 cm ≈ 8,3 s.
-- **Sensor:** 3 VL53L0X **hanya di depan**. Bumper micro switch **depan, kiri, kanan** (tidak ada bumper belakang; OPEN-20 masih terbuka). **Tidak ada** servo radar, PCA9685, VL6180X, atau sensor batas tray.
+- **Sensor:** 3 VL53L0X **hanya di depan**. Bumper micro switch **depan, kiri, kanan** (tidak ada bumper belakang; OPEN-20 masih terbuka). **Tidak ada** servo radar, PCA9685, VL6180X, atau sensor batas tray. HC-SR04P ada pada AGV fisik sebagai interlock lokal F103; tidak masuk telemetri dan tidak disimulasikan.
 - **Alarm:** `BUMPER` membawa `data.side` ∈ `FRONT`/`LEFT`/`RIGHT`/`UNKNOWN`. `TURN_AREA_BLOCKED` dihapus. `TRAY_LIMIT` deprecated. State `CHARGING` dan alarm `CHARGER_CONNECTED` ada di kontrak.
 - **Payload maksimum:** 1000 g (usulan OPEN-18, dipakai sebagai default).
 - **Unity = acuan teoretis TANPA noise.** AGV fisik = data nyata. Jangan pernah menambahkan noise, selip, atau gangguan acak ke simulator.
@@ -44,7 +46,7 @@ Bahasa: komentar, teks UI, dan dokumen dalam Bahasa Indonesia. Pertahankan gaya 
 
 ## Verifikasi (wajib sebelum menyatakan selesai)
 
-**Backend** (23 tes lulus per 14 Nov):
+**Backend** (23 tes lulus, 0 xfail per 17 Nov 2026):
 
 ```
 MQTT_MOCK=1 USE_MONGOMOCK=1 python -m pytest -q server/backend/tests
@@ -58,10 +60,10 @@ cd server/frontend && npm install && npx vue-tsc --noEmit && npm run build
 
 Catatan: `server/frontend/dist/` adalah build lama dan tidak cocok dengan backend baru. Build ulang sebelum dipakai.
 
-**Unity:** kode C# 13 Nov **belum pernah dikompilasi**; baru lolos parse sintaks. Langkah pertama di Unity:
+**Unity (terverifikasi 17 Nov 2026):** kompilasi 0 error; scene dibangun ulang dan disimpan. `set_pose` menghasilkan ready, A→C berjalan 0.12 m/s, LED URP beremisi, bumper kiri/kanan mengirim sisi yang benar. S6b: A→C 19.480 s, A→E 23.440 s (tanpa load/unload), belok 90° 3.960 s, 180° 7.095 s. Ulangan A→E identik. Langkah verifikasi ulang:
 
-1. Buka proyek di Unity 6000.3, tunggu kompilasi, dan baca **semua** error dan warning di Console. Perbaiki error kompilasi lebih dulu sebelum fitur apa pun.
-2. Jalankan ulang `AGVSceneBuilder` dari menu Editor. Scene `Coba.unity` masih menggambar roda 65 mm dan belum punya bumper samping sampai builder dijalankan.
+1. Buka proyek di Unity 6000.0.71f1, tunggu kompilasi, dan baca **semua** error dan warning di Console. Perbaiki error kompilasi lebih dulu sebelum fitur apa pun.
+2. Jalankan ulang `AGVSceneBuilder` dari menu Editor lalu simpan `Coba.unity` agar geometri terbaru terserialisasi ke scene.
 3. Masuk Play Mode dan cek:
    - AGV `ready` setelah `set_pose`.
    - Mission A→C berjalan dengan kecepatan 0.12 m/s.
@@ -96,7 +98,7 @@ Detail lengkap ada di `README.md` bagian "Perubahan 13 Nov". Ringkasnya:
 | OPEN-20 | Bumper belakang; AGV boleh mundur 5 cm |
 | OPEN-21 | Arus per motor (dua kanal INA3221) |
 | `stop` | Sekarang bisa dilanjutkan dengan `resume`; dokumen menyebut `stop` membatalkan gerak. Perlu keputusan tim |
-| `wheelTrackM` | Masih 0.26; ganti dengan hasil ukur sasis |
+| `wheelTrackM` | 0.216 m; TODO ganti dengan hasil ukur sasis |
 | Baterai di Unity | Model arus 0.8 A diam / 2.2 A jalan belum sesuai N20 (TODO) |
 | Rute B→D | Tie-break melewati stasiun A (temuan 23 Okt) belum diselesaikan |
 

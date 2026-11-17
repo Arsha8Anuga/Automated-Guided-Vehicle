@@ -167,11 +167,11 @@ def compute_effective_approach_distance_m(params_map: Dict[str, Any]) -> float:
     Jarak perlambatan efektif sebelum node (v1.2):
     d_eff = max(approach_distance_cm, ir_offset_cm + node_marker_cm / 2 - ir_spot_d_mm / 20)
     Array IR berada ir_offset di depan poros, sehingga penanda node terdeteksi (dan NODE_CREEP pada
-    v_approach dimulai) saat poros masih sekitar 13 + 6 - 0,3 = 18,7 cm dari pusat node.
+    v_approach dimulai) saat poros masih sekitar 10 + 6 - 0,3 = 15,7 cm dari pusat node (ir_offset 10 cm sejak 17 Nov).
     """
     d_app_cm = float(params_map.get("approach_distance_cm", 15.0))
     creep_cm = (
-        float(params_map.get("ir_offset_cm", 13.0))
+        float(params_map.get("ir_offset_cm", 10.0))
         + float(params_map.get("node_marker_cm", 12.0)) / 2.0
         - float(params_map.get("ir_spot_d_mm", 6.0)) / 20.0
     )
@@ -182,7 +182,7 @@ def compute_approach_delta_s(params_map: Dict[str, Any]) -> float:
     """
     Menghitung tambahan waktu melambat di node (Bagian 11):
     dt_approach = d_eff * (1 / v_app - 1 / v_edge)
-    Default v1.2: 0.187 * (1 / 0.06 - 1 / 0.12) = 1.5583 s (v1.1 dengan 15 cm: 1.25 s)
+    Default sejak 17 Nov (ir_offset 10 cm): 0.157 * (1 / 0.06 - 1 / 0.12) = 1.3083 s (v1.2 awal dengan 13 cm: 1.5583 s; v1.1 dengan 15 cm: 1.25 s)
     """
     d_app_m = compute_effective_approach_distance_m(params_map)
     v_edge = float(params_map.get("v_edge", 0.12))
