@@ -24,6 +24,8 @@ namespace AGV.Controller
         public AGVKinematics kinematics;
         public GameObject payloadVisualObject;
         public Renderer payloadRenderer;
+        public LayerMask sensorLayerMask = ~0;
+
 
         [Header("1. Sensor ToF Depan (VL53L0X x3 - PR-15, PR-16, FR-44)")]
         public float tofWidthM = 0.20f; // 20 cm selebar bodi AGV
@@ -80,6 +82,10 @@ namespace AGV.Controller
 
         private void Awake()
         {
+            int decorLayer = LayerMask.NameToLayer("Decor");
+            if (decorLayer >= 0)
+                sensorLayerMask &= ~(1 << decorLayer);
+
             if (mapLoader == null)
             {
                 mapLoader = FindObjectOfType<MapLoader>();
@@ -151,7 +157,7 @@ namespace AGV.Controller
                 _boxHits,
                 transform.rotation,
                 zoneLengthM,
-                ~0,
+                sensorLayerMask,
                 QueryTriggerInteraction.Ignore);
 
             isFrontObstacleDetected = false;
@@ -229,7 +235,7 @@ namespace AGV.Controller
                 halfExtents,
                 _overlapHits,
                 transform.rotation,
-                ~0,
+                sensorLayerMask,
                 QueryTriggerInteraction.Ignore);
 
             for (int i = 0; i < count; i++)

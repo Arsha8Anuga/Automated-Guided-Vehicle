@@ -4761,6 +4761,9 @@ MonoBehaviour:
   kinematics: {fileID: 379102247}
   payloadVisualObject: {fileID: 855190350}
   payloadRenderer: {fileID: 855190351}
+  sensorLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
   tofWidthM: 0.2
   tofHeightM: 0.16
   normalObstacleZoneCm: 35
@@ -7518,7 +7521,7 @@ Material:
     m_Colors:
     - _BaseColor: {r: 0.92, g: 0.12, b: 0.12, a: 1}
     - _Color: {r: 0.92, g: 0.12, b: 0.12, a: 1}
-    - _EmissionColor: {r: 1.38, g: 0.17999999, b: 0.17999999, a: 1.5}
+    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.2, g: 0.2, b: 0.2, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

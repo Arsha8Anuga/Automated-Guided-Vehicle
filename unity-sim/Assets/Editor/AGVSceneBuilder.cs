@@ -321,7 +321,7 @@ namespace AGV.EditorTools
             payloadVisual.SetActive(false);
 
             CreatePrimitiveChild(PrimitiveType.Cylinder, "EStop", agvRoot.transform,
-                new Vector3(-0.070f, 0.160f, -0.120f), new Vector3(0.022f, 0.005f, 0.022f), red, true);
+                new Vector3(-0.070f, 0.160f, -0.120f), new Vector3(0.022f, 0.005f, 0.022f), red);
             GameObject phoneMount = CreatePrimitiveChild(PrimitiveType.Cube, "Phone_Mount",
                 agvRoot.transform, new Vector3(0f, 0.165f, -0.110f),
                 new Vector3(0.080f, 0.010f, 0.165f), black);

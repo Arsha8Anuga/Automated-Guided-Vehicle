@@ -1,0 +1,237 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using AGV.Controller;
+using AGV.Core;
+using AGV.Environment;
+using AGV.Network;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace AGV.Diagnostics
+{
+    // Probe sementara: injeksi sebelum Update sensor, amati alarm dan gerak nyata.
+    [DefaultExecutionOrder(-100)]
+    public sealed class TahapCSensorProbe : MonoBehaviour
+    {
+        AGVKinematics _k;
+        AGVStateMachine _sm;
+        AGVSensors _s;
+        ObstacleManager _om;
+        SimpleMqttClient _mqtt;
+        S6bMotionProbe _probe;
+        GameObject _decor;
+        FieldInfo _speed;
+        string _stage;
+        string[] _cases;
+        int _index, _phase, _readyFrame;
+        bool _running, _injected, _alarmRaised;
+        int _injectionTick, _injectionFrame, _signalTick, _alarmTick, _alarmFrame;
+        int _overlaps, _tofFrames, _bumperFrames;
+        float _holdStart, _speedAtInjection;
+        Vector3 _injectionPosition, _alarmPosition;
+        JObject _alarm;
+        int _obstacleLayer;
+        readonly List<object> _results = new List<object>();
+        readonly List<object> _logs = new List<object>();
+        public bool Done { get; private set; }
+        public string CurrentCase { get { return _cases == null || _index >= _cases.Length ? "DONE" : _cases[_index]; } }
+        int Tick { get { return Mathf.RoundToInt(Time.fixedTime / Time.fixedDeltaTime); } }
+        double DriveSpeed { get { return (float)_speed.GetValue(_k); } }
+
+        void Awake()
+        {
+            _k = GetComponent<AGVKinematics>();
+            _sm = GetComponent<AGVStateMachine>();
+            _s = GetComponent<AGVSensors>();
+            _om = FindFirstObjectByType<ObstacleManager>();
+            _mqtt = GetComponent<SimpleMqttClient>();
+            _speed = typeof(AGVKinematics).GetField("_currentLinearSpeedMps", BindingFlags.Instance | BindingFlags.NonPublic);
+            _sm.OnAlarmStateChanged += Alarm;
+            Application.logMessageReceived += Log;
+        }
+
+        public void Begin(string stage, bool missions)
+        {
+            _stage = stage;
+            _cases = missions ? new[] { "TOF", "LEFT", "RIGHT", "DECOR_C", "CLEAR_C", "CLEAR_E" } : new[] { "TOF", "LEFT", "RIGHT" };
+            _index = _phase = 0;
+            Done = false;
+            _running = true;
+            Directory.CreateDirectory("Captures/Tahap2/C");
+            Save();
+        }
+
+        void OnDestroy()
+        {
+            if (_sm != null) _sm.OnAlarmStateChanged -= Alarm;
+            Application.logMessageReceived -= Log;
+        }
+
+        void Log(string message, string stack, LogType type)
+        {
+            if (!_running || type == LogType.Log) return;
+            _logs.Add(new { test = CurrentCase, type = type.ToString(), message });
+            Save();
+        }
+
+        void Update()
+        {
+            if (!_running || Done || !_mqtt.IsConnected) return;
+            if (_phase == 0)
+            {
+                _om.ClearAllObstacles();
+                if (_decor != null) Destroy(_decor);
+                _decor = null;
+                if (_probe != null) { _probe.enabled = false; Destroy(_probe); }
+                _probe = null;
+                _k.StopMotion(true);
+                _readyFrame = Time.frameCount + 2;
+                _phase = 1;
+                return;
+            }
+            if (_phase == 1)
+            {
+                if (Time.frameCount < _readyFrame) return;
+                _s.ScanFrontToF();
+                _s.ScanBumpers();
+                _injected = _alarmRaised = false;
+                _signalTick = -1;
+                _overlaps = _tofFrames = _bumperFrames = 0;
+                _alarm = null;
+                _probe = gameObject.AddComponent<S6bMotionProbe>();
+                string armed = _probe.Arm("TAHAP_C_" + _stage + "_" + CurrentCase, "A", CurrentCase == "CLEAR_E" ? "E" : "C");
+                if (armed != "ARMED")
+                {
+                    _results.Add(new { test = CurrentCase, failed = armed });
+                    Advance();
+                    return;
+                }
+                if (CurrentCase == "DECOR_C")
+                {
+                    _decor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    _decor.name = "Decor_Test_A_B";
+                    _decor.layer = LayerMask.NameToLayer("Decor");
+                    _decor.transform.position = new Vector3(0.95f, 0.10f, 0.40f);
+                    _decor.transform.localScale = new Vector3(0.20f, 0.20f, 0.20f);
+                    var mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                    mat.color = new Color(0.18f, 0.65f, 0.90f);
+                    _decor.GetComponent<Renderer>().sharedMaterial = mat;
+                    Physics.SyncTransforms();
+                }
+                _phase = 2;
+                return;
+            }
+            bool sensorCase = CurrentCase == "TOF" || CurrentCase == "LEFT" || CurrentCase == "RIGHT";
+            if (_phase == 2 && sensorCase && !_injected &&
+                _sm.currentState == AGVState.MOVING && _sm.currentSubstate == AGVSubstate.FOLLOW_LINE &&
+                _k.edgeNodeA == "A" && _k.edgeNodeB == "B" && _k.sCm >= 40f)
+            {
+                _injected = true;
+                _injectionTick = Tick;
+                _injectionFrame = Time.frameCount;
+                _injectionPosition = _k.transform.position;
+                _speedAtInjection = (float)DriveSpeed;
+                if (CurrentCase == "TOF") _om.ToggleFrontObstacle(_k.transform, 0.22f);
+                else _om.ToggleSideObstacle(_k.transform, CurrentCase == "LEFT" ? -0.17f : 0.17f);
+                var obstacle = GameObject.Find(CurrentCase == "TOF" ? "Obstacle_Front_AGV" : "Obstacle_Side_AGV");
+                _obstacleLayer = obstacle.layer;
+                Physics.SyncTransforms();
+            }
+            if (_phase == 3 && Time.unscaledTime - _holdStart >= 0.10f)
+            {
+                _results.Add(new
+                {
+                    test = CurrentCase, obstacleLayer = _obstacleLayer, injectionSpeedMps = _speedAtInjection,
+                    signalToStopS = (_alarmTick - _signalTick) * (double)Time.fixedDeltaTime,
+                    injectionToStopS = (_alarmTick - _injectionTick) * (double)Time.fixedDeltaTime,
+                    injectionToStopFrames = _alarmFrame - _injectionFrame,
+                    injectionToStopMm = Vector3.Distance(_injectionPosition, _alarmPosition) * 1000.0,
+                    postStopMovementMm = Vector3.Distance(_alarmPosition, _k.transform.position) * 1000.0,
+                    driveSpeedAfterStop = DriveSpeed, alarm = _alarm,
+                    sensorTof = _s.isFrontObstacleDetected, sensorBumper = _s.isBumperPressed,
+                    sensorSide = _s.bumperSide, distanceMm = _s.frontDistanceMm,
+                    state = _sm.currentState.ToString()
+                });
+                Advance();
+            }
+        }
+
+        void LateUpdate()
+        {
+            if (!_running || Done || _phase != 2) return;
+            bool sensorCase = CurrentCase == "TOF" || CurrentCase == "LEFT" || CurrentCase == "RIGHT";
+            if (sensorCase)
+            {
+                bool signal = CurrentCase == "TOF" ? _s.isFrontObstacleDetected : _s.isBumperPressed;
+                if (_injected && signal && _signalTick < 0) _signalTick = Tick;
+                if (_alarmRaised && Math.Abs(DriveSpeed) < 1e-8)
+                {
+                    _probe.enabled = false;
+                    _phase = 3;
+                    _holdStart = Time.unscaledTime;
+                }
+                return;
+            }
+            if (_decor != null)
+            {
+                if (_decor.GetComponent<Collider>().bounds.Intersects(_k.GetComponent<Collider>().bounds)) _overlaps++;
+                if (_s.isFrontObstacleDetected) _tofFrames++;
+                if (_s.isBumperPressed) _bumperFrames++;
+            }
+            if (_probe.Done)
+            {
+                _results.Add(new
+                {
+                    test = CurrentCase, mission = JObject.Parse(_probe.SummaryJson()),
+                    decorLayer = _decor == null ? -1 : _decor.layer,
+                    colliderEnabled = _decor != null && _decor.GetComponent<Collider>().enabled,
+                    physicalOverlapFrames = _overlaps, tofFrames = _tofFrames, bumperFrames = _bumperFrames
+                });
+                Advance();
+            }
+        }
+
+        void Alarm(string code, string severity, string source, bool active, Dictionary<string, object> data)
+        {
+            if (!_running || !_injected || _phase != 2 || !active || _alarmRaised) return;
+            if ((CurrentCase == "TOF" && code != "OBSTACLE") || (CurrentCase != "TOF" && code != "BUMPER")) return;
+            _alarmRaised = true;
+            _alarmTick = Tick;
+            _alarmFrame = Time.frameCount;
+            _alarmPosition = _k.transform.position;
+            if (_signalTick < 0) _signalTick = Tick;
+            _alarm = JObject.FromObject(new { code, severity, source, data, physicalSpeedMpsAtAlarm = DriveSpeed });
+        }
+
+        void Advance()
+        {
+            _index++;
+            _phase = 0;
+            if (_index >= _cases.Length)
+            {
+                Done = true;
+                _running = false;
+                _om.ClearAllObstacles();
+                if (_decor != null) Destroy(_decor);
+                _decor = null;
+                if (_probe != null) { _probe.enabled = false; Destroy(_probe); }
+                _probe = null;
+            }
+            Save();
+        }
+
+        public string SummaryJson()
+        {
+            return Newtonsoft.Json.JsonConvert.SerializeObject(new { stage = _stage, done = Done, current = CurrentCase, results = _results, logs = _logs });
+        }
+
+        void Save()
+        {
+            File.WriteAllText("Captures/Tahap2/C/" + _stage + ".json", SummaryJson());
+        }
+    }
+}
+#endif
