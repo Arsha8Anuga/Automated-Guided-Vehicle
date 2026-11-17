@@ -60,7 +60,12 @@ cd server/frontend && npm install && npx vue-tsc --noEmit && npm run build
 
 Catatan: `server/frontend/dist/` adalah build lama dan tidak cocok dengan backend baru. Build ulang sebelum dipakai.
 
-**Unity (terverifikasi 17 Nov 2026):** kompilasi 0 error; scene dibangun ulang dan disimpan. `set_pose` menghasilkan ready, A→C berjalan 0.12 m/s, LED URP beremisi, bumper kiri/kanan mengirim sisi yang benar. S6b: A→C 19.480 s, A→E 23.440 s (tanpa load/unload), belok 90° 3.960 s, 180° 7.095 s. Ulangan A→E identik. Langkah verifikasi ulang:
+**Unity (terverifikasi 17 Nov 2026):** kompilasi 0 error; scene dibangun ulang dan disimpan. `set_pose` menghasilkan ready, A→C berjalan 0.12 m/s, LED URP beremisi, bumper kiri/kanan mengirim sisi yang benar. S6b: A→C 19.480 s, A→E 23.440 s (tanpa load/unload), belok 90° 3.960 s, 180° 7.095 s. Ulangan A→E identik.
+
+- **Determinisme uji:** misi dimulai tepat N = 200 tick FixedUpdate setelah `set_pose`; jangan memakai penantian berbasis waktu frame.
+- **Catatan terbuka estimator bias IMU:** residual koreksi heading dibagi interval sejak koreksi sebelumnya, termasuk waktu diam. Di simulator, residual pertama (~0,06°) berasal dari resolusi array IR, bukan bias gyro. Gerbang koreksi perlu disetel ulang memakai data AGV fisik (lihat spesifikasi simulator v2, S5).
+
+Langkah verifikasi ulang:
 
 1. Buka proyek di Unity 6000.0.71f1, tunggu kompilasi, dan baca **semua** error dan warning di Console. Perbaiki error kompilasi lebih dulu sebelum fitur apa pun.
 2. Jalankan ulang `AGVSceneBuilder` dari menu Editor lalu simpan `Coba.unity` agar geometri terbaru terserialisasi ke scene.

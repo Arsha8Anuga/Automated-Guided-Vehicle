@@ -85,7 +85,8 @@ namespace AGV.Diagnostics
         private SimpleMqttClient _mqtt;
         private ObstacleManager _obstacles;
         private string _kind, _from, _dest, _state;
-        private float _prepared;
+        public const int PreparationTicks = 200;
+        private int _preparationTicks;
         private int _tick, _headingCount, _correctionCount;
         private bool _started, _completed, _cancelled, _returned, _injected, _turnActive;
         private double _requestedBias, _postStartTravel, _previousImuYaw;
@@ -139,7 +140,7 @@ namespace AGV.Diagnostics
             _sensors.SetBatterySoC(95); _sensors.SetPayloadWeight(800);
             result = new Result { test = test, biasDps = bias, headingFromLine = heading,
                 cprTrue = 5880, cprAssumed = assumed, initialErrorMm = _k.InitialPoseErrorMm, legacy = legacy };
-            _prepared = Time.unscaledTime;
+            _preparationTicks = 0;
             _tick = _headingCount = _correctionCount = 0;
             _rfidEvents.Clear(); _nodeEvents.Clear();
             _started = _completed = _cancelled = _returned = _injected = _turnActive = false;
@@ -149,10 +150,10 @@ namespace AGV.Diagnostics
             return "ARMED";
         }
 
-        private void Update()
+        private void StartPreparedMotion()
         {
-            if (!Running || _started) return;
-            if (Time.unscaledTime - _prepared < 1.2f || _sm.currentState != AGVState.IDLE || !_sensors.isWeightStable) return;
+            if (_sm.currentState != AGVState.IDLE || !_sm.poseValid)
+            { Finish("PREPARATION_NOT_READY"); return; }
             if (_mqtt == null || !_mqtt.IsConnected) { Finish("OFFLINE"); return; }
             // Terapkan sesaat sebelum misi: pesan arena/edges dapat memperbarui blokir saat persiapan.
             if (_kind == "TWO_TURN" || _kind.StartsWith("BIAS"))
@@ -172,7 +173,14 @@ namespace AGV.Diagnostics
 
         private void FixedUpdate()
         {
-            if (!Running || !_started) return;
+            if (!Running) return;
+            if (!_started)
+            {
+                // Tepat 200 langkah fisika sejak set_pose; tidak bergantung pada frame render.
+                if (++_preparationTicks < PreparationTicks) return;
+                StartPreparedMotion();
+                return;
+            }
             if (_mqtt == null || !_mqtt.IsConnected) result.onlineThroughout = false;
             string state = _sm.currentState + "/" + _sm.currentSubstate;
             if (state != _state) { result.states.Add(_tick + ":" + state); _state = state; }

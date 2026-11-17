@@ -41,7 +41,7 @@ namespace AGV.Diagnostics
         private readonly List<string> _summaries = new List<string>();
         private int _index;
         private bool _armed, _snapshot, _legacyStage;
-        private float _legacyStart;
+        private int _startupTicks, _legacyTicks;
         public bool Done { get; private set; }
         public string CurrentTest => _index < _cases.Length ? _cases[_index] : "LEGACY_TELEMETRY";
         public int TelemetryReceived { get; private set; }
@@ -74,7 +74,7 @@ namespace AGV.Diagnostics
             _telemetryReader.Subscribe(_bridge.topicPrefix.TrimEnd('/') + "/telemetry", 0);
         }
 
-        private void Update()
+        private void FixedUpdate()
         {
             if (Done || !_mqtt.IsConnected) return;
             if (!_snapshot)
@@ -87,10 +87,10 @@ namespace AGV.Diagnostics
                 if (!_legacyStage)
                 {
                     _legacyStage = true;
-                    _legacyStart = Time.unscaledTime;
+                    _legacyTicks = 0;
                     _k.useLegacyEdgeMotion = true;
                 }
-                if (Time.unscaledTime - _legacyStart >= 1.5f)
+                if (++_legacyTicks >= 300)
                 {
                     _k.useLegacyEdgeMotion = false;
                     _k.encoderCprTrue = 5880;
@@ -111,7 +111,7 @@ namespace AGV.Diagnostics
                 _index++;
                 return;
             }
-            if (Time.unscaledTime < 3) return;
+            if (_startupTicks < 600) { _startupTicks++; return; }
             string destination = CurrentTest == "E1" || CurrentTest == "E2" ? "E" : "C";
             string result = _probe.Arm(CurrentTest, "A", destination, true, 0, 5880, false,
                 CurrentTest == "CPR_TRUE_5600" ? 5600 : 5880);

@@ -71,7 +71,9 @@ namespace AGV.Diagnostics
         private string _kind, _dest;
         private bool _started, _turnSeen, _turnMeasuring, _completed, _injected;
         private int _tick, _turnTicks, _lastOutside2Tick;
-        private float _preparedAt, _originalApproach, _lastOutside2Distance;
+        public const int PreparationTicks = 200;
+        private int _preparationTicks;
+        private float _originalApproach, _lastOutside2Distance;
         private Vector3 _start, _target, _initialRight;
         private string _lastState;
         private int _previousSign;
@@ -130,7 +132,7 @@ namespace AGV.Diagnostics
             _edgeActive = _previousTurning = false;
             _sensors.SetBatterySoC(95f);
             _sensors.SetPayloadWeight(800f);
-            _preparedAt = Time.unscaledTime;
+            _preparationTicks = 0;
             _started = _turnSeen = _turnMeasuring = _completed = _injected = false;
             _tick = _turnTicks = _lastOutside2Tick = _previousSign = 0;
             _lastOutside2Distance = 0;
@@ -140,12 +142,13 @@ namespace AGV.Diagnostics
             return "ARMED";
         }
 
-        private void Update()
+        private void StartPreparedMotion()
         {
             if (!Running) return;
             if (!_started)
             {
-                if (Time.unscaledTime - _preparedAt < 1.2f || _sm.currentState != AGVState.IDLE || !_sm.poseValid || !_sensors.isWeightStable) return;
+                if (_sm.currentState != AGVState.IDLE || !_sm.poseValid)
+                { Finish("PREPARATION_NOT_READY"); return; }
                 if (_kind == "MISSION" && (_mqtt == null || !_mqtt.IsConnected)) { Finish("HUD_OFFLINE_BEFORE_START"); return; }
                 _start = _k.transform.position;
                 _initialRight = _k.transform.right;
@@ -177,12 +180,18 @@ namespace AGV.Diagnostics
                 }
                 return;
             }
-            // Penerimaan MQTT tetap di bridge Update; input uji terjadwal ada pada probe FixedUpdate.
         }
 
         private void FixedUpdate()
         {
-            if (!Running || !_started) return;
+            if (!Running) return;
+            if (!_started)
+            {
+                // Tepat 200 langkah fisika sejak set_pose; tidak bergantung pada frame render.
+                if (++_preparationTicks < PreparationTicks) return;
+                StartPreparedMotion();
+                return;
+            }
             bool online = _mqtt != null && _mqtt.IsConnected;
             if (!online) result.onlineThroughout = false;
             if (!_edgeActive && _k.isExecutingSegment && !_k.isTurningInPlace)
