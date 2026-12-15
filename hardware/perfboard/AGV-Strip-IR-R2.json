@@ -1,0 +1,2892 @@
+{
+ "version": 9,
+ "description": "Strip IR AGV (B2) R2 \u2022 penempatan R1 TIDAK berubah; pad kabel W1\u2013W12 dikumpulkan di ujung kanan (kolom 41\u201349, baris A\u2013B). PAPAN EDITOR 50\u00d79: baris editor 1\u20132 = MARGIN tanpa lubang di luar baris A (tepi asli board, \u00b18 mm), tempat jalur kabel sinyal IR direbahkan dan ditempel; baris editor = baris cetak + 2 (baris cetak A = baris editor 3). Sisi komponen menghadap lantai, tembaga menghadap plat. Kiri gambar = kiri robot; ujung kanan menghadap board C.",
+ "board": {
+  "type": "perfboard",
+  "cols": 50,
+  "rows": 9
+ },
+ "customIcs": [],
+ "pads": [
+  {
+   "at": [
+    1,
+    5
+   ],
+   "note": "Lubang baut M3 bracket PETG (bor 3,2 mm). Jangan dipakai."
+  },
+  {
+   "at": [
+    48,
+    5
+   ],
+   "note": "Lubang baut M3 bracket PETG (bor 3,2 mm). Jangan dipakai."
+  }
+ ],
+ "placedIcs": [],
+ "placedAdvancedComponents": [
+  {
+   "ref": "S1",
+   "instanceId": "S1",
+   "definitionId": "custom",
+   "at": [
+    7,
+    6
+   ],
+   "rotation": 0,
+   "rows": 1,
+   "cols": 1,
+   "custom": {
+    "name": "S1 TCRT5000 \u2022 MENGHADAP LANTAI \u2022 sumbu panjang melintang strip",
+    "refPrefix": "S",
+    "cols": 2,
+    "rows": 3,
+    "color": "#1f3b57",
+    "pins": [
+     {
+      "at": [
+       1,
+       2
+      ],
+      "label": "A"
+     },
+     {
+      "at": [
+       0,
+       2
+      ],
+      "label": "K"
+     },
+     {
+      "at": [
+       1,
+       0
+      ],
+      "label": "C"
+     },
+     {
+      "at": [
+       0,
+       0
+      ],
+      "label": "E"
+     }
+    ],
+    "id": "agv-tcrt5000"
+   }
+  },
+  {
+   "ref": "S2",
+   "instanceId": "S2",
+   "definitionId": "custom",
+   "at": [
+    12,
+    6
+   ],
+   "rotation": 0,
+   "rows": 1,
+   "cols": 1,
+   "custom": {
+    "name": "S2 TCRT5000 \u2022 MENGHADAP LANTAI \u2022 sumbu panjang melintang strip",
+    "refPrefix": "S",
+    "cols": 2,
+    "rows": 3,
+    "color": "#1f3b57",
+    "pins": [
+     {
+      "at": [
+       1,
+       2
+      ],
+      "label": "A"
+     },
+     {
+      "at": [
+       0,
+       2
+      ],
+      "label": "K"
+     },
+     {
+      "at": [
+       1,
+       0
+      ],
+      "label": "C"
+     },
+     {
+      "at": [
+       0,
+       0
+      ],
+      "label": "E"
+     }
+    ],
+    "id": "agv-tcrt5000"
+   }
+  },
+  {
+   "ref": "S3",
+   "instanceId": "S3",
+   "definitionId": "custom",
+   "at": [
+    17,
+    6
+   ],
+   "rotation": 0,
+   "rows": 1,
+   "cols": 1,
+   "custom": {
+    "name": "S3 TCRT5000 \u2022 MENGHADAP LANTAI \u2022 sumbu panjang melintang strip",
+    "refPrefix": "S",
+    "cols": 2,
+    "rows": 3,
+    "color": "#1f3b57",
+    "pins": [
+     {
+      "at": [
+       1,
+       2
+      ],
+      "label": "A"
+     },
+     {
+      "at": [
+       0,
+       2
+      ],
+      "label": "K"
+     },
+     {
+      "at": [
+       1,
+       0
+      ],
+      "label": "C"
+     },
+     {
+      "at": [
+       0,
+       0
+      ],
+      "label": "E"
+     }
+    ],
+    "id": "agv-tcrt5000"
+   }
+  },
+  {
+   "ref": "S4",
+   "instanceId": "S4",
+   "definitionId": "custom",
+   "at": [
+    22,
+    6
+   ],
+   "rotation": 0,
+   "rows": 1,
+   "cols": 1,
+   "custom": {
+    "name": "S4 TCRT5000 \u2022 MENGHADAP LANTAI \u2022 sumbu panjang melintang strip",
+    "refPrefix": "S",
+    "cols": 2,
+    "rows": 3,
+    "color": "#1f3b57",
+    "pins": [
+     {
+      "at": [
+       1,
+       2
+      ],
+      "label": "A"
+     },
+     {
+      "at": [
+       0,
+       2
+      ],
+      "label": "K"
+     },
+     {
+      "at": [
+       1,
+       0
+      ],
+      "label": "C"
+     },
+     {
+      "at": [
+       0,
+       0
+      ],
+      "label": "E"
+     }
+    ],
+    "id": "agv-tcrt5000"
+   }
+  },
+  {
+   "ref": "S5",
+   "instanceId": "S5",
+   "definitionId": "custom",
+   "at": [
+    27,
+    6
+   ],
+   "rotation": 0,
+   "rows": 1,
+   "cols": 1,
+   "custom": {
+    "name": "S5 TCRT5000 \u2022 MENGHADAP LANTAI \u2022 sumbu panjang melintang strip",
+    "refPrefix": "S",
+    "cols": 2,
+    "rows": 3,
+    "color": "#1f3b57",
+    "pins": [
+     {
+      "at": [
+       1,
+       2
+      ],
+      "label": "A"
+     },
+     {
+      "at": [
+       0,
+       2
+      ],
+      "label": "K"
+     },
+     {
+      "at": [
+       1,
+       0
+      ],
+      "label": "C"
+     },
+     {
+      "at": [
+       0,
+       0
+      ],
+      "label": "E"
+     }
+    ],
+    "id": "agv-tcrt5000"
+   }
+  },
+  {
+   "ref": "S6",
+   "instanceId": "S6",
+   "definitionId": "custom",
+   "at": [
+    32,
+    6
+   ],
+   "rotation": 0,
+   "rows": 1,
+   "cols": 1,
+   "custom": {
+    "name": "S6 TCRT5000 \u2022 MENGHADAP LANTAI \u2022 sumbu panjang melintang strip",
+    "refPrefix": "S",
+    "cols": 2,
+    "rows": 3,
+    "color": "#1f3b57",
+    "pins": [
+     {
+      "at": [
+       1,
+       2
+      ],
+      "label": "A"
+     },
+     {
+      "at": [
+       0,
+       2
+      ],
+      "label": "K"
+     },
+     {
+      "at": [
+       1,
+       0
+      ],
+      "label": "C"
+     },
+     {
+      "at": [
+       0,
+       0
+      ],
+      "label": "E"
+     }
+    ],
+    "id": "agv-tcrt5000"
+   }
+  },
+  {
+   "ref": "S7",
+   "instanceId": "S7",
+   "definitionId": "custom",
+   "at": [
+    37,
+    6
+   ],
+   "rotation": 0,
+   "rows": 1,
+   "cols": 1,
+   "custom": {
+    "name": "S7 TCRT5000 \u2022 MENGHADAP LANTAI \u2022 sumbu panjang melintang strip",
+    "refPrefix": "S",
+    "cols": 2,
+    "rows": 3,
+    "color": "#1f3b57",
+    "pins": [
+     {
+      "at": [
+       1,
+       2
+      ],
+      "label": "A"
+     },
+     {
+      "at": [
+       0,
+       2
+      ],
+      "label": "K"
+     },
+     {
+      "at": [
+       1,
+       0
+      ],
+      "label": "C"
+     },
+     {
+      "at": [
+       0,
+       0
+      ],
+      "label": "E"
+     }
+    ],
+    "id": "agv-tcrt5000"
+   }
+  },
+  {
+   "ref": "S8",
+   "instanceId": "S8",
+   "definitionId": "custom",
+   "at": [
+    42,
+    6
+   ],
+   "rotation": 0,
+   "rows": 1,
+   "cols": 1,
+   "custom": {
+    "name": "S8 TCRT5000 \u2022 MENGHADAP LANTAI \u2022 sumbu panjang melintang strip",
+    "refPrefix": "S",
+    "cols": 2,
+    "rows": 3,
+    "color": "#1f3b57",
+    "pins": [
+     {
+      "at": [
+       1,
+       2
+      ],
+      "label": "A"
+     },
+     {
+      "at": [
+       0,
+       2
+      ],
+      "label": "K"
+     },
+     {
+      "at": [
+       1,
+       0
+      ],
+      "label": "C"
+     },
+     {
+      "at": [
+       0,
+       0
+      ],
+      "label": "E"
+     }
+    ],
+    "id": "agv-tcrt5000"
+   }
+  },
+  {
+   "ref": "W11",
+   "instanceId": "W11",
+   "definitionId": "custom",
+   "at": [
+    41,
+    2
+   ],
+   "rotation": 0,
+   "rows": 1,
+   "cols": 1,
+   "custom": {
+    "name": "W11 pad kabel +5V_LED \u2022 ke J_IR pin 11 (+5V board C)",
+    "refPrefix": "W",
+    "cols": 1,
+    "rows": 1,
+    "color": "#9a6831",
+    "pins": [
+     {
+      "at": [
+       0,
+       0
+      ],
+      "label": "+5V_LED"
+     }
+    ],
+    "id": "agv-strip-pad"
+   }
+  },
+  {
+   "ref": "W1",
+   "instanceId": "W1",
+   "definitionId": "custom",
+   "at": [
+    49,
+    2
+   ],
+   "rotation": 0,
+   "rows": 1,
+   "cols": 1,
+   "custom": {
+    "name": "W1 pad kabel IR1 \u2022 ke J_IR pin 1",
+    "refPrefix": "W",
+    "cols": 1,
+    "rows": 1,
+    "color": "#9a6831",
+    "pins": [
+     {
+      "at": [
+       0,
+       0
+      ],
+      "label": "IR1"
+     }
+    ],
+    "id": "agv-strip-pad"
+   }
+  },
+  {
+   "ref": "W2",
+   "instanceId": "W2",
+   "definitionId": "custom",
+   "at": [
+    48,
+    2
+   ],
+   "rotation": 0,
+   "rows": 1,
+   "cols": 1,
+   "custom": {
+    "name": "W2 pad kabel IR2 \u2022 ke J_IR pin 2",
+    "refPrefix": "W",
+    "cols": 1,
+    "rows": 1,
+    "color": "#9a6831",
+    "pins": [
+     {
+      "at": [
+       0,
+       0
+      ],
+      "label": "IR2"
+     }
+    ],
+    "id": "agv-strip-pad"
+   }
+  },
+  {
+   "ref": "W3",
+   "instanceId": "W3",
+   "definitionId": "custom",
+   "at": [
+    47,
+    2
+   ],
+   "rotation": 0,
+   "rows": 1,
+   "cols": 1,
+   "custom": {
+    "name": "W3 pad kabel IR3 \u2022 ke J_IR pin 3",
+    "refPrefix": "W",
+    "cols": 1,
+    "rows": 1,
+    "color": "#9a6831",
+    "pins": [
+     {
+      "at": [
+       0,
+       0
+      ],
+      "label": "IR3"
+     }
+    ],
+    "id": "agv-strip-pad"
+   }
+  },
+  {
+   "ref": "W4",
+   "instanceId": "W4",
+   "definitionId": "custom",
+   "at": [
+    46,
+    2
+   ],
+   "rotation": 0,
+   "rows": 1,
+   "cols": 1,
+   "custom": {
+    "name": "W4 pad kabel IR4 \u2022 ke J_IR pin 4",
+    "refPrefix": "W",
+    "cols": 1,
+    "rows": 1,
+    "color": "#9a6831",
+    "pins": [
+     {
+      "at": [
+       0,
+       0
+      ],
+      "label": "IR4"
+     }
+    ],
+    "id": "agv-strip-pad"
+   }
+  },
+  {
+   "ref": "W5",
+   "instanceId": "W5",
+   "definitionId": "custom",
+   "at": [
+    45,
+    2
+   ],
+   "rotation": 0,
+   "rows": 1,
+   "cols": 1,
+   "custom": {
+    "name": "W5 pad kabel IR5 \u2022 ke J_IR pin 5",
+    "refPrefix": "W",
+    "cols": 1,
+    "rows": 1,
+    "color": "#9a6831",
+    "pins": [
+     {
+      "at": [
+       0,
+       0
+      ],
+      "label": "IR5"
+     }
+    ],
+    "id": "agv-strip-pad"
+   }
+  },
+  {
+   "ref": "W6",
+   "instanceId": "W6",
+   "definitionId": "custom",
+   "at": [
+    44,
+    2
+   ],
+   "rotation": 0,
+   "rows": 1,
+   "cols": 1,
+   "custom": {
+    "name": "W6 pad kabel IR6 \u2022 ke J_IR pin 6",
+    "refPrefix": "W",
+    "cols": 1,
+    "rows": 1,
+    "color": "#9a6831",
+    "pins": [
+     {
+      "at": [
+       0,
+       0
+      ],
+      "label": "IR6"
+     }
+    ],
+    "id": "agv-strip-pad"
+   }
+  },
+  {
+   "ref": "W7",
+   "instanceId": "W7",
+   "definitionId": "custom",
+   "at": [
+    43,
+    2
+   ],
+   "rotation": 0,
+   "rows": 1,
+   "cols": 1,
+   "custom": {
+    "name": "W7 pad kabel IR7 \u2022 ke J_IR pin 7",
+    "refPrefix": "W",
+    "cols": 1,
+    "rows": 1,
+    "color": "#9a6831",
+    "pins": [
+     {
+      "at": [
+       0,
+       0
+      ],
+      "label": "IR7"
+     }
+    ],
+    "id": "agv-strip-pad"
+   }
+  },
+  {
+   "ref": "W8",
+   "instanceId": "W8",
+   "definitionId": "custom",
+   "at": [
+    42,
+    2
+   ],
+   "rotation": 0,
+   "rows": 1,
+   "cols": 1,
+   "custom": {
+    "name": "W8 pad kabel IR8 \u2022 ke J_IR pin 8",
+    "refPrefix": "W",
+    "cols": 1,
+    "rows": 1,
+    "color": "#9a6831",
+    "pins": [
+     {
+      "at": [
+       0,
+       0
+      ],
+      "label": "IR8"
+     }
+    ],
+    "id": "agv-strip-pad"
+   }
+  },
+  {
+   "ref": "W10",
+   "instanceId": "W10",
+   "definitionId": "custom",
+   "at": [
+    44,
+    3
+   ],
+   "rotation": 0,
+   "rows": 1,
+   "cols": 1,
+   "custom": {
+    "name": "W10 pad kabel GND \u2022 ke J_IR pin 10",
+    "refPrefix": "W",
+    "cols": 1,
+    "rows": 1,
+    "color": "#9a6831",
+    "pins": [
+     {
+      "at": [
+       0,
+       0
+      ],
+      "label": "GND"
+     }
+    ],
+    "id": "agv-strip-pad"
+   }
+  },
+  {
+   "ref": "W9",
+   "instanceId": "W9",
+   "definitionId": "custom",
+   "at": [
+    45,
+    3
+   ],
+   "rotation": 0,
+   "rows": 1,
+   "cols": 1,
+   "custom": {
+    "name": "W9 pad kabel +3V3 \u2022 ke J_IR pin 9",
+    "refPrefix": "W",
+    "cols": 1,
+    "rows": 1,
+    "color": "#9a6831",
+    "pins": [
+     {
+      "at": [
+       0,
+       0
+      ],
+      "label": "+3V3"
+     }
+    ],
+    "id": "agv-strip-pad"
+   }
+  },
+  {
+   "ref": "W12",
+   "instanceId": "W12",
+   "definitionId": "custom",
+   "at": [
+    46,
+    3
+   ],
+   "rotation": 0,
+   "rows": 1,
+   "cols": 1,
+   "custom": {
+    "name": "W12 pad kabel LED_K \u2022 kabel terpisah ke board A TB5.2 (drain Q1)",
+    "refPrefix": "W",
+    "cols": 1,
+    "rows": 1,
+    "color": "#9a6831",
+    "pins": [
+     {
+      "at": [
+       0,
+       0
+      ],
+      "label": "LED_K"
+     }
+    ],
+    "id": "agv-strip-pad"
+   }
+  }
+ ],
+ "placedStandardComponents": [
+  {
+   "ref": "R1",
+   "instanceId": "R1",
+   "definitionId": "resistor",
+   "value": "220",
+   "from": [
+    5,
+    8
+   ],
+   "to": [
+    8,
+    8
+   ]
+  },
+  {
+   "ref": "R11",
+   "instanceId": "R11",
+   "definitionId": "resistor",
+   "value": "22k",
+   "from": [
+    9,
+    7
+   ],
+   "to": [
+    9,
+    4
+   ]
+  },
+  {
+   "ref": "R2",
+   "instanceId": "R2",
+   "definitionId": "resistor",
+   "value": "220",
+   "from": [
+    10,
+    8
+   ],
+   "to": [
+    13,
+    8
+   ]
+  },
+  {
+   "ref": "R12",
+   "instanceId": "R12",
+   "definitionId": "resistor",
+   "value": "22k",
+   "from": [
+    14,
+    7
+   ],
+   "to": [
+    14,
+    4
+   ]
+  },
+  {
+   "ref": "R3",
+   "instanceId": "R3",
+   "definitionId": "resistor",
+   "value": "220",
+   "from": [
+    15,
+    8
+   ],
+   "to": [
+    18,
+    8
+   ]
+  },
+  {
+   "ref": "R13",
+   "instanceId": "R13",
+   "definitionId": "resistor",
+   "value": "22k",
+   "from": [
+    19,
+    7
+   ],
+   "to": [
+    19,
+    4
+   ]
+  },
+  {
+   "ref": "R4",
+   "instanceId": "R4",
+   "definitionId": "resistor",
+   "value": "220",
+   "from": [
+    20,
+    8
+   ],
+   "to": [
+    23,
+    8
+   ]
+  },
+  {
+   "ref": "R14",
+   "instanceId": "R14",
+   "definitionId": "resistor",
+   "value": "22k",
+   "from": [
+    24,
+    7
+   ],
+   "to": [
+    24,
+    4
+   ]
+  },
+  {
+   "ref": "R5",
+   "instanceId": "R5",
+   "definitionId": "resistor",
+   "value": "220",
+   "from": [
+    25,
+    8
+   ],
+   "to": [
+    28,
+    8
+   ]
+  },
+  {
+   "ref": "R15",
+   "instanceId": "R15",
+   "definitionId": "resistor",
+   "value": "22k",
+   "from": [
+    29,
+    7
+   ],
+   "to": [
+    29,
+    4
+   ]
+  },
+  {
+   "ref": "R6",
+   "instanceId": "R6",
+   "definitionId": "resistor",
+   "value": "220",
+   "from": [
+    30,
+    8
+   ],
+   "to": [
+    33,
+    8
+   ]
+  },
+  {
+   "ref": "R16",
+   "instanceId": "R16",
+   "definitionId": "resistor",
+   "value": "22k",
+   "from": [
+    34,
+    7
+   ],
+   "to": [
+    34,
+    4
+   ]
+  },
+  {
+   "ref": "R7",
+   "instanceId": "R7",
+   "definitionId": "resistor",
+   "value": "220",
+   "from": [
+    35,
+    8
+   ],
+   "to": [
+    38,
+    8
+   ]
+  },
+  {
+   "ref": "R17",
+   "instanceId": "R17",
+   "definitionId": "resistor",
+   "value": "22k",
+   "from": [
+    39,
+    7
+   ],
+   "to": [
+    39,
+    4
+   ]
+  },
+  {
+   "ref": "R8",
+   "instanceId": "R8",
+   "definitionId": "resistor",
+   "value": "220",
+   "from": [
+    40,
+    8
+   ],
+   "to": [
+    43,
+    8
+   ]
+  },
+  {
+   "ref": "R18",
+   "instanceId": "R18",
+   "definitionId": "resistor",
+   "value": "22k",
+   "from": [
+    44,
+    7
+   ],
+   "to": [
+    44,
+    4
+   ]
+  }
+ ],
+ "wires": [
+  {
+   "from": [
+    7,
+    6
+   ],
+   "to": [
+    8,
+    6
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    8,
+    6
+   ],
+   "to": [
+    8,
+    8
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    6,
+    4
+   ],
+   "to": [
+    6,
+    3
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    6,
+    6
+   ],
+   "to": [
+    6,
+    5
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    12,
+    6
+   ],
+   "to": [
+    13,
+    6
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    13,
+    6
+   ],
+   "to": [
+    13,
+    8
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    11,
+    4
+   ],
+   "to": [
+    11,
+    3
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    11,
+    6
+   ],
+   "to": [
+    11,
+    5
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    17,
+    6
+   ],
+   "to": [
+    18,
+    6
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    18,
+    6
+   ],
+   "to": [
+    18,
+    8
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    16,
+    4
+   ],
+   "to": [
+    16,
+    3
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    16,
+    6
+   ],
+   "to": [
+    16,
+    5
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    22,
+    6
+   ],
+   "to": [
+    23,
+    6
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    23,
+    6
+   ],
+   "to": [
+    23,
+    8
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    21,
+    4
+   ],
+   "to": [
+    21,
+    3
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    21,
+    6
+   ],
+   "to": [
+    21,
+    5
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    27,
+    6
+   ],
+   "to": [
+    28,
+    6
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    28,
+    6
+   ],
+   "to": [
+    28,
+    8
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    26,
+    4
+   ],
+   "to": [
+    26,
+    3
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    26,
+    6
+   ],
+   "to": [
+    26,
+    5
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    32,
+    6
+   ],
+   "to": [
+    33,
+    6
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    33,
+    6
+   ],
+   "to": [
+    33,
+    8
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    31,
+    4
+   ],
+   "to": [
+    31,
+    3
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    31,
+    6
+   ],
+   "to": [
+    31,
+    5
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    37,
+    6
+   ],
+   "to": [
+    38,
+    6
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    38,
+    6
+   ],
+   "to": [
+    38,
+    8
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    36,
+    4
+   ],
+   "to": [
+    36,
+    3
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    36,
+    6
+   ],
+   "to": [
+    36,
+    5
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    42,
+    6
+   ],
+   "to": [
+    43,
+    6
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    43,
+    6
+   ],
+   "to": [
+    43,
+    8
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    41,
+    4
+   ],
+   "to": [
+    41,
+    3
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    41,
+    6
+   ],
+   "to": [
+    41,
+    5
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    6,
+    5
+   ],
+   "to": [
+    46,
+    5
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    7,
+    4
+   ],
+   "to": [
+    9,
+    4
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    12,
+    4
+   ],
+   "to": [
+    14,
+    4
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    17,
+    4
+   ],
+   "to": [
+    19,
+    4
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    22,
+    4
+   ],
+   "to": [
+    24,
+    4
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    27,
+    4
+   ],
+   "to": [
+    29,
+    4
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    32,
+    4
+   ],
+   "to": [
+    34,
+    4
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    37,
+    4
+   ],
+   "to": [
+    39,
+    4
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    42,
+    4
+   ],
+   "to": [
+    44,
+    4
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    5,
+    2
+   ],
+   "to": [
+    40,
+    2
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    6,
+    3
+   ],
+   "to": [
+    41,
+    3
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    5,
+    8
+   ],
+   "to": [
+    5,
+    2
+   ],
+   "side": "bottom",
+   "color": "#ea580c",
+   "width": 7
+  },
+  {
+   "from": [
+    10,
+    8
+   ],
+   "to": [
+    10,
+    2
+   ],
+   "side": "bottom",
+   "color": "#ea580c",
+   "width": 7
+  },
+  {
+   "from": [
+    15,
+    8
+   ],
+   "to": [
+    15,
+    2
+   ],
+   "side": "bottom",
+   "color": "#ea580c",
+   "width": 7
+  },
+  {
+   "from": [
+    20,
+    8
+   ],
+   "to": [
+    20,
+    2
+   ],
+   "side": "bottom",
+   "color": "#ea580c",
+   "width": 7
+  },
+  {
+   "from": [
+    25,
+    8
+   ],
+   "to": [
+    25,
+    2
+   ],
+   "side": "bottom",
+   "color": "#ea580c",
+   "width": 7
+  },
+  {
+   "from": [
+    30,
+    8
+   ],
+   "to": [
+    30,
+    2
+   ],
+   "side": "bottom",
+   "color": "#ea580c",
+   "width": 7
+  },
+  {
+   "from": [
+    35,
+    8
+   ],
+   "to": [
+    35,
+    2
+   ],
+   "side": "bottom",
+   "color": "#ea580c",
+   "width": 7
+  },
+  {
+   "from": [
+    40,
+    8
+   ],
+   "to": [
+    40,
+    2
+   ],
+   "side": "bottom",
+   "color": "#ea580c",
+   "width": 7
+  },
+  {
+   "from": [
+    9,
+    7
+   ],
+   "to": [
+    14,
+    7
+   ],
+   "side": "bottom",
+   "color": "#dc2626",
+   "width": 4
+  },
+  {
+   "from": [
+    14,
+    7
+   ],
+   "to": [
+    19,
+    7
+   ],
+   "side": "bottom",
+   "color": "#dc2626",
+   "width": 4
+  },
+  {
+   "from": [
+    19,
+    7
+   ],
+   "to": [
+    24,
+    7
+   ],
+   "side": "bottom",
+   "color": "#dc2626",
+   "width": 4
+  },
+  {
+   "from": [
+    29,
+    7
+   ],
+   "to": [
+    34,
+    7
+   ],
+   "side": "bottom",
+   "color": "#dc2626",
+   "width": 4
+  },
+  {
+   "from": [
+    34,
+    7
+   ],
+   "to": [
+    39,
+    7
+   ],
+   "side": "bottom",
+   "color": "#dc2626",
+   "width": 4
+  },
+  {
+   "from": [
+    39,
+    7
+   ],
+   "to": [
+    44,
+    7
+   ],
+   "side": "bottom",
+   "color": "#dc2626",
+   "width": 4
+  },
+  {
+   "from": [
+    24,
+    7
+   ],
+   "to": [
+    29,
+    7
+   ],
+   "side": "bottom",
+   "color": "#dc2626",
+   "width": 4
+  },
+  {
+   "from": [
+    40,
+    2
+   ],
+   "to": [
+    41,
+    2
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    41,
+    3
+   ],
+   "to": [
+    44,
+    3
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    46,
+    5
+   ],
+   "to": [
+    46,
+    3
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    44,
+    7
+   ],
+   "to": [
+    45,
+    7
+   ],
+   "kind": "solder"
+  },
+  {
+   "from": [
+    42,
+    4
+   ],
+   "to": [
+    42,
+    2
+   ],
+   "side": "bottom",
+   "color": "#ffffff",
+   "width": 2
+  },
+  {
+   "from": [
+    8,
+    4
+   ],
+   "to": [
+    49,
+    2
+   ],
+   "side": "bottom",
+   "color": "#ffffff",
+   "width": 2,
+   "via": [
+    [
+     8,
+     1
+    ],
+    [
+     49,
+     1
+    ]
+   ]
+  },
+  {
+   "from": [
+    13,
+    4
+   ],
+   "to": [
+    48,
+    2
+   ],
+   "side": "bottom",
+   "color": "#ffffff",
+   "width": 2,
+   "via": [
+    [
+     13,
+     0
+    ],
+    [
+     48,
+     0
+    ]
+   ]
+  },
+  {
+   "from": [
+    18,
+    4
+   ],
+   "to": [
+    47,
+    2
+   ],
+   "side": "bottom",
+   "color": "#ffffff",
+   "width": 2,
+   "via": [
+    [
+     18,
+     1
+    ],
+    [
+     47,
+     1
+    ]
+   ]
+  },
+  {
+   "from": [
+    23,
+    4
+   ],
+   "to": [
+    46,
+    2
+   ],
+   "side": "bottom",
+   "color": "#ffffff",
+   "width": 2,
+   "via": [
+    [
+     23,
+     0
+    ],
+    [
+     46,
+     0
+    ]
+   ]
+  },
+  {
+   "from": [
+    28,
+    4
+   ],
+   "to": [
+    45,
+    2
+   ],
+   "side": "bottom",
+   "color": "#ffffff",
+   "width": 2,
+   "via": [
+    [
+     28,
+     1
+    ],
+    [
+     45,
+     1
+    ]
+   ]
+  },
+  {
+   "from": [
+    33,
+    4
+   ],
+   "to": [
+    44,
+    2
+   ],
+   "side": "bottom",
+   "color": "#ffffff",
+   "width": 2,
+   "via": [
+    [
+     33,
+     0
+    ],
+    [
+     44,
+     0
+    ]
+   ]
+  },
+  {
+   "from": [
+    38,
+    4
+   ],
+   "to": [
+    43,
+    2
+   ],
+   "side": "bottom",
+   "color": "#ffffff",
+   "width": 2,
+   "via": [
+    [
+     38,
+     1
+    ],
+    [
+     43,
+     1
+    ]
+   ]
+  },
+  {
+   "from": [
+    45,
+    7
+   ],
+   "to": [
+    45,
+    3
+   ],
+   "side": "bottom",
+   "color": "#dc2626",
+   "width": 4
+  }
+ ],
+ "requirements": {
+  "validate": true,
+  "components": [
+   {
+    "id": "S1",
+    "ref": "S1",
+    "name": "TCRT5000",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "A"
+     },
+     {
+      "pin": 2,
+      "label": "K"
+     },
+     {
+      "pin": 3,
+      "label": "C"
+     },
+     {
+      "pin": 4,
+      "label": "E"
+     }
+    ]
+   },
+   {
+    "id": "R1",
+    "ref": "R1",
+    "name": "220",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "1"
+     },
+     {
+      "pin": 2,
+      "label": "2"
+     }
+    ]
+   },
+   {
+    "id": "R11",
+    "ref": "R11",
+    "name": "22k",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "1"
+     },
+     {
+      "pin": 2,
+      "label": "2"
+     }
+    ]
+   },
+   {
+    "id": "S2",
+    "ref": "S2",
+    "name": "TCRT5000",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "A"
+     },
+     {
+      "pin": 2,
+      "label": "K"
+     },
+     {
+      "pin": 3,
+      "label": "C"
+     },
+     {
+      "pin": 4,
+      "label": "E"
+     }
+    ]
+   },
+   {
+    "id": "R2",
+    "ref": "R2",
+    "name": "220",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "1"
+     },
+     {
+      "pin": 2,
+      "label": "2"
+     }
+    ]
+   },
+   {
+    "id": "R12",
+    "ref": "R12",
+    "name": "22k",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "1"
+     },
+     {
+      "pin": 2,
+      "label": "2"
+     }
+    ]
+   },
+   {
+    "id": "S3",
+    "ref": "S3",
+    "name": "TCRT5000",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "A"
+     },
+     {
+      "pin": 2,
+      "label": "K"
+     },
+     {
+      "pin": 3,
+      "label": "C"
+     },
+     {
+      "pin": 4,
+      "label": "E"
+     }
+    ]
+   },
+   {
+    "id": "R3",
+    "ref": "R3",
+    "name": "220",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "1"
+     },
+     {
+      "pin": 2,
+      "label": "2"
+     }
+    ]
+   },
+   {
+    "id": "R13",
+    "ref": "R13",
+    "name": "22k",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "1"
+     },
+     {
+      "pin": 2,
+      "label": "2"
+     }
+    ]
+   },
+   {
+    "id": "S4",
+    "ref": "S4",
+    "name": "TCRT5000",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "A"
+     },
+     {
+      "pin": 2,
+      "label": "K"
+     },
+     {
+      "pin": 3,
+      "label": "C"
+     },
+     {
+      "pin": 4,
+      "label": "E"
+     }
+    ]
+   },
+   {
+    "id": "R4",
+    "ref": "R4",
+    "name": "220",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "1"
+     },
+     {
+      "pin": 2,
+      "label": "2"
+     }
+    ]
+   },
+   {
+    "id": "R14",
+    "ref": "R14",
+    "name": "22k",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "1"
+     },
+     {
+      "pin": 2,
+      "label": "2"
+     }
+    ]
+   },
+   {
+    "id": "S5",
+    "ref": "S5",
+    "name": "TCRT5000",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "A"
+     },
+     {
+      "pin": 2,
+      "label": "K"
+     },
+     {
+      "pin": 3,
+      "label": "C"
+     },
+     {
+      "pin": 4,
+      "label": "E"
+     }
+    ]
+   },
+   {
+    "id": "R5",
+    "ref": "R5",
+    "name": "220",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "1"
+     },
+     {
+      "pin": 2,
+      "label": "2"
+     }
+    ]
+   },
+   {
+    "id": "R15",
+    "ref": "R15",
+    "name": "22k",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "1"
+     },
+     {
+      "pin": 2,
+      "label": "2"
+     }
+    ]
+   },
+   {
+    "id": "S6",
+    "ref": "S6",
+    "name": "TCRT5000",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "A"
+     },
+     {
+      "pin": 2,
+      "label": "K"
+     },
+     {
+      "pin": 3,
+      "label": "C"
+     },
+     {
+      "pin": 4,
+      "label": "E"
+     }
+    ]
+   },
+   {
+    "id": "R6",
+    "ref": "R6",
+    "name": "220",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "1"
+     },
+     {
+      "pin": 2,
+      "label": "2"
+     }
+    ]
+   },
+   {
+    "id": "R16",
+    "ref": "R16",
+    "name": "22k",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "1"
+     },
+     {
+      "pin": 2,
+      "label": "2"
+     }
+    ]
+   },
+   {
+    "id": "S7",
+    "ref": "S7",
+    "name": "TCRT5000",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "A"
+     },
+     {
+      "pin": 2,
+      "label": "K"
+     },
+     {
+      "pin": 3,
+      "label": "C"
+     },
+     {
+      "pin": 4,
+      "label": "E"
+     }
+    ]
+   },
+   {
+    "id": "R7",
+    "ref": "R7",
+    "name": "220",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "1"
+     },
+     {
+      "pin": 2,
+      "label": "2"
+     }
+    ]
+   },
+   {
+    "id": "R17",
+    "ref": "R17",
+    "name": "22k",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "1"
+     },
+     {
+      "pin": 2,
+      "label": "2"
+     }
+    ]
+   },
+   {
+    "id": "S8",
+    "ref": "S8",
+    "name": "TCRT5000",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "A"
+     },
+     {
+      "pin": 2,
+      "label": "K"
+     },
+     {
+      "pin": 3,
+      "label": "C"
+     },
+     {
+      "pin": 4,
+      "label": "E"
+     }
+    ]
+   },
+   {
+    "id": "R8",
+    "ref": "R8",
+    "name": "220",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "1"
+     },
+     {
+      "pin": 2,
+      "label": "2"
+     }
+    ]
+   },
+   {
+    "id": "R18",
+    "ref": "R18",
+    "name": "22k",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "1"
+     },
+     {
+      "pin": 2,
+      "label": "2"
+     }
+    ]
+   },
+   {
+    "id": "W11",
+    "ref": "W11",
+    "name": "PAD_+5V_LED",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "+5V_LED"
+     }
+    ]
+   },
+   {
+    "id": "W1",
+    "ref": "W1",
+    "name": "PAD_IR1",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "IR1"
+     }
+    ]
+   },
+   {
+    "id": "W2",
+    "ref": "W2",
+    "name": "PAD_IR2",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "IR2"
+     }
+    ]
+   },
+   {
+    "id": "W3",
+    "ref": "W3",
+    "name": "PAD_IR3",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "IR3"
+     }
+    ]
+   },
+   {
+    "id": "W4",
+    "ref": "W4",
+    "name": "PAD_IR4",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "IR4"
+     }
+    ]
+   },
+   {
+    "id": "W5",
+    "ref": "W5",
+    "name": "PAD_IR5",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "IR5"
+     }
+    ]
+   },
+   {
+    "id": "W6",
+    "ref": "W6",
+    "name": "PAD_IR6",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "IR6"
+     }
+    ]
+   },
+   {
+    "id": "W7",
+    "ref": "W7",
+    "name": "PAD_IR7",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "IR7"
+     }
+    ]
+   },
+   {
+    "id": "W8",
+    "ref": "W8",
+    "name": "PAD_IR8",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "IR8"
+     }
+    ]
+   },
+   {
+    "id": "W10",
+    "ref": "W10",
+    "name": "PAD_GND",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "GND"
+     }
+    ]
+   },
+   {
+    "id": "W9",
+    "ref": "W9",
+    "name": "PAD_+3V3",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "+3V3"
+     }
+    ]
+   },
+   {
+    "id": "W12",
+    "ref": "W12",
+    "name": "PAD_LED_K",
+    "pins": [
+     {
+      "pin": 1,
+      "label": "LED_K"
+     }
+    ]
+   }
+  ],
+  "nets": [
+   {
+    "id": "n1",
+    "name": "IR1",
+    "pins": [
+     {
+      "componentId": "S1",
+      "pin": 3
+     },
+     {
+      "componentId": "R11",
+      "pin": 2
+     },
+     {
+      "componentId": "W1",
+      "pin": 1
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "name": "GND",
+    "pins": [
+     {
+      "componentId": "S1",
+      "pin": 4
+     },
+     {
+      "componentId": "S2",
+      "pin": 4
+     },
+     {
+      "componentId": "S3",
+      "pin": 4
+     },
+     {
+      "componentId": "S4",
+      "pin": 4
+     },
+     {
+      "componentId": "S5",
+      "pin": 4
+     },
+     {
+      "componentId": "S6",
+      "pin": 4
+     },
+     {
+      "componentId": "S7",
+      "pin": 4
+     },
+     {
+      "componentId": "S8",
+      "pin": 4
+     },
+     {
+      "componentId": "W10",
+      "pin": 1
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "name": "LED_K",
+    "pins": [
+     {
+      "componentId": "S1",
+      "pin": 2
+     },
+     {
+      "componentId": "S2",
+      "pin": 2
+     },
+     {
+      "componentId": "S3",
+      "pin": 2
+     },
+     {
+      "componentId": "S4",
+      "pin": 2
+     },
+     {
+      "componentId": "S5",
+      "pin": 2
+     },
+     {
+      "componentId": "S6",
+      "pin": 2
+     },
+     {
+      "componentId": "S7",
+      "pin": 2
+     },
+     {
+      "componentId": "S8",
+      "pin": 2
+     },
+     {
+      "componentId": "W12",
+      "pin": 1
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "name": "LED_A1",
+    "pins": [
+     {
+      "componentId": "S1",
+      "pin": 1
+     },
+     {
+      "componentId": "R1",
+      "pin": 2
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "name": "+5V_LED",
+    "pins": [
+     {
+      "componentId": "R1",
+      "pin": 1
+     },
+     {
+      "componentId": "R2",
+      "pin": 1
+     },
+     {
+      "componentId": "R3",
+      "pin": 1
+     },
+     {
+      "componentId": "R4",
+      "pin": 1
+     },
+     {
+      "componentId": "R5",
+      "pin": 1
+     },
+     {
+      "componentId": "R6",
+      "pin": 1
+     },
+     {
+      "componentId": "R7",
+      "pin": 1
+     },
+     {
+      "componentId": "R8",
+      "pin": 1
+     },
+     {
+      "componentId": "W11",
+      "pin": 1
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "name": "+3V3",
+    "pins": [
+     {
+      "componentId": "R11",
+      "pin": 1
+     },
+     {
+      "componentId": "R12",
+      "pin": 1
+     },
+     {
+      "componentId": "R13",
+      "pin": 1
+     },
+     {
+      "componentId": "R14",
+      "pin": 1
+     },
+     {
+      "componentId": "R15",
+      "pin": 1
+     },
+     {
+      "componentId": "R16",
+      "pin": 1
+     },
+     {
+      "componentId": "R17",
+      "pin": 1
+     },
+     {
+      "componentId": "R18",
+      "pin": 1
+     },
+     {
+      "componentId": "W9",
+      "pin": 1
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "name": "IR2",
+    "pins": [
+     {
+      "componentId": "S2",
+      "pin": 3
+     },
+     {
+      "componentId": "R12",
+      "pin": 2
+     },
+     {
+      "componentId": "W2",
+      "pin": 1
+     }
+    ]
+   },
+   {
+    "id": "n8",
+    "name": "LED_A2",
+    "pins": [
+     {
+      "componentId": "S2",
+      "pin": 1
+     },
+     {
+      "componentId": "R2",
+      "pin": 2
+     }
+    ]
+   },
+   {
+    "id": "n9",
+    "name": "IR3",
+    "pins": [
+     {
+      "componentId": "S3",
+      "pin": 3
+     },
+     {
+      "componentId": "R13",
+      "pin": 2
+     },
+     {
+      "componentId": "W3",
+      "pin": 1
+     }
+    ]
+   },
+   {
+    "id": "n10",
+    "name": "LED_A3",
+    "pins": [
+     {
+      "componentId": "S3",
+      "pin": 1
+     },
+     {
+      "componentId": "R3",
+      "pin": 2
+     }
+    ]
+   },
+   {
+    "id": "n11",
+    "name": "IR4",
+    "pins": [
+     {
+      "componentId": "S4",
+      "pin": 3
+     },
+     {
+      "componentId": "R14",
+      "pin": 2
+     },
+     {
+      "componentId": "W4",
+      "pin": 1
+     }
+    ]
+   },
+   {
+    "id": "n12",
+    "name": "LED_A4",
+    "pins": [
+     {
+      "componentId": "S4",
+      "pin": 1
+     },
+     {
+      "componentId": "R4",
+      "pin": 2
+     }
+    ]
+   },
+   {
+    "id": "n13",
+    "name": "IR5",
+    "pins": [
+     {
+      "componentId": "S5",
+      "pin": 3
+     },
+     {
+      "componentId": "R15",
+      "pin": 2
+     },
+     {
+      "componentId": "W5",
+      "pin": 1
+     }
+    ]
+   },
+   {
+    "id": "n14",
+    "name": "LED_A5",
+    "pins": [
+     {
+      "componentId": "S5",
+      "pin": 1
+     },
+     {
+      "componentId": "R5",
+      "pin": 2
+     }
+    ]
+   },
+   {
+    "id": "n15",
+    "name": "IR6",
+    "pins": [
+     {
+      "componentId": "S6",
+      "pin": 3
+     },
+     {
+      "componentId": "R16",
+      "pin": 2
+     },
+     {
+      "componentId": "W6",
+      "pin": 1
+     }
+    ]
+   },
+   {
+    "id": "n16",
+    "name": "LED_A6",
+    "pins": [
+     {
+      "componentId": "S6",
+      "pin": 1
+     },
+     {
+      "componentId": "R6",
+      "pin": 2
+     }
+    ]
+   },
+   {
+    "id": "n17",
+    "name": "IR7",
+    "pins": [
+     {
+      "componentId": "S7",
+      "pin": 3
+     },
+     {
+      "componentId": "R17",
+      "pin": 2
+     },
+     {
+      "componentId": "W7",
+      "pin": 1
+     }
+    ]
+   },
+   {
+    "id": "n18",
+    "name": "LED_A7",
+    "pins": [
+     {
+      "componentId": "S7",
+      "pin": 1
+     },
+     {
+      "componentId": "R7",
+      "pin": 2
+     }
+    ]
+   },
+   {
+    "id": "n19",
+    "name": "IR8",
+    "pins": [
+     {
+      "componentId": "S8",
+      "pin": 3
+     },
+     {
+      "componentId": "R18",
+      "pin": 2
+     },
+     {
+      "componentId": "W8",
+      "pin": 1
+     }
+    ]
+   },
+   {
+    "id": "n20",
+    "name": "LED_A8",
+    "pins": [
+     {
+      "componentId": "S8",
+      "pin": 1
+     },
+     {
+      "componentId": "R8",
+      "pin": 2
+     }
+    ]
+   }
+  ],
+  "unused": []
+ }
+}

@@ -734,3 +734,16 @@ State machine, routing Dijkstra dengan tie-break, eksekusi mission, klien MQTT; 
 Frame serial, timeout, kontrol motor; diuji dari laptop lewat USB-serial sebelum HP terhubung.
 
 Kontrak ini disimpan di repository bersama (`contracts/`: `enums.json`, `map.json`, contoh payload). Perubahan apa pun lewat pull request yang disetujui lead, dengan menaikkan `v`.
+
+
+## Ekstensi v1.3 — eksplorasi dan prediksi operasional
+
+- `explore_start`: engineer, simulator, Semi-Otomatis, IDLE, pose awal sah dan RFID terbaca, tanpa misi/antrean/muatan. Peta pengetahuan dimulai dari satu pengamatan RFID awal, tanpa adjacency arena. Sensor membaca geometri `PhysicalArenaMap` yang tetap.
+- `explore_stop`: akhiri pada node berikutnya. Pause/stop/interlock lama tetap berlaku.
+- Event `exploration_progress`: `mode=DISCOVER_EMPTY_MAP`, `status`, `phase`, `verified_nodes`, `verified_edges`, `frontier_count`, `graph_json`. Grafik memuat UID, koordinat odometri, panjang edge dan arah hasil pengamatan. Tidak mengandung penetapan peran stasiun otomatis.
+- Mission boleh membawa `route` opsional dari MES. Unity memvalidasi endpoint, edge, siklus dan blokir saat akan memulai perjalanan pengantaran; jika rekomendasi tidak sah, kembali ke router lokal.
+- API `/api/intelligence`: prediksi, hasil eksplorasi, dan model kondisi. `/train` dan `/dataset` memerlukan engineer. Pelatihan per sumber; fitur ETA dibekukan saat dispatch, evaluasi berdasarkan urutan waktu. Model regresi hanya aktif bila galat uji lebih kecil dari baseline.
+- `/label-normal` memberi label eksplisit pada rentang telemetri yang sudah ditinjau engineer. Model kondisi tidak mengambil alih interlock atau mengubah state AGV.
+- Semua prediksi terpisah dari acuan Performance tetap. Model simulator tidak digunakan untuk sumber real. Firmware lama tetap dapat mengabaikan ekstensi; perintah eksplorasi saat ini ditolak untuk sumber real.
+- `POST /api/intelligence/exploration/draft?source=sim`: engineer mengirim `graph_sha256`, `base_map_version` dan `assignments` (`ID hasil penemuan → ID peta aktif`). Server menolak hasil belum lengkap, hash/versi kedaluwarsa, UID ganda, angka tidak hingga, graf terputus atau penetapan identitas yang tidak lengkap. Peran MES diwarisi dari identitas yang dipilih. Tidak mengubah peta aktif saat draf disimpan.
+- Penerbitan draf hasil simulator memakai alur `/api/map/drafts/{draft_id}/publish` dan ack peta yang sudah ada. Mode pengganti `agv/1`, robot diam, tanpa misi dan AGV fisik offline diperlukan. Versi baru berstatus PENDING sampai ack LOADED dengan hash cocok; simulator pembanding `sim/1` tidak mengaktifkan peta bersama. Pembaca topologi dan siaran edge hanya memuat edge peta aktif, sementara dokumen edge lama tetap menjadi riwayat.

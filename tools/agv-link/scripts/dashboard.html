@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGV · Uji Komunikasi</title>
+<style>
+  :root { color-scheme: dark; --bg:#10151e; --panel:#182130; --edge:#2b3a50; --text:#e7effb; --muted:#aebfd4; --blue:#a3caff; --ok:#81e0b3; --warn:#ffd18e; --err:#ffaaaa; }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--text); background:var(--bg); font:15px/1.5 system-ui,sans-serif; }
+  main { width:min(1180px,100%); padding:clamp(16px,4vw,44px); margin:auto; }
+  header { display:flex; justify-content:space-between; gap:18px; align-items:center; flex-wrap:wrap; border-bottom:1px solid var(--edge); padding-bottom:20px; }
+  h1,h2,h3,p { margin:0; }
+  h1 { font-size:clamp(26px,4vw,38px); line-height:1.15; letter-spacing:-.045em; }
+  h2 { font-size:18px; }
+  h3 { font-size:15px; }
+  header p,.muted { color:var(--muted); }
+  header p { margin-top:8px; }
+  .login { display:flex; gap:6px; align-items:end; flex-wrap:wrap; }
+  .login label { display:grid; gap:4px; font-size:12px; color:var(--muted); }
+  button,input,select { color:var(--text); background:#111925; border:1px solid #415773; border-radius:7px; font:inherit; padding:8px 10px; }
+  button { cursor:pointer; }
+  button.primary { color:#122035; background:var(--blue); border-color:var(--blue); font-weight:650; }
+  button:disabled { opacity:.55; cursor:default; }
+  :focus-visible { outline:2px solid var(--blue); outline-offset:3px; }
+  #message { min-height:46px; padding:12px 0; color:var(--blue); }
+  #message.error { color:var(--err); }
+  .controls,.stack { display:grid; gap:12px; margin-bottom:22px; }
+  .controls { grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); }
+  .stack { grid-template-columns:repeat(auto-fit,minmax(min(370px,100%),1fr)); }
+  .section-title { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 10px; flex-wrap:wrap; }
+  .card { background:var(--panel); border:1px solid var(--edge); border-radius:12px; padding:16px; min-width:0; }
+  .card-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+  .card-meta { font-size:12px; margin:6px 0 0; overflow-wrap:anywhere; }
+  .badge { color:var(--muted); background:#232e40; border-radius:4px; padding:2px 7px; font-size:12px; white-space:nowrap; }
+  .badge.ok { color:var(--ok); background:#183930; }
+  .badge.warn { color:var(--warn); background:#3b3024; }
+  .badge.err { color:var(--err); background:#422d35; }
+  .buttons { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+  .buttons button { font-size:13px; padding:6px 8px; }
+  .drive-card { margin-bottom:22px; }
+  .drive-status { margin-top:6px; }
+  .drive-help { margin-top:8px; }
+  kbd { border:1px solid var(--edge); border-radius:4px; padding:2px 6px; }
+  dl { display:grid; grid-template-columns:minmax(115px, 1fr) minmax(0, 1.25fr); gap:0 12px; margin:9px 0 0; }
+  dt,dd { border-top:1px solid var(--edge); padding:7px 0; margin:0; }
+  dt { color:var(--muted); }
+  dd { font-family:ui-monospace,monospace; overflow-wrap:anywhere; white-space:pre-wrap; }
+  .ir { display:grid; grid-template-columns:repeat(auto-fit,minmax(57px,1fr)); align-items:end; gap:6px; margin:12px 0 3px; }
+  .ir div { display:grid; gap:3px; color:var(--muted); font-size:12px; text-align:center; }
+  meter { width:100%; accent-color:#8dc4ff; }
+  .table-wrap { overflow:auto; }
+  table { width:100%; border-collapse:collapse; text-align:left; }
+  th,td { padding:9px 8px; border-bottom:1px solid var(--edge); vertical-align:top; }
+  th { color:var(--muted); font-size:13px; }
+  td pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; max-width:480px; }
+  summary { cursor:pointer; color:var(--blue); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>Uji komunikasi AGV</h1><p>Telemetri, status koneksi, dan balasan perintah</p></div>
+    <form id="login" class="login">
+      <label>Token dashboard<input id="token" type="password" autocomplete="off" required></label>
+      <button class="primary" type="submit">Hubungkan</button>
+    </form>
+  </header>
+  <div id="message" role="status">Isi token dashboard untuk melihat perangkat.</div>
+  <section aria-labelledby="devices-title">
+    <div class="section-title"><h2 id="devices-title">Perangkat</h2></div>
+    <div class="controls" id="devices"></div>
+  </section>
+  <section class="card drive-card" aria-labelledby="drive-title">
+    <div class="card-head"><h2 id="drive-title">Kendali motor manual</h2></div>
+    <p id="drive-status" class="drive-status muted" role="status">Hubungkan dashboard.</p>
+    <p class="drive-help"><kbd>W</kbd> maju · <kbd>A</kbd> putar kiri · <kbd>S</kbd> mundur singkat · <kbd>D</kbd> putar kanan</p>
+    <div class="buttons">
+      <button id="drive-arm" type="button" disabled>Aktifkan kendali</button>
+      <button id="drive-stop" type="button" disabled>Berhenti dan nonaktifkan</button>
+    </div>
+  </section>
+  <section aria-labelledby="sensors-title">
+    <div class="section-title">
+      <h2 id="sensors-title">Telemetri</h2>
+      <label for="esp-source">Sumber ESP32 <select id="esp-source"><option value="esp32">Fisik</option><option value="sim-esp32">Simulasi</option></select></label>
+    </div>
+    <div class="stack" id="sensors"></div>
+  </section>
+  <section aria-labelledby="log-title">
+    <div class="section-title"><h2 id="log-title">Riwayat perintah</h2><span class="muted">Waktu diukur dari antrean hingga ACK</span></div>
+    <div class="card table-wrap"><table><thead><tr><th>Target</th><th>Perintah</th><th>Status</th><th>Waktu</th><th>Balasan</th></tr></thead><tbody id="commands"></tbody></table></div>
+  </section>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const names = {esp32:"ESP32 watchdog",hp:"HP Galaxy A33","sim-esp32":"ESP32 · Simulasi","sim-hp":"HP · Simulasi"};
+  const actions = {PING:"Ping",SNAPSHOT:"Simpan snapshot",SOUND_TEST:"Uji suara",RGB_TEST:"Uji RGB"};
+  const rgbLabels = {
+    pairing:"Putih lambat · mode setup Wi-Fi USB",
+    pairing_failed:"Putih ×2 · setup Wi-Fi gagal",
+    wifi:"Biru cepat · mencari Wi-Fi router",
+    server:"Ungu lambat · menunggu server",
+    token:"Merah ×2 · token ESP32 ditolak",
+    f401:"Jingga ×1 · menunggu UART F401",
+    f103:"Jingga ×2 · menunggu UART F103",
+    both_uarts:"Jingga ×3 · menunggu kedua UART",
+    phone:"Sian · menunggu agen HP",
+    ready:"Pink tetap · komunikasi siap"
+  };
+  const phases = {
+    queued:["Antre","warn"], sent:["Menunggu ACK","warn"], ack_ok:["ACK OK","ok"],
+    ack_error:["ACK galat","err"], expired:["Kedaluwarsa","err"], cancelled:["Dibatalkan","err"]
+  };
+  let token = sessionStorage.getItem("agvAdminToken") || "";
+  let state = null;
+  let refreshInFlight = false;
+  let chooseSourceManually = false;
+  let lastLog = "";
+  let generation = 0;
+  let driveSession = null;
+  let driveArmAttempt = 0;
+  let driveArming = false;
+  let heldDrive = null;
+  let driveError = "";
+  const directions = {W:"maju",A:"putar kiri",S:"mundur singkat",D:"putar kanan"};
+  const driveLabels = {
+    WAIT_HP:"Menunggu relay Galaxy A33.",
+    WAIT_ESP:"Galaxy A33 belum menerima balasan ESP32.",
+    WAIT_UART:"Menunggu jawaban UART F401.",
+    WAIT_F103:"Menunggu telemetri F103 untuk gate motor.",
+    INTERLOCK:"Periksa DIP 8/9, bumper, E-stop, dan charger.",
+    LINE:"F401 sedang mengikuti garis.",
+    RELEASE:"Lepaskan tombol sebelum bergerak lagi.",
+    READY:"F401 siap menerima perintah.",
+    MOVING:"F401 menerima perintah gerak."
+  };
+  const deviceCards = new Map();
+  byId("token").value = token;
+
+  function element(tag, label, cls) {
+    const node = document.createElement(tag);
+    if (label != null) node.textContent = label;
+    if (cls) node.className = cls;
+    return node;
+  }
+
+  function showMessage(label, error = false) {
+    byId("message").textContent = label;
+    byId("message").className = error ? "error" : "";
+  }
+
+  async function api(path, body, accessToken = token) {
+    const headers = {Authorization:"Bearer " + accessToken};
+    const opts = {headers, signal:AbortSignal.timeout(3200), cache:"no-store"};
+    if (body) {
+      opts.method = "POST";
+      headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(body);
+    }
+    const response = await fetch(path, opts);
+    const data = await response.json();
+    if (!response.ok) {
+      const error = new Error(data.error || "HTTP " + response.status);
+      error.status = response.status;
+      throw error;
+    }
+    return data;
+  }
+
+  function diagnosticLockReported() {
+    return state?.devices?.esp32?.telemetry?.f401?.data?.diag_only === true;
+  }
+
+  function renderDrive() {
+    const info = state?.drive;
+    const physical = byId("esp-source").value === "esp32";
+    byId("drive-arm").disabled = !physical || diagnosticLockReported() || info?.status !== "READY"
+      || driveArming || Boolean(driveSession);
+    byId("drive-stop").disabled = !driveSession && !driveArming;
+    const label = !physical ? "Pilih sumber Fisik untuk kendali ini."
+      : diagnosticLockReported() ? "Gerak dikunci oleh firmware diagnostik."
+      : driveError || (info ? driveLabels[info.status] : "Hubungkan dashboard.");
+    byId("drive-status").textContent = driveSession && heldDrive
+      ? label + " · " + directions[heldDrive.direction]
+      : driveSession ? label + " · Tahan satu tombol WASD." : label;
+  }
+
+  function stopDrive(disarm = false) {
+    const session = driveSession;
+    const wasHeld = heldDrive;
+    heldDrive = null;
+    if (disarm) {
+      ++driveArmAttempt;
+      driveArming = false;
+      driveSession = null;
+    }
+    if (session && (wasHeld || disarm)) {
+      sendDriveStop(session, disarm);
+    }
+    renderDrive();
+  }
+
+  function sendDriveStop(session, disarm) {
+    fetch("/api/drive", {
+      method:"POST", keepalive:true, cache:"no-store",
+      headers:{"Authorization":"Bearer " + session.token,"Content-Type":"application/json"},
+      body:JSON.stringify({session:session.id,sequence:++session.sequence,direction:"0",disarm})
+    }).catch(() => {});
+  }
+
+  async function armDrive() {
+    if (diagnosticLockReported()) return;
+    const attempt = ++driveArmAttempt;
+    const accessToken = token;
+    driveArming = true;
+    driveError = "";
+    renderDrive();
+    try {
+      const result = await api("/api/drive/arm", {}, accessToken);
+      const session = {id:result.session,token:accessToken,sequence:0,created:performance.now()};
+      if (attempt !== driveArmAttempt || document.hidden) {
+        sendDriveStop(session, true);
+      } else {
+        chooseSourceManually = true;
+        driveSession = session;
+      }
+    } catch (error) {
+      if (attempt === driveArmAttempt) driveError = error.message;
+    } finally {
+      if (attempt === driveArmAttempt) driveArming = false;
+      renderDrive();
+    }
+  }
+
+  async function renewDrive() {
+    const session = driveSession;
+    const key = heldDrive;
+    if (!session || !key || key.pending || diagnosticLockReported()) return;
+    key.pending = true;
+    try {
+      const response = await fetch("/api/drive", {
+        method:"POST", cache:"no-store", signal:AbortSignal.timeout(190),
+        headers:{"Authorization":"Bearer " + session.token,"Content-Type":"application/json"},
+        body:JSON.stringify({session:session.id,sequence:++session.sequence,direction:key.direction})
+      });
+      if (!response.ok) throw new Error((await response.json()).error);
+    } catch (error) {
+      if (heldDrive === key) {
+        driveError = error.message || "Koneksi kendali terputus.";
+        stopDrive(true);
+      }
+    } finally {
+      key.pending = false;
+    }
+  }
+
+  byId("drive-arm").addEventListener("click", armDrive);
+  byId("drive-stop").addEventListener("click", () => stopDrive(true));
+  window.addEventListener("keydown", event => {
+    if (event.key === "Escape") { stopDrive(true); return; }
+    if (!driveSession || document.hidden || !document.hasFocus() || event.repeat || heldDrive
+        || event.ctrlKey || event.altKey || event.metaKey
+        || event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+    const direction = event.key.toUpperCase();
+    if (!Object.hasOwn(directions, direction)) return;
+    event.preventDefault();
+    heldDrive = {direction, code:event.code, pending:false};
+    renderDrive();
+    renewDrive();
+  });
+  window.addEventListener("keyup", event => {
+    if (heldDrive && event.code === heldDrive.code) stopDrive();
+  });
+  window.addEventListener("blur", () => stopDrive(true));
+  window.addEventListener("pagehide", () => stopDrive(true));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopDrive(true); });
+  setInterval(renewDrive, 65);
+
+  function textValue(value, unit = "") {
+    if (value == null) return "—";
+    if (typeof value === "boolean") return value ? "YA" : "TIDAK";
+    if (Array.isArray(value)) return value.map(v => textValue(v, unit)).join(" / ");
+    if (typeof value === "object") return Object.entries(value).map(([key,v]) => key + " · " + textValue(v)).join("\n");
+    return String(value) + unit;
+  }
+
+  const sensorStates = {
+    waiting: "Menunggu uji", ok: "OK", mux_unavailable: "Mux tidak merespons",
+    select_failed: "Kanal gagal dipilih", no_ack: "Sensor tidak merespons",
+    init_failed: "Inisialisasi gagal", timeout: "Waktu tunggu habis",
+    out_of_range: "Di luar rentang", no_id: "ID tidak terbaca",
+    id_mismatch: "ID berbeda", read_failed: "Pembacaan gagal",
+    write_failed: "Penulisan register gagal", waking: "Menunggu sensor aktif",
+    waiting_data: "Menunggu data baru", stale: "Kedaluwarsa",
+    echo_timeout: "Waktu tunggu ECHO habis", echo_high: "Invalid · ECHO sudah HIGH",
+    echo_short: "Invalid · pulsa ECHO terlalu pendek", no_ready: "Belum ada konversi HX711",
+    dout_stuck_low: "Invalid · DOUT tertahan LOW", saturated: "Invalid · ADC saturasi",
+    invalid: "Invalid", not_calibrated: "Belum dikalibrasi", disabled: "Dinonaktifkan",
+    partial: "Sebagian pembacaan valid", channels_disabled: "Kanal dinonaktifkan",
+    config_read_failed: "Konfigurasi gagal dibaca", not_continuous: "Mode konversi nonkontinu"
+  };
+  const sensorState = code => code == null ? null : sensorStates[code] ?? code;
+
+  function boardView(device, key) {
+    const feed = device?.telemetry?.[key] || {};
+    const received = Number.isFinite(feed.age_ms);
+    const gatewayAge = Number.isFinite(device?.age_s) ? device.age_s * 1000 : 0;
+    const age = received ? feed.age_ms + gatewayAge : null;
+    // ESP32 kadaluarsa setelah 3000 ms. Tambahkan waktu snapshot menunggu pada server.
+    if (received && (!device.online || age >= 3000 || !feed.data)) {
+      return {feed, age, data:{}, label:"DATA KEDALUWARSA", style:"warn"};
+    }
+    if (!device?.online) {
+      return {feed, age, data:{}, label:"GATEWAY OFFLINE", style:"warn"};
+    }
+    if (feed.uart_started === false || (!feed.data && feed.bad_frames > 0)) {
+      return {feed, age, data:{}, label:"UART INVALID", style:"warn"};
+    }
+    if (!feed.data) {
+      return {feed, age, data:{}, label:"MENUNGGU FRAME", style:"warn"};
+    }
+    return {feed, age, data:feed.data, label:"FRAME VALID", style:"ok"};
+  }
+
+  function irChannelHealth(sensor, channel) {
+    const mask = sensor?.ir_cal_mask ?? sensor?.detail?.ir_valid;
+    if (Number.isInteger(mask) && mask & (1 << channel)) return sensorState("ok");
+    if (sensor?.ir_cal_input === 3) return "Invalid · kontras kurang";
+    if (Number.isInteger(sensor?.ir_cal_input)) return sensorState("not_calibrated");
+    return "Status kalibrasi belum tersedia";
+  }
+
+  function inaChannelHealth(mask, channel, volts, current, status) {
+    if (Number.isInteger(mask) && !(mask & (1 << channel))) return sensorState("disabled");
+    const hasVoltage = Number.isFinite(volts?.[channel]);
+    const hasCurrent = Number.isFinite(current?.[channel]);
+    if (hasVoltage && hasCurrent) return sensorState("ok");
+    if (hasVoltage || hasCurrent) return sensorState("partial");
+    return sensorState(status === "not_continuous" ? status : "invalid");
+  }
+  const hexByte = value => value == null ? "—" : "0x" + value.toString(16).padStart(2,"0").toUpperCase();
+
+  function rows(card, entries) {
+    const list = element("dl");
+    for (const [label,value,unit] of entries) {
+      list.append(element("dt",label), element("dd",textValue(value,unit)));
+    }
+    card.append(list);
+  }
+
+  function makeCard(title, badge, style) {
+    const card = element("article",null,"card");
+    const head = element("div",null,"card-head");
+    head.append(element("h3",title));
+    if (badge) head.append(element("span",badge,"badge " + (style || "")));
+    card.append(head);
+    return card;
+  }
+
+  async function queueCommand(id, action) {
+    try {
+      const result = await api("/api/command",{device:id,name:action});
+      showMessage(names[id] + " · " + actions[action] + " masuk antrean [" + result.id + "]");
+      refresh();
+    } catch (error) {
+      showMessage(error.message,true);
+    }
+  }
+
+  function renderDevices() {
+    for (const [id,d] of Object.entries(state.devices)) {
+      if (d.sim && !d.samples) {
+        deviceCards.get(id)?.card.remove();
+        deviceCards.delete(id);
+        continue;
+      }
+      if (!deviceCards.has(id)) {
+        const card = makeCard(names[id],"OFFLINE","warn");
+        const badge = card.querySelector(".badge");
+        const meta = element("p",null,"muted card-meta");
+        const controls = element("div",null,"buttons");
+        const buttons = d.actions.map(action => {
+          const button = element("button",actions[action]);
+          button.addEventListener("click",() => queueCommand(id,action));
+          controls.append(button);
+          return button;
+        });
+        card.append(meta,controls);
+        byId("devices").append(card);
+        deviceCards.set(id,{card,badge,meta,buttons});
+      }
+      const {badge,meta,buttons} = deviceCards.get(id);
+      badge.textContent = d.online ? "ONLINE" : "OFFLINE";
+      badge.className = "badge " + (d.online ? "ok" : "warn");
+      meta.textContent = d.samples ? d.samples + " paket · " + d.age_s + " dtk lalu · " + d.peer : "Menunggu koneksi";
+      for (const button of buttons) button.disabled = !d.online;
+    }
+  }
+
+  function showIr(card, values, sensor) {
+    if (!Array.isArray(values)) return;
+    const ir = element("div",null,"ir");
+    values.forEach((sample,idx) => {
+      const channel = "IR" + (idx + 1);
+      const group = element("div");
+      const meter = element("meter");
+      meter.max = 4095;
+      meter.value = sample;
+      meter.setAttribute("aria-label",channel + " ADC");
+      const normalized = sensor?.detail?.ir_permille?.[idx];
+      const value = Number.isFinite(normalized) ? textValue(sample) + " · " + normalized + " ‰" : textValue(sample);
+      const health = !Number.isFinite(sample) ? sensorState("invalid") : irChannelHealth(sensor, idx);
+      group.append(element("span",channel), meter, element("span",value), element("small",health));
+      ir.append(group);
+    });
+    card.append(ir);
+  }
+
+  function renderSensors() {
+    const id = byId("esp-source").value;
+    const esp = state.devices[id];
+    const gateway = esp.online ? esp.telemetry : {};
+    const cView = boardView(esp,"f401");
+    const dView = boardView(esp,"f103");
+    const f401 = cView.feed, f103 = dView.feed;
+    const c = cView.data, d = dView.data;
+    const diag = c.i2c_diag;
+    const hpId = id === "sim-esp32" ? "sim-hp" : "hp";
+    const phone = state.devices[hpId].online ? state.devices[hpId].telemetry : {};
+    const cCard = makeCard("STM32F401 · Board C",cView.label,cView.style);
+    const dCard = makeCard("STM32F103 · Board D",dView.label,dView.style);
+    const espCard = makeCard(names[id]);
+    const hpCard = makeCard(names[hpId]);
+
+    showIr(cCard,c.ir_raw,c.sensor_diag);
+    rows(cCard,[
+      ...(c.diag_only ? [["Mode firmware","Diagnostik · gerak terkunci"]] : []),
+      ["Umur frame",cView.age," ms"],["Frame valid / rusak",f401.valid_frames == null ? null : [f401.valid_frames,f401.bad_frames]],
+      ["Bumper OK",c.bumper_ok],["Tap 1 / Tap 2 HIGH",c.bumper_tap1_raw == null ? null : [c.bumper_tap1_raw,c.bumper_tap2_raw]],
+      ["E-stop aktif",c.estop_active],["Charger terdeteksi",c.charger_present],["DIP 8 ON",c.dip8_on],
+      ["ToF kiri / tengah / kanan",c.tof_mm," mm"],
+      ...(diag ? [
+        ["TCA9548A 0x70",diag.mux_ack ? "Merespons" : "Tidak merespons"],
+        ["Status ToF CH0 / CH1 / CH2",diag.tof?.map(sensorState)]
+      ] : []),
+      ["Reader RFID terdeteksi",c.rfid_reader_ok],
+      ["RFID UID terakhir",c.rfid_uid],["Umur UID",c.rfid_age_ms," ms"],
+      ["Akselerometer mentah",c.imu_accel_raw],["Giroskop mentah",c.imu_gyro_raw],
+      ...(diag ? [
+        ["Status IMU",sensorState(diag.imu)],
+        ["Alamat / ID IMU",diag.imu_id == null ? null : [hexByte(diag.imu_addr),hexByte(diag.imu_id)]]
+      ] : []),
+      ...(diag?.qmc != null ? [
+        ["QMC5883L mentah X/Y/Z",c.qmc_raw],
+        ["Status QMC5883L 0x0D",sensorState(diag.qmc)],
+        ["ID QMC5883L",hexByte(diag.qmc_id)]
+      ] : []),
+      ["Tegangan pack",c.battery_v," V"],["Arus pack",c.battery_ma," mA"],
+      ["INA3221 0x41 tegangan CH1–3",c.ina3221_0x41_v," V"],["INA3221 0x42 tegangan CH1–3",c.ina3221_0x42_v," V"],
+      ["INA3221 0x41 arus CH1–3",c.ina3221_0x41_ma," mA"],["INA3221 0x42 arus CH1–3",c.ina3221_0x42_ma," mA"],
+      ["Encoder kiri / kanan, tepi A",c.enc_l_a_edges == null ? null : [c.enc_l_a_edges,c.enc_r_a_edges]]
+    ]);
+    if (diag) {
+      rows(cCard,[
+        ...(Array.isArray(diag.board_ack) ? [
+          ["Alamat I²C1 yang merespons", diag.board_ack.length ? diag.board_ack.map(hexByte) : "Kosong"],
+          ...(diag.board_scan_ok === false ? [["Pemeriksaan I²C1", "Terhenti karena galat bus"]] : [])
+        ] : []),
+        ["INA226 0x40",sensorState(diag.ina226)],
+        ["INA3221 0x41 / 0x42",[sensorState(diag.ina41),sensorState(diag.ina42)]],
+        ...[0x41,0x42].map((address, index) => {
+          const name = address.toString(16);
+          const volts = c["ina3221_0x" + name + "_v"];
+          const current = c["ina3221_0x" + name + "_ma"];
+          const status = diag["ina" + name];
+          return ["Status INA3221 0x" + name + " CH1–3", [0,1,2].map(channel =>
+            inaChannelHealth(diag.ina_ch?.[index], channel, volts, current, status))];
+        })
+      ]);
+    }
+    const cSensors = c.sensor_diag;
+    if (cSensors) {
+      rows(cCard,[
+        ["Sampel diagnostik","Aktif"],
+        ["Keluaran LED IR",cSensors.ir_led_out],["Kalibrasi IR valid",cSensors.ir_cal_ready],
+        ...(cSensors.ir_extrema_omitted ? [["Statistik min/maks IR","Melewati batas frame UART"]] :
+          [["IR minimum sesi (ADC)",cSensors.ir_min],["IR maksimum sesi (ADC)",cSensors.ir_max]]),
+        ["Tambahan tepi encoder kiri / kanan",cSensors.enc_delta],
+        ["Register versi RFID",hexByte(cSensors.rfid_version)]
+      ]);
+      const detail = cSensors.detail;
+      if (detail) {
+        rows(cCard,[
+          ["Waktu sampel sejak boot",detail.t_ms," ms"],
+          ["Laju frame",detail.dt_ms ? (1000 / detail.dt_ms).toFixed(2) : null," Hz"],
+          ["IR ternormalisasi putih → hitam",detail.ir_permille," ‰"],
+          ["IR kalibrasi valid (mask)",detail.ir_valid],
+          ["IR dekat batas bawah / atas (mask)",[detail.ir_low,detail.ir_high]],
+          ["Level encoder B kiri / kanan (mask)",detail.enc_b]
+        ]);
+      } else if (cSensors.detail_omitted) {
+        rows(cCard,[["Normalisasi dan waktu sampel","Melewati batas frame UART"]]);
+      }
+    } else if (c.sensor_diag_omitted) {
+      rows(cCard,[["Diagnostik DIP 8/9","Detail melewati batas frame UART"]]);
+    }
+    rows(dCard,[
+      ["Umur frame",dView.age," ms"],["Frame valid / rusak",f103.valid_frames == null ? null : [f103.valid_frames,f103.bad_frames]],
+      ["NTC driver / baterai (ADC)",d.ntc_raw],["Ultrasonik",d.ultrasonic_mm," mm"],["Load cell mentah",d.load_raw],
+      ["MUX C0–C7 (ADC)",d.mux_raw?.slice(0,8)],["MUX C8–C15 (ADC)",d.mux_raw?.slice(8,16)]
+    ]);
+    const dSensors = d.sensor_diag;
+    if (dSensors) {
+      rows(dCard,[
+        ["VBAT / VMOT masuk (ADC)",[dSensors.vbat_adc,dSensors.vmot_input_adc]],
+        ["NTC batas bawah / atas (mask)",[dSensors.ntc_low,dSensors.ntc_high]],
+        ["MUX batas bawah / atas (mask)",[dSensors.mux_low,dSensors.mux_high]],
+        ...(dSensors.hx_health == null ? [] : [
+          ["Waktu sampel sejak boot",dSensors.t_ms," ms"],
+          ["Laju frame",dSensors.dt_ms ? (1000 / dSensors.dt_ms).toFixed(2) : null," Hz"],
+          ["Kesehatan HX711",sensorState(dSensors.hx_health)],
+          ["Hasil konversi HX711 terakhir",sensorState(dSensors.hx_last_status)]
+        ])
+      ]);
+    }
+    if (d.ultrasonic_status != null || d.load_status != null) {
+      rows(dCard,[
+        ["Status ultrasonik",sensorState(d.ultrasonic_status)],["Lebar pulsa ECHO",d.ultrasonic_echo_us," µs"],
+        ["Status load cell",sensorState(d.sensor_diag?.hx_health ?? d.load_status)],["Umur konversi load cell",d.load_age_ms," ms"]
+      ]);
+    }
+    const rgb = gateway.rgb_task_ok === false ? "Indikator gagal dimulai" : rgbLabels[gateway.rgb_status];
+    rows(espCard,[["Wi-Fi",gateway.ssid],["RSSI",gateway.rssi_dbm," dBm"],
+      ["Indikator RGB",rgb],["Uptime",gateway.uptime_s," dtk"]]);
+    rows(hpCard,[["Uptime",phone.uptime_s," dtk"],["Baterai",phone.battery_pct," %"],
+      ["Suhu baterai",phone.battery_c," °C"],["Sensor Android",phone.android_sensors]]);
+    byId("sensors").replaceChildren(cCard,dCard,espCard,hpCard);
+  }
+
+  function renderLog() {
+    const signature = JSON.stringify(state.commands.map(({age_s,...row}) => row));
+    if (signature === lastLog) return;
+    lastLog = signature;
+    const open = new Set(Array.from(byId("commands").querySelectorAll("details[open]"),d => d.dataset.id));
+    const rows = state.commands.map(c => {
+      const row = element("tr");
+      const [phase,style] = phases[c.state];
+      const status = element("td");
+      status.append(element("span",phase,"badge " + style));
+      const detail = element("td",c.detail || "—");
+      detail.title = c.id;
+      if (c.snapshot) {
+        const disclosure = element("details");
+        disclosure.dataset.id = c.id;
+        disclosure.open = open.has(c.id);
+        disclosure.append(element("summary","Data snapshot"),element("pre",JSON.stringify(c.snapshot,null,2)));
+        detail.append(disclosure);
+      }
+      row.append(element("td",names[c.device]),element("td",actions[c.name]),status,
+                 element("td",textValue(c.rtt_ms," ms")),detail);
+      return row;
+    });
+    if (!rows.length) {
+      const row = element("tr");
+      const cell = element("td","Belum ada perintah.","muted");
+      cell.colSpan = 5;
+      row.append(cell);
+      rows.push(row);
+    }
+    byId("commands").replaceChildren(...rows);
+  }
+
+  function clearState() {
+    stopDrive(true);
+    state = null;
+    renderDrive();
+    lastLog = "";
+    deviceCards.clear();
+    for (const id of ["devices","sensors","commands"]) byId(id).replaceChildren();
+  }
+
+  async function refresh() {
+    if (!token || refreshInFlight) return;
+    refreshInFlight = true;
+    const current = generation;
+    try {
+      const value = await api("/api/state");
+      if (current !== generation) return;
+      if (!state) showMessage("Dashboard terhubung.");
+      state = value;
+      if (!chooseSourceManually) {
+        byId("esp-source").value = state.devices["sim-esp32"].online && !state.devices.esp32.online ? "sim-esp32" : "esp32";
+      }
+      renderDevices();
+      renderSensors();
+      renderLog();
+      if ((byId("esp-source").value !== "esp32" || diagnosticLockReported()) && (driveSession || driveArming)) {
+        stopDrive(true);
+      }
+      if (driveSession && !value.drive?.armed && performance.now() - driveSession.created > 1200) stopDrive(true);
+      renderDrive();
+    } catch (error) {
+      if (current !== generation) return;
+      clearState();
+      showMessage(error.status === 401 ? error.message : "Koneksi ke server terputus. Mencoba lagi.",true);
+      if (error.status === 401) {
+        sessionStorage.removeItem("agvAdminToken");
+        token = "";
+      }
+    } finally {
+      refreshInFlight = false;
+      if (current !== generation) refresh();
+    }
+  }
+
+  byId("login").addEventListener("submit",event => {
+    event.preventDefault();
+    generation += 1;
+    token = byId("token").value.trim();
+    sessionStorage.setItem("agvAdminToken",token);
+    clearState();
+    refresh();
+  });
+  byId("esp-source").addEventListener("change",() => {
+    chooseSourceManually = true;
+    stopDrive(true);
+    if (state) renderSensors();
+  });
+  renderDrive();
+  refresh();
+  setInterval(refresh,1000);
+</script>
+</body>
+</html>

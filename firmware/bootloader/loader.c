@@ -1,0 +1,200 @@
+#include "board.h"
+#include "loader.h"
+
+#define BLOCK_MAX 16u
+#define BOOT_WINDOW 80000000u  // Lima detik dengan HSI 16 MHz.
+
+typedef enum { WAITING, RECEIVING, FAILED, COMPLETE } UpdateState;
+static UpdateState state;
+static uint32_t bytes_expected;
+static uint32_t checksum_expected;
+static uint32_t bytes_written;
+
+static bool same(const char *a, const char *b) {
+    while (*a && *a == *b) { ++a; ++b; }
+    return *a == *b;
+}
+
+static char *field(char **rest) {
+    char *start = *rest;
+    while (**rest && **rest != ' ') ++*rest;
+    if (**rest == ' ') *(*rest)++ = '\0';
+    return start;
+}
+
+static int hex_digit(char value) {
+    if (value >= '0' && value <= '9') return value - '0';
+    if (value >= 'A' && value <= 'F') return value - 'A' + 10;
+    if (value >= 'a' && value <= 'f') return value - 'a' + 10;
+    return -1;
+}
+
+static bool number(const char *text, unsigned base, unsigned limit, uint32_t *out) {
+    uint32_t result = 0;
+    unsigned count = 0;
+    while (*text) {
+        const int digit = hex_digit(*text++);
+        if (digit < 0 || (unsigned)digit >= base || ++count > limit) return false;
+        result = result * base + (unsigned)digit;
+    }
+    if (count == 0 || (base == 16u && count != limit)) return false;
+    *out = result;
+    return true;
+}
+
+static uint32_t checksum(const volatile uint8_t *data, uint32_t size) {
+    uint32_t crc = 0xFFFFFFFFu;
+    while (size--) {
+        crc ^= *data++;
+        for (unsigned i = 0; i < 8u; ++i) {
+            crc = (crc >> 1) ^ ((crc & 1u) ? 0xEDB88320u : 0u);
+        }
+    }
+    return crc ^ 0xFFFFFFFFu;
+}
+
+static bool app_vectors_valid(uint32_t size) {
+    const volatile uint32_t *v = (const volatile uint32_t *)flash_read(APP_BASE);
+    const uint32_t stack = v[0];
+    const uint32_t entry = v[1] & ~1u;
+    return stack > RAM_BASE && stack <= RAM_END && (stack & 7u) == 0 &&
+           (v[1] & 1u) != 0 && entry >= APP_BASE + 8u && entry < APP_BASE + size;
+}
+
+bool app_valid(void) {
+    const volatile ImageInfo *info = (const volatile ImageInfo *)flash_read(META_BASE);
+    return info->magic == IMAGE_MAGIC && image_size_valid(info->bytes) &&
+           app_vectors_valid(info->bytes) && checksum(flash_read(APP_BASE), info->bytes) == info->crc;
+}
+
+static void begin_update(char *args) {
+    static const uint32_t starts[] = {APP_BASE, 0x0800C000u, 0x08010000u, 0x08020000u, 0x08040000u};
+    const char *length = field(&args);
+    const char *crc = field(&args);
+    uint32_t size, expected;
+    if (*args || !number(length, 10, 6, &size) || !image_size_valid(size) ||
+        !number(crc, 16, 8, &expected)) {
+        wire_send("RAM1 ERR BEGIN");
+        return;
+    }
+
+    state = FAILED;
+    wire_send("RAM1 ACK BEGIN");
+    // Hilangkan penanda valid sebelum menyentuh sektor aplikasi.
+    if (!target_supported() || !flash_erase(1)) return;
+    const volatile uint32_t *meta = (const volatile uint32_t *)flash_read(META_BASE);
+    if (meta[0] != UINT32_MAX || meta[1] != UINT32_MAX || meta[2] != UINT32_MAX) return;
+    for (unsigned i = 0; i < sizeof(starts) / sizeof(starts[0]); ++i) {
+        if (starts[i] >= APP_BASE + size) break;
+        if (!flash_erase(i + 2u)) return;
+    }
+    bytes_expected = size;
+    checksum_expected = expected;
+    bytes_written = 0;
+    state = RECEIVING;
+}
+
+static void write_block(char *args) {
+    if (state != RECEIVING) {
+        wire_send("RAM1 ERR STATE");
+        return;
+    }
+    const char *offset_text = field(&args);
+    const char *hex = field(&args);
+    uint32_t offset;
+    if (*args || !number(offset_text, 10, 6, &offset) || offset != bytes_written) {
+        wire_send("RAM1 ERR OFFSET");
+        return;
+    }
+    uint8_t block[BLOCK_MAX];
+    size_t length = 0;
+    while (*hex) {
+        if (length == BLOCK_MAX || hex[1] == '\0') {
+            wire_send("RAM1 ERR DATA");
+            return;
+        }
+        const int high = hex_digit(*hex++);
+        const int low = hex_digit(*hex++);
+        if (high < 0 || low < 0) {
+            wire_send("RAM1 ERR DATA");
+            return;
+        }
+        block[length++] = (uint8_t)((high << 4) | low);
+    }
+    if (length == 0 || length > bytes_expected - bytes_written) {
+        wire_send("RAM1 ERR DATA");
+        return;
+    }
+    if (!flash_write(APP_BASE + offset, block, length)) {
+        state = FAILED;
+        wire_send("RAM1 ERR WRITE");
+        return;
+    }
+    bytes_written += (uint32_t)length;
+    wire_ack(bytes_written);
+}
+
+static void finalize(void) {
+    if (state != RECEIVING || bytes_written != bytes_expected) {
+        wire_send("RAM1 ERR INCOMPLETE");
+        return;
+    }
+    state = FAILED;
+    if (!app_vectors_valid(bytes_expected) ||
+        checksum(flash_read(APP_BASE), bytes_expected) != checksum_expected) {
+        wire_send("RAM1 ERR VERIFY");
+        return;
+    }
+    const ImageInfo info = {IMAGE_MAGIC, bytes_expected, checksum_expected};
+    if (!flash_write(META_BASE + sizeof(info.magic), &info.bytes, sizeof(info) - sizeof(info.magic)) ||
+        !flash_write(META_BASE, &info.magic, sizeof(info.magic)) || !app_valid()) {
+        wire_send("RAM1 ERR COMMIT");
+        return;
+    }
+    state = COMPLETE;
+    wire_send("RAM1 COMMITTED");
+}
+
+void loader_command(char *line) {
+    if (!same(field(&line), "RAM1")) return;
+    const char *verb = field(&line);
+    if (same(verb, "HELLO") && !*line) {
+        wire_send("RAM1 BOOT PA11");
+    } else if (same(verb, "BEGIN")) {
+        begin_update(line);
+    } else if (same(verb, "STATUS") && !*line) {
+        static const char *const status[] = {"RAM1 IDLE", "RAM1 READY", "RAM1 ERR FLASH", "RAM1 COMMITTED"};
+        wire_send(status[state]);
+    } else if (same(verb, "DATA")) {
+        write_block(line);
+    } else if (same(verb, "END") && !*line) {
+        finalize();
+    } else {
+        wire_send("RAM1 ERR COMMAND");
+    }
+}
+
+#ifndef BOOT_TEST
+void firmware_main(void) {
+    board_init();
+    if (!target_supported()) {
+        for (;;) {
+            if (wire_poll()) wire_send("RAM1 ERR TARGET");
+        }
+    }
+    const bool valid = app_valid();
+    const uint32_t boot_start = ticks();
+    bool stay = !valid;
+    for (;;) {
+        char *line = wire_poll();
+        if (line) {
+            if (same(line, "RAM1 HELLO")) stay = true;
+            if (stay) loader_command(line);
+        }
+        if (!stay && ticks() - boot_start >= BOOT_WINDOW) {
+            const volatile uint32_t *v = (const volatile uint32_t *)flash_read(APP_BASE);
+            boot_application(v[0], v[1]);
+        }
+    }
+}
+#endif

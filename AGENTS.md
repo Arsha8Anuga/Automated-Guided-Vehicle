@@ -8,13 +8,18 @@ AGV (Automated Guided Vehicle) tugas kelompok, terintegrasi dengan MES dan SCADA
 
 | Folder | Isi |
 |---|---|
-| `contracts/` | Sumber kebenaran tunggal: enum, parameter, topik MQTT, peta. Versi **1.2.0** (14 Nov: parameter simulator, acuan KPI terukur Unity, blok telemetri line/enc/imu/ml) |
-| `unity-sim/` | Simulator Unity 6 (6000.0.71f1). Salinan kontrak ada di `unity-sim/Assets/StreamingAssets/contracts/` |
+| `contracts/` | Sumber kebenaran tunggal: enum, parameter, topik MQTT, peta. Salinan identik wajib ada di `unity-sim/Assets/StreamingAssets/contracts/` |
+| `firmware/` | Source code firmware (`esp32-watchdog/`, `stm32f401/`, `stm32f103/`) dan bootloader Stage 0/1 (`bootloader/`) |
+| `hardware/` | Skematik KiCad (`schematics/`) dan layout perfboard JSON (`perfboard/`) |
+| `unity-sim/` | Simulator Unity 6 (ProjectSettings: 6000.3.28f1). Salinan kontrak ada di `unity-sim/Assets/StreamingAssets/contracts/` |
 | `server/backend/` | FastAPI + MongoDB + MQTT (MES dan SCADA). Tes di `server/backend/tests/` |
 | `server/frontend/` | Vue 3 + TypeScript + Tailwind (dasbor SCADA dan MES) |
 | `server/infra/` | docker-compose, Mosquitto (ACL dan akun) |
-| `docs/` | Dokumen R&D revisi 13 November. `docs/revisi-2026-11-13.md` = ringkasan keputusan dan temuan review |
-| `docs/spesifikasi-simulator-v2.md` | **Pekerjaan Unity berikutnya:** model 3D (base 300 × 200 mm), rantai IR → PID → motor → encoder, dan rencana ML. Baca sebelum mengubah simulator |
+| `server/native/` | Peluncur native Windows (`Start-AGV-Native.ps1`) |
+| `tools/agv-link/` | Utilitas flash/provisioning via A33 + FlashBridge dan host unit test (`scripts/`, `tests/`) |
+| `validation/` | Hasil uji kolaborasi, peta penemuan, dan catatan validasi (`validation/KOLABORASI.md`) |
+| `docs/` | Dokumen R&D revisi (`docs/revisi-2026-11-13.md`), catatan integrasi/kolaborasi, panduan uji fisik (`docs/panduan-uji-jalan-fisik.md`), dan `docs/diagnostics/` |
+| `docs/spesifikasi-simulator-v2.md` | **Pekerjaan Unity:** model 3D (base 300 × 200 mm), rantai IR → PID → motor → encoder, dan rencana ML. Baca sebelum mengubah simulator |
 
 Bahasa: komentar, teks UI, dan dokumen dalam Bahasa Indonesia. Pertahankan gaya itu.
 
@@ -67,7 +72,7 @@ Catatan: `server/frontend/dist/` adalah build lama dan tidak cocok dengan backen
 
 Langkah verifikasi ulang:
 
-1. Buka proyek di Unity 6000.0.71f1, tunggu kompilasi, dan baca **semua** error dan warning di Console. Perbaiki error kompilasi lebih dulu sebelum fitur apa pun.
+1. Buka proyek di Unity 6000.3.28f1 sesuai ProjectSettings, tunggu kompilasi, dan baca **semua** error dan warning di Console. Perbaiki error kompilasi lebih dulu sebelum fitur apa pun.
 2. Jalankan ulang `AGVSceneBuilder` dari menu Editor lalu simpan `Coba.unity` agar geometri terbaru terserialisasi ke scene.
 3. Masuk Play Mode dan cek:
    - AGV `ready` setelah `set_pose`.

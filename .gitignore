@@ -6,34 +6,55 @@ unity-sim/UserSettings/
 unity-sim/obj/
 unity-sim/Build/
 unity-sim/Builds/
+unity-sim/S*Validation/
 *.csproj
 *.sln
 
-# --- Python (server/backend/) ---
+# --- Python (server/backend/ & tools/) ---
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
 venv/
+server/backend/.venv/
 
 # --- Node / Vite (server/frontend/) ---
 node_modules/
 dist/
 *.tsbuildinfo
 
-# --- Firmware (PlatformIO) ---
+# --- Firmware (PlatformIO / Arduino) ---
 .pio/
+firmware/**/build/
+*.elf
+*.map
+*.hex
+*.bin
 
-# --- Rahasia & berkas lokal ---
+# --- KiCad ---
+*-backups/
+*.bak
+*.kicad_prl
+*-cache.lib
+fp-info-cache
+
+# --- Rahasia, kunci & konfigurasi lokal ---
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+server/infra/mosquitto/*.local.conf
+server/infra/mosquitto/passwd.local
 .DS_Store
 Thumbs.db
-unity-sim/S5bValidation/
-unity-sim/S5cValidation/
-unity-sim/S5dValidation/
-unity-sim/S6bValidation/
 
-# --- Tangkapan dan hasil verifikasi lokal ---
+# --- Arsip, tangkapan & backup lokal ---
+*.zip
 Captures/
+AGV*Backup*/
+*.staging.b64
+AGV_HANDOVER.md
+ANTIGRAVITY_PROMPT.md

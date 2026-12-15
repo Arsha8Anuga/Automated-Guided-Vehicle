@@ -1,0 +1,2568 @@
+{
+  "version": 9,
+  "description": "Board B1 Rak R5 • 21 Nov 2026 • 50x10 lubang, pitch 2,54 mm. R005 = 0,005 ohm berada pada modul INA eksternal; R2/R3/R5/R7 dan J1 sense dihapus dari B1. J6/J7/J8/J9 masing-masing dua pad solder KABEL ARUS: pin 1 TO IN+ dari suplai, pin 2 FROM IN- kembali ke beban. IN- kanal INA adalah positif beban, BUKAN GND. Kedua pad setiap pasangan tidak dijumper di B1: arus wajib melewati shunt R005 pada modul. Kanal lama tetap: J6 INA3221 #1 CH2 VMOT_6V; J7 #1 CH3 VHP; J8 #2 CH1 +5V; J9 #2 CH3 +3V3. U6 Mini560 Pro, U2 MP1584 #1, U3 MP1584 #2, U41/U5 XL4015 dan U4 XL4005 tetap eksternal, pada B1 hanya pad kabel. H1 menjadi lima pad solder langsung; 42-B kosong. H1/J2/P1 dan polaritas kapasitor mempertahankan net sebelumnya. GND dan GNDPWR berbeda sesuai sumber. Rel VBAT baris H dan GND baris I memakai konduktor tembaga pendukung. Kabel berisolasi bergabung hanya pada ujung, penyeberangan dan via gambar bukan joint. Nilai kapasitor tetap. Pemasangan kabel daya dilakukan di sisi tembaga dengan penahan tarikan di kotak. Pemeriksaan mencakup net lokal B1; sambungan modul eksternal wajib mengikuti catatan pad.",
+  "board": {
+    "type": "perfboard",
+    "cols": 50,
+    "rows": 10
+  },
+  "customIcs": [],
+  "pads": [
+    {
+      "at": [
+        0,
+        9
+      ],
+      "note": "Lubang baut M3 ke tiang kotak (bor 3,2 mm). Sisi tembaga bebas ±1 lubang."
+    },
+    {
+      "at": [
+        49,
+        9
+      ],
+      "note": "Lubang baut M3 ke tiang kotak (bor 3,2 mm). Sisi tembaga bebas ±1 lubang."
+    },
+    {
+      "at": [
+        37,
+        1
+      ],
+      "note": "Lubang baut M3 ke tiang kotak (bor 3,2 mm). Sisi tembaga bebas ±1 lubang."
+    },
+    {
+      "at": [
+        0,
+        0
+      ],
+      "note": "TAKIK kolom sudut: potong kolom 1–2 baris A–C"
+    },
+    {
+      "at": [
+        49,
+        0
+      ],
+      "note": "TAKIK kolom sudut: potong kolom 49–50 baris A–C"
+    },
+    {
+      "at": [
+        43,
+        9
+      ],
+      "note": "J3 ke Mini560 Pro U6 EKSTERNAL. 42-J=IN+, 43-J=IN-, 46-J=OUT+ 3V3 menuju J9.1 / INA #2 CH3, 47-J=OUT-. EN diikat VIN pada modul."
+    },
+    {
+      "at": [
+        35,
+        9
+      ],
+      "note": "J4 ke MP1584 #1 U2 EKSTERNAL. 34-J=IN+, 35-J=IN-, 38-J=OUT+ 5V menuju J8.1 / INA #2 CH1, 39-J=OUT-."
+    },
+    {
+      "at": [
+        27,
+        9
+      ],
+      "note": "J5 ke MP1584 #2 U3 EKSTERNAL. 26-J=IN+, 27-J=IN-, 30-J=OUT+ 5V_ESP, 31-J=OUT-."
+    },
+    {
+      "at": [
+        30,
+        7
+      ],
+      "note": "Rel VBAT: 11-H sampai 44-H. Konduktor tembaga pendukung; penyeberangan kabel berisolasi tidak disolder."
+    },
+    {
+      "at": [
+        28,
+        8
+      ],
+      "note": "Rel GND: 3-I sampai 48-I. GNDPWR motor tetap net terpisah sesuai R3."
+    },
+    {
+      "at": [
+        11,
+        4
+      ],
+      "note": "J6 PAD ARUS VMOT_6V: 11-E pin 1 TO IN+ INA3221 #1 CH2; 13-E pin 2 FROM IN- INA3221 #1 CH2 kembali ke positif beban. R005 hanya pada modul INA. Jangan hubungkan kedua pad langsung; IN- bukan GND. Kabel arus disolder dari sisi tembaga, bukan kabel sense tipis."
+    },
+    {
+      "at": [
+        24,
+        3
+      ],
+      "note": "J7 PAD ARUS VHP: 24-D pin 1 TO IN+ INA3221 #1 CH3; 26-D pin 2 FROM IN- INA3221 #1 CH3 kembali ke positif beban. R005 hanya pada modul INA. Jangan hubungkan kedua pad langsung; IN- bukan GND. Kabel arus disolder dari sisi tembaga, bukan kabel sense tipis."
+    },
+    {
+      "at": [
+        34,
+        4
+      ],
+      "note": "J8 PAD ARUS +5V: 34-E pin 1 TO IN+ INA3221 #2 CH1; 36-E pin 2 FROM IN- INA3221 #2 CH1 kembali ke positif beban. R005 hanya pada modul INA. Jangan hubungkan kedua pad langsung; IN- bukan GND. Kabel arus disolder dari sisi tembaga, bukan kabel sense tipis."
+    },
+    {
+      "at": [
+        43,
+        4
+      ],
+      "note": "J9 PAD ARUS +3V3: 43-E pin 1 TO IN+ INA3221 #2 CH3; 45-E pin 2 FROM IN- INA3221 #2 CH3 kembali ke positif beban. R005 hanya pada modul INA. Jangan hubungkan kedua pad langsung; IN- bukan GND. Kabel arus disolder dari sisi tembaga, bukan kabel sense tipis."
+    },
+    {
+      "at": [
+        41,
+        1
+      ],
+      "note": "H1 lima kabel solder langsung: 40-B +5V_AKT (pin 1), 41-B +3V3 (pin 2), 42-B KOSONG, 43-B VHP_IN (pin 3), 44-B +5V_ESP (pin 4), 45-B +5V (pin 5). Bukan pin header. Penomoran pin logis melewati lubang kosong. Penahan tarikan kabel di kotak."
+    },
+    {
+      "at": [
+        24,
+        1
+      ],
+      "note": "R5: J1 sense dan delapan kabel Kelvin di B1 sudah dihapus. Modul INA eksternal memakai shunt R005 = 0,005 ohm pada modul; pengawatan I2C/catu modul tetap di board asal. Nama kanal mengikuti R4, bukan perubahan jenis IC."
+    }
+  ],
+  "placedIcs": [],
+  "placedAdvancedComponents": [
+    {
+      "ref": "J3",
+      "instanceId": "J3",
+      "definitionId": "custom",
+      "at": [
+        41,
+        9
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "name": "J3 EXT Mini560 Pro 3V3",
+        "refPrefix": "J",
+        "cols": 6,
+        "rows": 1,
+        "color": "#14532d",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "IN+"
+          },
+          {
+            "at": [
+              1,
+              0
+            ],
+            "label": "IN-"
+          },
+          {
+            "at": [
+              4,
+              0
+            ],
+            "label": "OUT+"
+          },
+          {
+            "at": [
+              5,
+              0
+            ],
+            "label": "OUT-"
+          }
+        ],
+        "id": "agv-b1-r4-j3-terminal"
+      }
+    },
+    {
+      "ref": "J4",
+      "instanceId": "J4",
+      "definitionId": "custom",
+      "at": [
+        33,
+        9
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "name": "J4 EXT MP1584 #1 5V",
+        "refPrefix": "J",
+        "cols": 6,
+        "rows": 1,
+        "color": "#14532d",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "IN+"
+          },
+          {
+            "at": [
+              1,
+              0
+            ],
+            "label": "IN-"
+          },
+          {
+            "at": [
+              4,
+              0
+            ],
+            "label": "OUT+"
+          },
+          {
+            "at": [
+              5,
+              0
+            ],
+            "label": "OUT-"
+          }
+        ],
+        "id": "agv-b1-r4-j4-terminal"
+      }
+    },
+    {
+      "ref": "J5",
+      "instanceId": "J5",
+      "definitionId": "custom",
+      "at": [
+        25,
+        9
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "name": "J5 EXT MP1584 #2 5V_ESP",
+        "refPrefix": "J",
+        "cols": 6,
+        "rows": 1,
+        "color": "#14532d",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "IN+"
+          },
+          {
+            "at": [
+              1,
+              0
+            ],
+            "label": "IN-"
+          },
+          {
+            "at": [
+              4,
+              0
+            ],
+            "label": "OUT+"
+          },
+          {
+            "at": [
+              5,
+              0
+            ],
+            "label": "OUT-"
+          }
+        ],
+        "id": "agv-b1-r4-j5-terminal"
+      }
+    },
+    {
+      "ref": "U41",
+      "instanceId": "U41",
+      "definitionId": "custom",
+      "at": [
+        3,
+        9
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "name": "U41 EXT VMOT_6V",
+        "refPrefix": "U",
+        "cols": 6,
+        "rows": 1,
+        "color": "#1e3a8a",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "IN+"
+          },
+          {
+            "at": [
+              1,
+              0
+            ],
+            "label": "IN-"
+          },
+          {
+            "at": [
+              4,
+              0
+            ],
+            "label": "OUT+"
+          },
+          {
+            "at": [
+              5,
+              0
+            ],
+            "label": "OUT-"
+          }
+        ],
+        "id": "agv-b1-r4-u41-terminal"
+      }
+    },
+    {
+      "ref": "U5",
+      "instanceId": "U5",
+      "definitionId": "custom",
+      "at": [
+        10,
+        9
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "name": "U5 EXT 5V_AKT",
+        "refPrefix": "U",
+        "cols": 6,
+        "rows": 1,
+        "color": "#1e3a8a",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "IN+"
+          },
+          {
+            "at": [
+              1,
+              0
+            ],
+            "label": "IN-"
+          },
+          {
+            "at": [
+              4,
+              0
+            ],
+            "label": "OUT+"
+          },
+          {
+            "at": [
+              5,
+              0
+            ],
+            "label": "OUT-"
+          }
+        ],
+        "id": "agv-b1-r4-u5-terminal"
+      }
+    },
+    {
+      "ref": "U4",
+      "instanceId": "U4",
+      "definitionId": "custom",
+      "at": [
+        17,
+        9
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "name": "U4 EXT VHP",
+        "refPrefix": "U",
+        "cols": 6,
+        "rows": 1,
+        "color": "#1e3a8a",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "IN+"
+          },
+          {
+            "at": [
+              1,
+              0
+            ],
+            "label": "IN-"
+          },
+          {
+            "at": [
+              4,
+              0
+            ],
+            "label": "OUT+"
+          },
+          {
+            "at": [
+              5,
+              0
+            ],
+            "label": "OUT-"
+          }
+        ],
+        "id": "agv-b1-r4-u4-terminal"
+      }
+    },
+    {
+      "ref": "X2",
+      "instanceId": "X2",
+      "definitionId": "custom",
+      "at": [
+        5,
+        2
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "name": "X2 VMOT IN XT30",
+        "refPrefix": "X",
+        "cols": 1,
+        "rows": 2,
+        "color": "#a16207",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "+"
+          },
+          {
+            "at": [
+              0,
+              1
+            ],
+            "label": "-"
+          }
+        ],
+        "id": "agv-b1-x2"
+      }
+    },
+    {
+      "ref": "X3",
+      "instanceId": "X3",
+      "definitionId": "custom",
+      "at": [
+        12,
+        2
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "name": "X3 VMOT_6V OUT XT30",
+        "refPrefix": "X",
+        "cols": 1,
+        "rows": 2,
+        "color": "#a16207",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "+"
+          },
+          {
+            "at": [
+              0,
+              1
+            ],
+            "label": "-"
+          }
+        ],
+        "id": "agv-b1-x3"
+      }
+    },
+    {
+      "ref": "X1",
+      "instanceId": "X1",
+      "definitionId": "custom",
+      "at": [
+        19,
+        2
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "name": "X1 VBAT IN XT30",
+        "refPrefix": "X",
+        "cols": 1,
+        "rows": 2,
+        "color": "#a16207",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "+"
+          },
+          {
+            "at": [
+              0,
+              1
+            ],
+            "label": "-"
+          }
+        ],
+        "id": "agv-b1-x1"
+      }
+    },
+    {
+      "ref": "D3",
+      "instanceId": "D3",
+      "definitionId": "custom",
+      "at": [
+        4,
+        2
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "name": "D3 SMBJ15A K=VMOT",
+        "refPrefix": "D",
+        "cols": 1,
+        "rows": 2,
+        "color": "#245a62",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "K"
+          },
+          {
+            "at": [
+              0,
+              1
+            ],
+            "label": "A"
+          }
+        ],
+        "id": "agv-b1-d3"
+      }
+    },
+    {
+      "ref": "J6",
+      "instanceId": "J6",
+      "definitionId": "custom",
+      "at": [
+        10,
+        4
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "id": "agv-b1-r5-j6-power-pads",
+        "name": "J6 PAD ARUS VMOT_6V INA3221 #1 CH2",
+        "refPrefix": "J",
+        "cols": 3,
+        "rows": 1,
+        "color": "#6d28d9",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "TO IN+"
+          },
+          {
+            "at": [
+              2,
+              0
+            ],
+            "label": "FROM IN-"
+          }
+        ]
+      }
+    },
+    {
+      "ref": "J9",
+      "instanceId": "J9",
+      "definitionId": "custom",
+      "at": [
+        42,
+        4
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "id": "agv-b1-r5-j9-power-pads",
+        "name": "J9 PAD ARUS +3V3 INA3221 #2 CH3",
+        "refPrefix": "J",
+        "cols": 3,
+        "rows": 1,
+        "color": "#6d28d9",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "TO IN+"
+          },
+          {
+            "at": [
+              2,
+              0
+            ],
+            "label": "FROM IN-"
+          }
+        ]
+      }
+    },
+    {
+      "ref": "J8",
+      "instanceId": "J8",
+      "definitionId": "custom",
+      "at": [
+        33,
+        4
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "id": "agv-b1-r5-j8-power-pads",
+        "name": "J8 PAD ARUS +5V INA3221 #2 CH1",
+        "refPrefix": "J",
+        "cols": 3,
+        "rows": 1,
+        "color": "#6d28d9",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "TO IN+"
+          },
+          {
+            "at": [
+              2,
+              0
+            ],
+            "label": "FROM IN-"
+          }
+        ]
+      }
+    },
+    {
+      "ref": "J7",
+      "instanceId": "J7",
+      "definitionId": "custom",
+      "at": [
+        23,
+        3
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "id": "agv-b1-r5-j7-power-pads",
+        "name": "J7 PAD ARUS VHP INA3221 #1 CH3",
+        "refPrefix": "J",
+        "cols": 3,
+        "rows": 1,
+        "color": "#6d28d9",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "TO IN+"
+          },
+          {
+            "at": [
+              2,
+              0
+            ],
+            "label": "FROM IN-"
+          }
+        ]
+      }
+    },
+    {
+      "ref": "C5",
+      "instanceId": "C5",
+      "definitionId": "custom",
+      "at": [
+        6,
+        7
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "name": "C5 220uF 25V D8",
+        "refPrefix": "C",
+        "cols": 3,
+        "rows": 1,
+        "color": "#334155",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "+"
+          },
+          {
+            "at": [
+              2,
+              0
+            ],
+            "label": "-"
+          }
+        ],
+        "id": "agv-b1-c5"
+      }
+    },
+    {
+      "ref": "C6",
+      "instanceId": "C6",
+      "definitionId": "custom",
+      "at": [
+        14,
+        6
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "name": "C6 1000uF 10V D10",
+        "refPrefix": "C",
+        "cols": 3,
+        "rows": 1,
+        "color": "#334155",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "+"
+          },
+          {
+            "at": [
+              2,
+              0
+            ],
+            "label": "-"
+          }
+        ],
+        "id": "agv-b1-c6"
+      }
+    },
+    {
+      "ref": "C7",
+      "instanceId": "C7",
+      "definitionId": "custom",
+      "at": [
+        44,
+        6
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "name": "C7 1000uF 10V D10",
+        "refPrefix": "C",
+        "cols": 3,
+        "rows": 1,
+        "color": "#334155",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "+"
+          },
+          {
+            "at": [
+              2,
+              0
+            ],
+            "label": "-"
+          }
+        ],
+        "id": "agv-b1-c7"
+      }
+    },
+    {
+      "ref": "C16",
+      "instanceId": "C16",
+      "definitionId": "custom",
+      "at": [
+        35,
+        6
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "name": "C16 1000uF 10V D10",
+        "refPrefix": "C",
+        "cols": 3,
+        "rows": 1,
+        "color": "#334155",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "+"
+          },
+          {
+            "at": [
+              2,
+              0
+            ],
+            "label": "-"
+          }
+        ],
+        "id": "agv-b1-c16"
+      }
+    },
+    {
+      "ref": "H1",
+      "instanceId": "H1",
+      "definitionId": "custom",
+      "at": [
+        39,
+        1
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "name": "H1 PAD KABEL LANGSUNG",
+        "refPrefix": "H",
+        "cols": 6,
+        "rows": 1,
+        "color": "#0f766e",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "+5V_AKT"
+          },
+          {
+            "at": [
+              1,
+              0
+            ],
+            "label": "+3V3"
+          },
+          {
+            "at": [
+              3,
+              0
+            ],
+            "label": "VHP_IN"
+          },
+          {
+            "at": [
+              4,
+              0
+            ],
+            "label": "+5V_ESP"
+          },
+          {
+            "at": [
+              5,
+              0
+            ],
+            "label": "+5V"
+          }
+        ],
+        "id": "agv-b1-r5-h1-solder-pads"
+      }
+    },
+    {
+      "ref": "P1",
+      "instanceId": "P1",
+      "definitionId": "custom",
+      "at": [
+        32,
+        1
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "name": "P1 VHP OUT 18AWG",
+        "refPrefix": "P",
+        "cols": 2,
+        "rows": 1,
+        "color": "#0f766e",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "VHP"
+          },
+          {
+            "at": [
+              1,
+              0
+            ],
+            "label": "GND"
+          }
+        ],
+        "id": "agv-b1-p1"
+      }
+    },
+    {
+      "ref": "J2",
+      "instanceId": "J2",
+      "definitionId": "custom",
+      "at": [
+        7,
+        1
+      ],
+      "rotation": 0,
+      "rows": 1,
+      "cols": 1,
+      "custom": {
+        "name": "J2 BOX ke Board D",
+        "refPrefix": "J",
+        "cols": 6,
+        "rows": 1,
+        "color": "#9a6831",
+        "pins": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "label": "+3V3"
+          },
+          {
+            "at": [
+              1,
+              0
+            ],
+            "label": "+5V_ESP"
+          },
+          {
+            "at": [
+              2,
+              0
+            ],
+            "label": "VHP"
+          },
+          {
+            "at": [
+              3,
+              0
+            ],
+            "label": "VMOT"
+          },
+          {
+            "at": [
+              4,
+              0
+            ],
+            "label": "VMOT_6V"
+          },
+          {
+            "at": [
+              5,
+              0
+            ],
+            "label": "GND"
+          }
+        ],
+        "id": "agv-b1-j2"
+      }
+    }
+  ],
+  "placedStandardComponents": [],
+  "wires": [
+    {
+      "from": [
+        10,
+        7
+      ],
+      "to": [
+        43,
+        7
+      ],
+      "kind": "solder"
+    },
+    {
+      "from": [
+        2,
+        8
+      ],
+      "to": [
+        47,
+        8
+      ],
+      "kind": "solder"
+    },
+    {
+      "from": [
+        10,
+        9
+      ],
+      "to": [
+        10,
+        7
+      ],
+      "side": "bottom",
+      "color": "#991b1b",
+      "width": 7
+    },
+    {
+      "from": [
+        25,
+        9
+      ],
+      "to": [
+        25,
+        7
+      ],
+      "side": "bottom",
+      "color": "#991b1b",
+      "width": 7
+    },
+    {
+      "from": [
+        33,
+        9
+      ],
+      "to": [
+        33,
+        7
+      ],
+      "side": "bottom",
+      "color": "#991b1b",
+      "width": 7
+    },
+    {
+      "from": [
+        41,
+        9
+      ],
+      "to": [
+        41,
+        7
+      ],
+      "side": "bottom",
+      "color": "#991b1b",
+      "width": 7
+    },
+    {
+      "from": [
+        19,
+        2
+      ],
+      "to": [
+        6,
+        7
+      ],
+      "side": "bottom",
+      "color": "#991b1b",
+      "width": 7,
+      "via": [
+        [
+          19,
+          5
+        ],
+        [
+          6,
+          5
+        ]
+      ]
+    },
+    {
+      "from": [
+        6,
+        7
+      ],
+      "to": [
+        10,
+        7
+      ],
+      "side": "bottom",
+      "color": "#991b1b",
+      "width": 7,
+      "via": [
+        [
+          6,
+          6
+        ],
+        [
+          10,
+          6
+        ]
+      ]
+    },
+    {
+      "from": [
+        11,
+        9
+      ],
+      "to": [
+        11,
+        8
+      ],
+      "kind": "solder"
+    },
+    {
+      "from": [
+        15,
+        9
+      ],
+      "to": [
+        15,
+        8
+      ],
+      "kind": "solder"
+    },
+    {
+      "from": [
+        18,
+        9
+      ],
+      "to": [
+        18,
+        8
+      ],
+      "kind": "solder"
+    },
+    {
+      "from": [
+        22,
+        9
+      ],
+      "to": [
+        22,
+        8
+      ],
+      "kind": "solder"
+    },
+    {
+      "from": [
+        26,
+        9
+      ],
+      "to": [
+        26,
+        8
+      ],
+      "kind": "solder"
+    },
+    {
+      "from": [
+        30,
+        9
+      ],
+      "to": [
+        30,
+        8
+      ],
+      "kind": "solder"
+    },
+    {
+      "from": [
+        34,
+        9
+      ],
+      "to": [
+        34,
+        8
+      ],
+      "kind": "solder"
+    },
+    {
+      "from": [
+        38,
+        9
+      ],
+      "to": [
+        38,
+        8
+      ],
+      "kind": "solder"
+    },
+    {
+      "from": [
+        42,
+        9
+      ],
+      "to": [
+        42,
+        8
+      ],
+      "kind": "solder"
+    },
+    {
+      "from": [
+        46,
+        9
+      ],
+      "to": [
+        46,
+        8
+      ],
+      "kind": "solder"
+    },
+    {
+      "from": [
+        8,
+        7
+      ],
+      "to": [
+        8,
+        8
+      ],
+      "kind": "solder"
+    },
+    {
+      "from": [
+        16,
+        6
+      ],
+      "to": [
+        16,
+        8
+      ],
+      "side": "bottom",
+      "color": "#111111",
+      "width": 7
+    },
+    {
+      "from": [
+        37,
+        6
+      ],
+      "to": [
+        37,
+        8
+      ],
+      "side": "bottom",
+      "color": "#111111",
+      "width": 7
+    },
+    {
+      "from": [
+        46,
+        6
+      ],
+      "to": [
+        46,
+        8
+      ],
+      "side": "bottom",
+      "color": "#111111",
+      "width": 7
+    },
+    {
+      "from": [
+        19,
+        3
+      ],
+      "to": [
+        18,
+        8
+      ],
+      "side": "bottom",
+      "color": "#111111",
+      "width": 7,
+      "via": [
+        [
+          18,
+          3
+        ]
+      ]
+    },
+    {
+      "from": [
+        33,
+        1
+      ],
+      "to": [
+        33,
+        8
+      ],
+      "side": "bottom",
+      "color": "#111111",
+      "width": 7
+    },
+    {
+      "from": [
+        12,
+        1
+      ],
+      "to": [
+        19,
+        3
+      ],
+      "side": "bottom",
+      "color": "#111111",
+      "width": 7,
+      "via": [
+        [
+          17,
+          1
+        ],
+        [
+          17,
+          3
+        ]
+      ]
+    },
+    {
+      "from": [
+        4,
+        2
+      ],
+      "to": [
+        5,
+        2
+      ],
+      "kind": "solder"
+    },
+    {
+      "from": [
+        4,
+        3
+      ],
+      "to": [
+        5,
+        3
+      ],
+      "kind": "solder"
+    },
+    {
+      "from": [
+        3,
+        9
+      ],
+      "to": [
+        4,
+        2
+      ],
+      "side": "bottom",
+      "color": "#b45309",
+      "width": 7,
+      "via": [
+        [
+          3,
+          2
+        ]
+      ]
+    },
+    {
+      "from": [
+        10,
+        1
+      ],
+      "to": [
+        5,
+        2
+      ],
+      "side": "bottom",
+      "color": "#b45309",
+      "width": 7,
+      "via": [
+        [
+          10,
+          2
+        ]
+      ]
+    },
+    {
+      "from": [
+        4,
+        9
+      ],
+      "to": [
+        4,
+        3
+      ],
+      "side": "bottom",
+      "color": "#4b5563",
+      "width": 7
+    },
+    {
+      "from": [
+        8,
+        9
+      ],
+      "to": [
+        12,
+        3
+      ],
+      "side": "bottom",
+      "color": "#4b5563",
+      "width": 7,
+      "via": [
+        [
+          8,
+          3
+        ]
+      ]
+    },
+    {
+      "from": [
+        12,
+        3
+      ],
+      "to": [
+        5,
+        3
+      ],
+      "side": "bottom",
+      "color": "#4b5563",
+      "width": 7
+    },
+    {
+      "from": [
+        7,
+        9
+      ],
+      "to": [
+        10,
+        4
+      ],
+      "side": "bottom",
+      "color": "#2563eb",
+      "width": 7,
+      "via": [
+        [
+          7,
+          4
+        ]
+      ]
+    },
+    {
+      "from": [
+        12,
+        4
+      ],
+      "to": [
+        12,
+        2
+      ],
+      "side": "bottom",
+      "color": "#2563eb",
+      "width": 7,
+      "via": [
+        [
+          13,
+          4
+        ],
+        [
+          13,
+          2
+        ]
+      ]
+    },
+    {
+      "from": [
+        12,
+        2
+      ],
+      "to": [
+        11,
+        1
+      ],
+      "side": "bottom",
+      "color": "#2563eb",
+      "width": 7,
+      "via": [
+        [
+          11,
+          2
+        ]
+      ]
+    },
+    {
+      "from": [
+        14,
+        9
+      ],
+      "to": [
+        14,
+        6
+      ],
+      "side": "bottom",
+      "color": "#f59e0b",
+      "width": 7
+    },
+    {
+      "from": [
+        14,
+        6
+      ],
+      "to": [
+        39,
+        1
+      ],
+      "side": "bottom",
+      "color": "#f59e0b",
+      "width": 7,
+      "via": [
+        [
+          14,
+          3
+        ],
+        [
+          39,
+          3
+        ]
+      ]
+    },
+    {
+      "from": [
+        42,
+        1
+      ],
+      "to": [
+        17,
+        9
+      ],
+      "side": "bottom",
+      "color": "#0f766e",
+      "width": 7,
+      "via": [
+        [
+          42,
+          5
+        ],
+        [
+          17,
+          5
+        ]
+      ]
+    },
+    {
+      "from": [
+        21,
+        9
+      ],
+      "to": [
+        23,
+        3
+      ],
+      "side": "bottom",
+      "color": "#0f766e",
+      "width": 7,
+      "via": [
+        [
+          22,
+          6
+        ],
+        [
+          23,
+          6
+        ]
+      ]
+    },
+    {
+      "from": [
+        25,
+        3
+      ],
+      "to": [
+        32,
+        1
+      ],
+      "side": "bottom",
+      "color": "#0f766e",
+      "width": 7,
+      "via": [
+        [
+          32,
+          3
+        ]
+      ]
+    },
+    {
+      "from": [
+        32,
+        1
+      ],
+      "to": [
+        9,
+        1
+      ],
+      "side": "bottom",
+      "color": "#0f766e",
+      "width": 7,
+      "via": [
+        [
+          32,
+          0
+        ],
+        [
+          9,
+          0
+        ]
+      ]
+    },
+    {
+      "from": [
+        29,
+        9
+      ],
+      "to": [
+        43,
+        1
+      ],
+      "side": "bottom",
+      "color": "#8c564b",
+      "width": 7,
+      "via": [
+        [
+          29,
+          4
+        ],
+        [
+          43,
+          4
+        ]
+      ]
+    },
+    {
+      "from": [
+        8,
+        1
+      ],
+      "to": [
+        29,
+        9
+      ],
+      "side": "bottom",
+      "color": "#8c564b",
+      "width": 7,
+      "via": [
+        [
+          8,
+          4
+        ],
+        [
+          21,
+          4
+        ],
+        [
+          21,
+          6
+        ],
+        [
+          29,
+          6
+        ]
+      ]
+    },
+    {
+      "from": [
+        37,
+        9
+      ],
+      "to": [
+        33,
+        4
+      ],
+      "side": "bottom",
+      "color": "#ea580c",
+      "width": 7,
+      "via": [
+        [
+          37,
+          4
+        ]
+      ]
+    },
+    {
+      "from": [
+        35,
+        4
+      ],
+      "to": [
+        35,
+        6
+      ],
+      "side": "bottom",
+      "color": "#ea580c",
+      "width": 7
+    },
+    {
+      "from": [
+        35,
+        6
+      ],
+      "to": [
+        44,
+        1
+      ],
+      "side": "bottom",
+      "color": "#ea580c",
+      "width": 7,
+      "via": [
+        [
+          35,
+          3
+        ],
+        [
+          44,
+          3
+        ]
+      ]
+    },
+    {
+      "from": [
+        45,
+        9
+      ],
+      "to": [
+        42,
+        4
+      ],
+      "side": "bottom",
+      "color": "#dc2626",
+      "width": 7,
+      "via": [
+        [
+          45,
+          4
+        ]
+      ]
+    },
+    {
+      "from": [
+        44,
+        4
+      ],
+      "to": [
+        44,
+        6
+      ],
+      "side": "bottom",
+      "color": "#dc2626",
+      "width": 7
+    },
+    {
+      "from": [
+        44,
+        6
+      ],
+      "to": [
+        40,
+        1
+      ],
+      "side": "bottom",
+      "color": "#dc2626",
+      "width": 7,
+      "via": [
+        [
+          46,
+          6
+        ],
+        [
+          46,
+          2
+        ],
+        [
+          40,
+          2
+        ]
+      ]
+    },
+    {
+      "from": [
+        7,
+        1
+      ],
+      "to": [
+        44,
+        6
+      ],
+      "side": "bottom",
+      "color": "#dc2626",
+      "width": 7,
+      "via": [
+        [
+          7,
+          2
+        ],
+        [
+          44,
+          2
+        ]
+      ]
+    }
+  ],
+  "requirements": {
+    "validate": true,
+    "components": [
+      {
+        "id": "J3",
+        "ref": "J3",
+        "name": "J3 EXT Mini560 Pro 3V3 terminal kabel 4 pad (modul eksternal)",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "IN+"
+          },
+          {
+            "pin": 2,
+            "label": "IN-"
+          },
+          {
+            "pin": 3,
+            "label": "OUT+"
+          },
+          {
+            "pin": 4,
+            "label": "OUT-"
+          }
+        ]
+      },
+      {
+        "id": "J4",
+        "ref": "J4",
+        "name": "J4 EXT MP1584 #1 5V terminal kabel 4 pad (modul eksternal)",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "IN+"
+          },
+          {
+            "pin": 2,
+            "label": "IN-"
+          },
+          {
+            "pin": 3,
+            "label": "OUT+"
+          },
+          {
+            "pin": 4,
+            "label": "OUT-"
+          }
+        ]
+      },
+      {
+        "id": "J5",
+        "ref": "J5",
+        "name": "J5 EXT MP1584 #2 5V_ESP terminal kabel 4 pad (modul eksternal)",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "IN+"
+          },
+          {
+            "pin": 2,
+            "label": "IN-"
+          },
+          {
+            "pin": 3,
+            "label": "OUT+"
+          },
+          {
+            "pin": 4,
+            "label": "OUT-"
+          }
+        ]
+      },
+      {
+        "id": "U41",
+        "ref": "U41",
+        "name": "U41 EXT VMOT_6V terminal kabel 4 pad (modul eksternal)",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "IN+"
+          },
+          {
+            "pin": 2,
+            "label": "IN-"
+          },
+          {
+            "pin": 3,
+            "label": "OUT+"
+          },
+          {
+            "pin": 4,
+            "label": "OUT-"
+          }
+        ]
+      },
+      {
+        "id": "U5",
+        "ref": "U5",
+        "name": "U5 EXT 5V_AKT terminal kabel 4 pad (modul eksternal)",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "IN+"
+          },
+          {
+            "pin": 2,
+            "label": "IN-"
+          },
+          {
+            "pin": 3,
+            "label": "OUT+"
+          },
+          {
+            "pin": 4,
+            "label": "OUT-"
+          }
+        ]
+      },
+      {
+        "id": "U4",
+        "ref": "U4",
+        "name": "U4 EXT VHP terminal kabel 4 pad (modul eksternal)",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "IN+"
+          },
+          {
+            "pin": 2,
+            "label": "IN-"
+          },
+          {
+            "pin": 3,
+            "label": "OUT+"
+          },
+          {
+            "pin": 4,
+            "label": "OUT-"
+          }
+        ]
+      },
+      {
+        "id": "X2",
+        "ref": "X2",
+        "name": "XT30",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "+"
+          },
+          {
+            "pin": 2,
+            "label": "-"
+          }
+        ]
+      },
+      {
+        "id": "X3",
+        "ref": "X3",
+        "name": "XT30",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "+"
+          },
+          {
+            "pin": 2,
+            "label": "-"
+          }
+        ]
+      },
+      {
+        "id": "X1",
+        "ref": "X1",
+        "name": "XT30",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "+"
+          },
+          {
+            "pin": 2,
+            "label": "-"
+          }
+        ]
+      },
+      {
+        "id": "D3",
+        "ref": "D3",
+        "name": "SMBJ15A",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "K"
+          },
+          {
+            "pin": 2,
+            "label": "A"
+          }
+        ]
+      },
+      {
+        "id": "J6",
+        "ref": "J6",
+        "name": "PAD KABEL ARUS VMOT_6V ke INA3221 #1 CH2 (R005 pada modul)",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "TO IN+"
+          },
+          {
+            "pin": 2,
+            "label": "FROM IN-"
+          }
+        ]
+      },
+      {
+        "id": "J9",
+        "ref": "J9",
+        "name": "PAD KABEL ARUS +3V3 ke INA3221 #2 CH3 (R005 pada modul)",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "TO IN+"
+          },
+          {
+            "pin": 2,
+            "label": "FROM IN-"
+          }
+        ]
+      },
+      {
+        "id": "J8",
+        "ref": "J8",
+        "name": "PAD KABEL ARUS +5V ke INA3221 #2 CH1 (R005 pada modul)",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "TO IN+"
+          },
+          {
+            "pin": 2,
+            "label": "FROM IN-"
+          }
+        ]
+      },
+      {
+        "id": "J7",
+        "ref": "J7",
+        "name": "PAD KABEL ARUS VHP ke INA3221 #1 CH3 (R005 pada modul)",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "TO IN+"
+          },
+          {
+            "pin": 2,
+            "label": "FROM IN-"
+          }
+        ]
+      },
+      {
+        "id": "C5",
+        "ref": "C5",
+        "name": "220uF 25V",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "+"
+          },
+          {
+            "pin": 2,
+            "label": "-"
+          }
+        ]
+      },
+      {
+        "id": "C6",
+        "ref": "C6",
+        "name": "1000uF 10V",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "+"
+          },
+          {
+            "pin": 2,
+            "label": "-"
+          }
+        ]
+      },
+      {
+        "id": "C7",
+        "ref": "C7",
+        "name": "1000uF 10V",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "+"
+          },
+          {
+            "pin": 2,
+            "label": "-"
+          }
+        ]
+      },
+      {
+        "id": "C16",
+        "ref": "C16",
+        "name": "1000uF 10V",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "+"
+          },
+          {
+            "pin": 2,
+            "label": "-"
+          }
+        ]
+      },
+      {
+        "id": "H1",
+        "ref": "H1",
+        "name": "PAD_SOLDER_LANGSUNG_5_KABEL",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "+5V_AKT"
+          },
+          {
+            "pin": 2,
+            "label": "+3V3"
+          },
+          {
+            "pin": 3,
+            "label": "VHP_IN"
+          },
+          {
+            "pin": 4,
+            "label": "+5V_ESP"
+          },
+          {
+            "pin": 5,
+            "label": "+5V"
+          }
+        ]
+      },
+      {
+        "id": "P1",
+        "ref": "P1",
+        "name": "PIGTAIL_VHP",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "VHP"
+          },
+          {
+            "pin": 2,
+            "label": "GND"
+          }
+        ]
+      },
+      {
+        "id": "J2",
+        "ref": "J2",
+        "name": "J_BOX",
+        "pins": [
+          {
+            "pin": 1,
+            "label": "+3V3"
+          },
+          {
+            "pin": 2,
+            "label": "+5V_ESP"
+          },
+          {
+            "pin": 3,
+            "label": "VHP"
+          },
+          {
+            "pin": 4,
+            "label": "VMOT"
+          },
+          {
+            "pin": 5,
+            "label": "VMOT_6V"
+          },
+          {
+            "pin": 6,
+            "label": "GND"
+          }
+        ]
+      }
+    ],
+    "nets": [
+      {
+        "id": "n1",
+        "name": "VBAT",
+        "pins": [
+          {
+            "componentId": "J3",
+            "pin": 1
+          },
+          {
+            "componentId": "J4",
+            "pin": 1
+          },
+          {
+            "componentId": "J5",
+            "pin": 1
+          },
+          {
+            "componentId": "U5",
+            "pin": 1
+          },
+          {
+            "componentId": "X1",
+            "pin": 1
+          },
+          {
+            "componentId": "C5",
+            "pin": 1
+          }
+        ]
+      },
+      {
+        "id": "n2",
+        "name": "GND",
+        "pins": [
+          {
+            "componentId": "J3",
+            "pin": 2
+          },
+          {
+            "componentId": "J3",
+            "pin": 4
+          },
+          {
+            "componentId": "J4",
+            "pin": 2
+          },
+          {
+            "componentId": "J4",
+            "pin": 4
+          },
+          {
+            "componentId": "J5",
+            "pin": 2
+          },
+          {
+            "componentId": "J5",
+            "pin": 4
+          },
+          {
+            "componentId": "U5",
+            "pin": 2
+          },
+          {
+            "componentId": "U5",
+            "pin": 4
+          },
+          {
+            "componentId": "U4",
+            "pin": 2
+          },
+          {
+            "componentId": "U4",
+            "pin": 4
+          },
+          {
+            "componentId": "X1",
+            "pin": 2
+          },
+          {
+            "componentId": "C5",
+            "pin": 2
+          },
+          {
+            "componentId": "C6",
+            "pin": 2
+          },
+          {
+            "componentId": "C7",
+            "pin": 2
+          },
+          {
+            "componentId": "C16",
+            "pin": 2
+          },
+          {
+            "componentId": "P1",
+            "pin": 2
+          },
+          {
+            "componentId": "J2",
+            "pin": 6
+          }
+        ]
+      },
+      {
+        "id": "n3",
+        "name": "U6_OUT",
+        "pins": [
+          {
+            "componentId": "J3",
+            "pin": 3
+          },
+          {
+            "componentId": "J9",
+            "pin": 1
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "name": "U2_OUT",
+        "pins": [
+          {
+            "componentId": "J4",
+            "pin": 3
+          },
+          {
+            "componentId": "J8",
+            "pin": 1
+          }
+        ]
+      },
+      {
+        "id": "n5",
+        "name": "+5V_ESP",
+        "pins": [
+          {
+            "componentId": "J5",
+            "pin": 3
+          },
+          {
+            "componentId": "H1",
+            "pin": 4
+          },
+          {
+            "componentId": "J2",
+            "pin": 2
+          }
+        ]
+      },
+      {
+        "id": "n6",
+        "name": "VMOT",
+        "pins": [
+          {
+            "componentId": "U41",
+            "pin": 1
+          },
+          {
+            "componentId": "X2",
+            "pin": 1
+          },
+          {
+            "componentId": "D3",
+            "pin": 1
+          },
+          {
+            "componentId": "J2",
+            "pin": 4
+          }
+        ]
+      },
+      {
+        "id": "n7",
+        "name": "GNDPWR",
+        "pins": [
+          {
+            "componentId": "U41",
+            "pin": 2
+          },
+          {
+            "componentId": "U41",
+            "pin": 4
+          },
+          {
+            "componentId": "X2",
+            "pin": 2
+          },
+          {
+            "componentId": "X3",
+            "pin": 2
+          },
+          {
+            "componentId": "D3",
+            "pin": 2
+          }
+        ]
+      },
+      {
+        "id": "n8",
+        "name": "U41_OUT",
+        "pins": [
+          {
+            "componentId": "U41",
+            "pin": 3
+          },
+          {
+            "componentId": "J6",
+            "pin": 1
+          }
+        ]
+      },
+      {
+        "id": "n9",
+        "name": "+5V_AKT",
+        "pins": [
+          {
+            "componentId": "U5",
+            "pin": 3
+          },
+          {
+            "componentId": "C6",
+            "pin": 1
+          },
+          {
+            "componentId": "H1",
+            "pin": 1
+          }
+        ]
+      },
+      {
+        "id": "n10",
+        "name": "VHP_IN",
+        "pins": [
+          {
+            "componentId": "U4",
+            "pin": 1
+          },
+          {
+            "componentId": "H1",
+            "pin": 3
+          }
+        ]
+      },
+      {
+        "id": "n11",
+        "name": "U4_OUT",
+        "pins": [
+          {
+            "componentId": "U4",
+            "pin": 3
+          },
+          {
+            "componentId": "J7",
+            "pin": 1
+          }
+        ]
+      },
+      {
+        "id": "n12",
+        "name": "VMOT_6V",
+        "pins": [
+          {
+            "componentId": "X3",
+            "pin": 1
+          },
+          {
+            "componentId": "J6",
+            "pin": 2
+          },
+          {
+            "componentId": "J2",
+            "pin": 5
+          }
+        ]
+      },
+      {
+        "id": "n17",
+        "name": "+3V3",
+        "pins": [
+          {
+            "componentId": "J9",
+            "pin": 2
+          },
+          {
+            "componentId": "C7",
+            "pin": 1
+          },
+          {
+            "componentId": "H1",
+            "pin": 2
+          },
+          {
+            "componentId": "J2",
+            "pin": 1
+          }
+        ]
+      },
+      {
+        "id": "n20",
+        "name": "+5V",
+        "pins": [
+          {
+            "componentId": "J8",
+            "pin": 2
+          },
+          {
+            "componentId": "C16",
+            "pin": 1
+          },
+          {
+            "componentId": "H1",
+            "pin": 5
+          }
+        ]
+      },
+      {
+        "id": "n23",
+        "name": "VHP",
+        "pins": [
+          {
+            "componentId": "J7",
+            "pin": 2
+          },
+          {
+            "componentId": "P1",
+            "pin": 1
+          },
+          {
+            "componentId": "J2",
+            "pin": 3
+          }
+        ]
+      }
+    ],
+    "unused": []
+  }
+}

@@ -1,6 +1,8 @@
+> Versi gabungan 25 November 2026: baca [catatan kolaborasi](docs/catatan-kolaborasi-2026-11-25.md) dan [catatan integrasi](docs/catatan-integrasi-2026-11-25.md) untuk fitur arena baru, alur pemetaan, dan hasil uji.
+
 # AGV Kelompok 1 — Monorepo Digital Twin, SCADA & MES
 
-Monorepo ini menyimpan seluruh **kontrak protokol (Single Source of Truth)**, simulator **Unity 3D Digital Twin**, layanan **Server (FastAPI + MongoDB + Mosquitto MQTT)**, antarmuka **Vue 3 SCADA/MES**, serta kakas otomasi dan pengujian untuk sistem **Automated Guided Vehicle (AGV) Kelompok 1**.
+Monorepo ini menyimpan seluruh **kontrak protokol (Single Source of Truth)**, **firmware mikrokontroler** (ESP32-S3, STM32F401, STM32F103, bootloader Stage 0/1), desain **hardware** (skematik KiCad & layout perfboard), simulator **Unity 3D Digital Twin**, layanan **Server (FastAPI + MongoDB + Mosquitto MQTT)**, antarmuka **Vue 3 SCADA/MES**, serta kakas deployment dan pengujian untuk sistem **Automated Guided Vehicle (AGV) Kelompok 1**.
 
 ---
 
@@ -60,30 +62,39 @@ flowchart LR
 ## 2. Struktur Direktori Monorepo
 
 ```text
-agv-kelompok1/
+docs-agv-kelompok1/
 ├── README.md
+├── AGENTS.md
 ├── contracts/                  # Single Source of Truth (SSoT) seluruh antarmuka
-│   ├── enums/
-│   │   └── enums.json          # Mode, state (AGV/STM/ESP), status mission/WO, 25 kode alarm, 18 tipe cmd
-│   ├── maps/
-│   │   └── map_v1.json         # Peta arena Grid 3x3 (9 node A-I, 12 edge @ 100 cm)
-│   ├── mqtt/
-│   │   └── topics.json         # Kontrak 14 topik MQTT beserta arah, QoS, retain, dan contoh payload
-│   └── params/
-│       └── default_params.json # 17 parameter perilaku (kelas O, S, A) beserta nilai default (kontrak v1.1)
+│   ├── enums/                  # Mode, state, status mission/WO, alarm, command
+│   ├── maps/                   # Peta arena (map_v1.json, map_v2.json)
+│   ├── mqtt/                   # Kontrak topik MQTT beserta arah, QoS, retain, payload
+│   └── params/                 # Parameter perilaku (kelas O, S, A) beserta default
+├── firmware/                   # Source code firmware & bootloader AGV fisik
+│   ├── esp32-watchdog/         # ESP32-S3 Watchdog, USB CDC↔UART FlashBridge & Wi-Fi sync
+│   ├── stm32f401/              # STM32F401RET6 kendali gerak IR-PID, ToF, encoder, RFID
+│   ├── stm32f103/              # STM32F103C6T6 co-processor housekeeping
+│   └── bootloader/             # Bootloader Stage 0/Stage 1, RAM2 recovery & docs desain
+├── hardware/                   # Desain perangkat keras
+│   ├── schematics/             # Proyek KiCad (AGV_MES, AGV_MES_skematik, Custom Symbols)
+│   └── perfboard/              # Layout JSON perakitan papan perfboard (Board A–D, Strip IR)
 ├── server/
-│   ├── backend/                # FastAPI (MQTT bridge, REST API, WebSocket hub, MES & SCADA engine)
-│   ├── frontend/               # Vue 3 + Tailwind CSS (Halaman SCADA & MES)
-│   └── infra/                  # Docker Compose (Mosquitto, MongoDB, Redis) & konfigurasi ACL
-├── unity-sim/                  # Proyek Unity 3D Digital Twin AGV & Arena Grid 3x3
+│   ├── backend/                # FastAPI (MQTT bridge, REST API, WebSocket hub, MES & SCADA)
+│   ├── frontend/               # Vue 3 + TypeScript + Tailwind (Halaman SCADA & MES)
+│   ├── infra/                  # Docker Compose (Mosquitto, MongoDB, Redis) & ACL broker
+│   └── native/                 # Skrip peluncur native Windows (Start-AGV-Native.ps1)
+├── unity-sim/                  # Proyek Unity 3D Digital Twin AGV & Arena
 ├── tools/
-│   └── codegen/                # Generator kode C/Python/TypeScript/C# dari contracts/
-└── tests/                      # Pengujian bertahap dan matriks ketertelusuran (VER-05)
-    ├── phase1/                 # Validasi mobile base & rantai komunikasi (T1-T8, C1-C5)
-    ├── phase2/                 # Navigasi, sensor, dan payload (N1-N13)
-    ├── phase3/                 # Integrasi penuh MES/SCADA & skenario sistem (S1-S14)
-    └── traceability/           # Matriks requirement <-> pengujian
+│   ├── agv-link/               # Utilitas flash/provisioning Termux/A33 & host unit test
+│   └── codegen/                # Generator kode kontrak
+├── tests/                      # Pengujian bertahap dan matriks ketertelusuran (VER-05)
+├── validation/                 # Hasil uji validasi integrasi & kolaborasi
+└── docs/                       # Dokumentasi R&D, panduan uji jalan, dan catatan diagnostik
 ```
+
+### Setup Firmware (`firmware/esp32-watchdog/Config.h`)
+
+Sebelum membuild `AGV_ESP32_Watchdog.ino`, sesuaikan `kServerUrl` dan `kDeviceToken` di `firmware/esp32-watchdog/Config.h` (gunakan `Config.example.h` sebagai acuan) tanpa meng-commit kredensial ke Git. Pertahankan `kF401FlashTxIsolated = false` dan `kF401DriveTxIsolated = false` hingga jalur `TXD CH340` pada papan fisik dipastikan terisolasi dari `PA10`.
 
 ---
 
@@ -123,6 +134,11 @@ Kontrak di `contracts/` sekarang **versi 1.1.0** (salinan identik ada di `unity-
 
 ## 5. Menjalankan dan Variabel Environment
 
+### Peluncuran Cepat (Windows)
+
+- **Via Docker (`start_server.ps1` / `start_server.bat`)**: menjalankan Mosquitto + MongoDB via `server/infra/docker-compose.yml`, menyiapkan `.venv` backend pada port `8000`, dan menjalankan frontend Vite pada port `5173`.
+- **Tanpa Docker (`server/native/Start-AGV-Native.ps1`)**: baca [server/native/README.md](server/native/README.md) untuk menjalankan Mosquitto dan MongoDB Community Windows secara native.
+
 ```bash
 # Infrastruktur (Mosquitto + MongoDB)
 cd server/infra && docker compose up -d
@@ -136,6 +152,9 @@ cd server/frontend && npm install && npm run dev
 
 # Uji backend (tanpa broker/MongoDB)
 MQTT_MOCK=1 USE_MONGOMOCK=1 python -m pytest -q server/backend/tests
+
+# Uji frontend & typecheck
+cd server/frontend && npm test && npx vue-tsc --noEmit
 ```
 
 | Variabel | Default | Keterangan |
@@ -156,7 +175,7 @@ Setelah mengubah `acl.conf` atau daftar akun, jalankan ulang kontainer Mosquitto
 
 ## 6. Perubahan 13 Nov
 
-Mengikuti `revisi-2026-11-13` dan dokumen `docs-agv` hasil revisi.
+Mengikuti `docs/revisi-2026-11-13.md` dan dokumen `docs/` hasil revisi.
 
 - **Hardware yang tercermin di kode**: motor N20 6 V 71 rpm, roda Ø60 mm; 3 ToF VL53L0X di depan; bumper micro switch depan/kiri/kanan (tanpa bumper belakang); tanpa servo radar, VL6180X, dan sensor limit tray. Rail motor 6 V dari XL4015 (OPEN-17 diputuskan), jadi tidak ada parameter `pwm_duty_max`.
 - **Kontrak v1.1**: `v_max` 0,15 · `v_edge` 0,12 · `v_approach` 0,06 · `v_manual_max` 0,10 m/s (edge 100 cm = 8,33 s teori); state `CHARGING`; alarm `CHARGER_CONNECTED` (INFO); alarm `BUMPER` membawa `data.side` (`FRONT`/`LEFT`/`RIGHT`/`UNKNOWN`); `TURN_AREA_BLOCKED` dihapus; `TRAY_LIMIT` ditandai tidak dipakai; telemetry membawa `source` dan blok `power`; `payload_max_g` 1000 g (usulan OPEN-18, belum final).

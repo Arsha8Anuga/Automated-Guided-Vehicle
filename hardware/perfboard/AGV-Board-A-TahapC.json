@@ -1,0 +1,8008 @@
+{
+"version": 9,
+"description": "Board A (daya & saklar) tahap A rev 6 (SOT-23 langsung di sisi tembaga): penempatan • 15 Nov 2026 • papan 53 kolom: kolom editor 1-3 = tepi virtual (F2), kolom editor n+3 = kolom cetak n",
+"board": {
+"type": "perfboard",
+"cols": 53,
+"rows": 30
+},
+"customIcs": [],
+"pads": [],
+"placedIcs": [],
+"placedAdvancedComponents": [
+{
+"ref": "F1",
+"instanceId": "F1",
+"definitionId": "custom",
+"at": [
+15,
+29
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "F1 3 A kaca 5x20 • TERSOLDER",
+"refPrefix": "F",
+"cols": 10,
+"rows": 1,
+"color": "#6b7280",
+"pins": [
+{
+"at": [
+9,
+0
+],
+"label": "1"
+},
+{
+"at": [
+0,
+0
+],
+"label": "2"
+}
+],
+"id": "agva-f1"
+}
+},
+{
+"ref": "F2",
+"instanceId": "F2",
+"definitionId": "custom",
+"at": [
+1,
+17
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "F2 13 A keramik, di tepi sisi tembaga (kolom virtual -1, posisi perkiraan) • TERSOLDER",
+"refPrefix": "F",
+"cols": 1,
+"rows": 12,
+"color": "#6b7280",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "1 ke R1"
+},
+{
+"at": [
+0,
+11
+],
+"label": "2 BAT_B4 (XT60 pack)"
+}
+],
+"id": "agva-f2"
+}
+},
+{
+"ref": "D1",
+"instanceId": "D1",
+"definitionId": "custom",
+"at": [
+13,
+19
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "D1 SB560 (sisi tembaga) • TERSOLDER",
+"refPrefix": "D",
+"cols": 9,
+"rows": 1,
+"color": "#6b7280",
+"pins": [
+{
+"at": [
+8,
+0
+],
+"label": "K"
+},
+{
+"at": [
+0,
+0
+],
+"label": "A"
+}
+],
+"id": "agva-d1"
+}
+},
+{
+"ref": "Q3",
+"instanceId": "Q3",
+"definitionId": "custom",
+"at": [
+15,
+20
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "Q3 IRF4905 berdiri (urutan datasheet G-D-S; lihat catatan) • TERSOLDER",
+"refPrefix": "Q",
+"cols": 3,
+"rows": 1,
+"color": "#6b7280",
+"pins": [
+{
+"at": [
+2,
+0
+],
+"label": "G"
+},
+{
+"at": [
+1,
+0
+],
+"label": "D"
+},
+{
+"at": [
+0,
+0
+],
+"label": "S"
+}
+],
+"id": "agva-q3"
+}
+},
+{
+"ref": "Q15",
+"instanceId": "Q15",
+"definitionId": "custom",
+"at": [
+9,
+22
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "Q15 AO3400 SMD di sisi tembaga (pad perkiraan) • TERSOLDER",
+"refPrefix": "Q",
+"cols": 2,
+"rows": 2,
+"color": "#6b7280",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "G"
+},
+{
+"at": [
+0,
+1
+],
+"label": "S"
+},
+{
+"at": [
+1,
+0
+],
+"label": "D"
+}
+],
+"id": "agva-q15"
+}
+},
+{
+"ref": "D4",
+"instanceId": "D4",
+"definitionId": "custom",
+"at": [
+12,
+22
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "D4 BZX55C12 • TERSOLDER",
+"refPrefix": "D",
+"cols": 1,
+"rows": 4,
+"color": "#6b7280",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "K"
+},
+{
+"at": [
+0,
+3
+],
+"label": "A"
+}
+],
+"id": "agva-d4"
+}
+},
+{
+"ref": "D7",
+"instanceId": "D7",
+"definitionId": "custom",
+"at": [
+8,
+27
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "D7 1N4148 • TERSOLDER",
+"refPrefix": "D",
+"cols": 6,
+"rows": 1,
+"color": "#6b7280",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "K"
+},
+{
+"at": [
+5,
+0
+],
+"label": "A"
+}
+],
+"id": "agva-d7"
+}
+},
+{
+"ref": "D8",
+"instanceId": "D8",
+"definitionId": "custom",
+"at": [
+8,
+26
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "D8 1N4148 • TERSOLDER",
+"refPrefix": "D",
+"cols": 3,
+"rows": 1,
+"color": "#6b7280",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "K"
+},
+{
+"at": [
+2,
+0
+],
+"label": "A"
+}
+],
+"id": "agva-d8"
+}
+},
+{
+"ref": "C5",
+"instanceId": "C5",
+"definitionId": "custom",
+"at": [
+7,
+17
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "C5 220 uF 25 V elco berdiri (+ dianggap di 5-R) • TERSOLDER",
+"refPrefix": "C",
+"cols": 1,
+"rows": 2,
+"color": "#6b7280",
+"pins": [
+{
+"at": [
+0,
+1
+],
+"label": "+"
+},
+{
+"at": [
+0,
+0
+],
+"label": "-"
+}
+],
+"id": "agva-c5"
+}
+},
+{
+"ref": "XT60N",
+"instanceId": "XT60N",
+"definitionId": "custom",
+"at": [
+4,
+27
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "Kabel hitam XT60 (pack -) di kluster GND lama, posisi perkiraan 2-AB • TERSOLDER",
+"refPrefix": "XTN",
+"cols": 1,
+"rows": 1,
+"color": "#6b7280",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "-"
+}
+],
+"id": "agva-xt60n"
+}
+},
+{
+"ref": "SW3",
+"instanceId": "SW3",
+"definitionId": "custom",
+"at": [
+49,
+0
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "SW3 DIP 12 = 4 x DIP-3 (a..d) • TERSOLDER",
+"refPrefix": "SW",
+"cols": 15,
+"rows": 4,
+"color": "#6b7280",
+"pins": [
+{
+"at": [
+14,
+0
+],
+"label": "1 (+3V3)"
+},
+{
+"at": [
+13,
+0
+],
+"label": "2 (+3V3)"
+},
+{
+"at": [
+12,
+0
+],
+"label": "3 (+3V3)"
+},
+{
+"at": [
+10,
+0
+],
+"label": "4 (+3V3)"
+},
+{
+"at": [
+9,
+0
+],
+"label": "5 (CHG_EN)"
+},
+{
+"at": [
+8,
+0
+],
+"label": "6 (MTR_EN_RAW)"
+},
+{
+"at": [
+6,
+0
+],
+"label": "7 (BUZ_EN)"
+},
+{
+"at": [
+5,
+0
+],
+"label": "8 (MODE0)"
+},
+{
+"at": [
+4,
+0
+],
+"label": "9 (MODE1)"
+},
+{
+"at": [
+2,
+0
+],
+"label": "10 (LED_EN)"
+},
+{
+"at": [
+1,
+0
+],
+"label": "11 (+3V3)"
+},
+{
+"at": [
+0,
+0
+],
+"label": "12 (CHG_IN)"
+},
+{
+"at": [
+0,
+3
+],
+"label": "13 (DIP 12)"
+},
+{
+"at": [
+1,
+3
+],
+"label": "14 (DIP 11)"
+},
+{
+"at": [
+2,
+3
+],
+"label": "15 (DIP 10)"
+},
+{
+"at": [
+4,
+3
+],
+"label": "16 (DIP 9)"
+},
+{
+"at": [
+5,
+3
+],
+"label": "17 (DIP 8)"
+},
+{
+"at": [
+6,
+3
+],
+"label": "18 (DIP 7)"
+},
+{
+"at": [
+8,
+3
+],
+"label": "19 (DIP 6)"
+},
+{
+"at": [
+9,
+3
+],
+"label": "20 (DIP 5)"
+},
+{
+"at": [
+10,
+3
+],
+"label": "21 (DIP 4)"
+},
+{
+"at": [
+12,
+3
+],
+"label": "22 (DIP 3)"
+},
+{
+"at": [
+13,
+3
+],
+"label": "23 (DIP 2)"
+},
+{
+"at": [
+14,
+3
+],
+"label": "24 (DIP 1)"
+}
+],
+"id": "agva-sw3"
+}
+},
+{
+"ref": "TB1",
+"instanceId": "TB1",
+"definitionId": "custom",
+"at": [
+3,
+21
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "TB1 terminal 5 mm: port charge XT30 (+ / -) • TERSOLDER",
+"refPrefix": "TB",
+"cols": 1,
+"rows": 3,
+"color": "#1d4ed8",
+"pins": [
+{
+"at": [
+0,
+2
+],
+"label": "CHG_IN"
+},
+{
+"at": [
+0,
+0
+],
+"label": "GND"
+}
+],
+"id": "agva-tb1"
+}
+},
+{
+"ref": "TB2",
+"instanceId": "TB2",
+"definitionId": "custom",
+"at": [
+3,
+17
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "TB2 terminal 5 mm: SW1 panel (balik / keluar) • TERSOLDER",
+"refPrefix": "TB",
+"cols": 1,
+"rows": 3,
+"color": "#1d4ed8",
+"pins": [
+{
+"at": [
+0,
+2
+],
+"label": "VBAT"
+},
+{
+"at": [
+0,
+0
+],
+"label": "V_CHG"
+}
+],
+"id": "agva-tb2"
+}
+},
+{
+"ref": "TB3",
+"instanceId": "TB3",
+"definitionId": "custom",
+"at": [
+3,
+13
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "TB3 terminal 5 mm: B- BTS7960 / GND utama • TERSOLDER",
+"refPrefix": "TB",
+"cols": 1,
+"rows": 3,
+"color": "#1d4ed8",
+"pins": [
+{
+"at": [
+0,
+2
+],
+"label": "GNDPWR"
+},
+{
+"at": [
+0,
+0
+],
+"label": "GND"
+}
+],
+"id": "agva-tb3"
+}
+},
+{
+"ref": "TB4",
+"instanceId": "TB4",
+"definitionId": "custom",
+"at": [
+52,
+1
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "TB4 terminal 5 mm: GND kotak / buzzer - • TERSOLDER",
+"refPrefix": "TB",
+"cols": 1,
+"rows": 3,
+"color": "#1d4ed8",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "GND"
+},
+{
+"at": [
+0,
+2
+],
+"label": "-BUZ_ACT"
+}
+],
+"id": "agva-tb4"
+}
+},
+{
+"ref": "TB5",
+"instanceId": "TB5",
+"definitionId": "custom",
+"at": [
+52,
+5
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "TB5 terminal 5 mm: keluaran XL4015 #2 dari kotak (sebelum R6) / LED_K strip IR • TERSOLDER",
+"refPrefix": "TB",
+"cols": 1,
+"rows": 3,
+"color": "#1d4ed8",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "+5V_ACT_BUCK"
+},
+{
+"at": [
+0,
+2
+],
+"label": "LED_CATHODE"
+}
+],
+"id": "agva-tb5"
+}
+},
+{
+"ref": "TB6",
+"instanceId": "TB6",
+"definitionId": "custom",
+"at": [
+52,
+9
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "TB6 terminal 5 mm: ke kotak: XL4005 / VBAT • TERSOLDER",
+"refPrefix": "TB",
+"cols": 1,
+"rows": 3,
+"color": "#1d4ed8",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "VHP_IN"
+},
+{
+"at": [
+0,
+2
+],
+"label": "VBAT"
+}
+],
+"id": "agva-tb6"
+}
+},
+{
+"ref": "TB7",
+"instanceId": "TB7",
+"definitionId": "custom",
+"at": [
+52,
+13
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "TB7 terminal 5 mm: buzzer + / VBAT relay+E-stop • TERSOLDER",
+"refPrefix": "TB",
+"cols": 1,
+"rows": 3,
+"color": "#1d4ed8",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "+5V_ACT"
+},
+{
+"at": [
+0,
+2
+],
+"label": "VBAT"
+}
+],
+"id": "agva-tb7"
+}
+},
+{
+"ref": "TB8",
+"instanceId": "TB8",
+"definitionId": "custom",
+"at": [
+52,
+18
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "TB8 terminal 5 mm: GND relay / +3V3 dari kotak • TERSOLDER",
+"refPrefix": "TB",
+"cols": 1,
+"rows": 3,
+"color": "#1d4ed8",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "GND"
+},
+{
+"at": [
+0,
+2
+],
+"label": "+3V3"
+}
+],
+"id": "agva-tb8"
+}
+},
+{
+"ref": "TB9",
+"instanceId": "TB9",
+"definitionId": "custom",
+"at": [
+52,
+22
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "TB9 terminal 5 mm: cadangan • TERSOLDER",
+"refPrefix": "TB",
+"cols": 1,
+"rows": 3,
+"color": "#1d4ed8",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "GND"
+},
+{
+"at": [
+0,
+2
+],
+"label": "NC"
+}
+],
+"id": "agva-tb9"
+}
+},
+{
+"ref": "TB10",
+"instanceId": "TB10",
+"definitionId": "custom",
+"at": [
+52,
+27
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "TB10 terminal 5 mm: cadangan • TERSOLDER",
+"refPrefix": "TB",
+"cols": 1,
+"rows": 3,
+"color": "#1d4ed8",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "NC"
+},
+{
+"at": [
+0,
+2
+],
+"label": "NC"
+}
+],
+"id": "agva-tb10"
+}
+},
+{
+"ref": "U7",
+"instanceId": "U7",
+"definitionId": "custom",
+"at": [
+8,
+10
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "U7 INA226 modul biru (±8x8 lubang), badan ke baris D, shunt R005 bawaan dilepas",
+"refPrefix": "U",
+"cols": 8,
+"rows": 1,
+"color": "#7c2d12",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "IN+"
+},
+{
+"at": [
+1,
+0
+],
+"label": "IN-"
+},
+{
+"at": [
+2,
+0
+],
+"label": "VBS"
+},
+{
+"at": [
+3,
+0
+],
+"label": "ALE"
+},
+{
+"at": [
+4,
+0
+],
+"label": "SCL"
+},
+{
+"at": [
+5,
+0
+],
+"label": "SDA"
+},
+{
+"at": [
+6,
+0
+],
+"label": "GND"
+},
+{
+"at": [
+7,
+0
+],
+"label": "VCC"
+}
+],
+"id": "agva-u7"
+}
+},
+{
+"ref": "R1",
+"instanceId": "R1",
+"definitionId": "custom",
+"at": [
+9,
+13
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "R1 R005 2512 di sisi tembaga, pad di 5-N (dari F2) / 7-N (V_CHG); sense dari tepi dalam pad",
+"refPrefix": "R",
+"cols": 3,
+"rows": 2,
+"color": "#b91c1c",
+"pins": [
+{
+"at": [
+2,
+1
+],
+"label": "1 F V_CHG"
+},
+{
+"at": [
+2,
+0
+],
+"label": "2 S -IN"
+},
+{
+"at": [
+0,
+0
+],
+"label": "3 S +IN"
+},
+{
+"at": [
+0,
+1
+],
+"label": "4 F BAT"
+}
+],
+"id": "agva-r1"
+}
+},
+{
+"ref": "U8",
+"instanceId": "U8",
+"definitionId": "custom",
+"at": [
+8,
+0
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "U8 INA3221 #1 0x41 (charge, VMOT, VHP) HW-903B, header 1x8 di tepi, badan 15 lubang (±38 mm) menjorok keluar (shunt bawaan dilepas)",
+"refPrefix": "U",
+"cols": 8,
+"rows": 1,
+"color": "#7c2d12",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "VS"
+},
+{
+"at": [
+1,
+0
+],
+"label": "GND"
+},
+{
+"at": [
+2,
+0
+],
+"label": "SCL"
+},
+{
+"at": [
+3,
+0
+],
+"label": "SDA"
+},
+{
+"at": [
+4,
+0
+],
+"label": "PV"
+},
+{
+"at": [
+5,
+0
+],
+"label": "CRI"
+},
+{
+"at": [
+6,
+0
+],
+"label": "WAR"
+},
+{
+"at": [
+7,
+0
+],
+"label": "TC"
+}
+],
+"id": "agva-u8"
+}
+},
+{
+"ref": "U9",
+"instanceId": "U9",
+"definitionId": "custom",
+"at": [
+38,
+29
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "U9 INA3221 #2 0x42 (+5V, +5V_ACT_RAW, +3V3) HW-903B, header 1x8 di tepi, badan 15 lubang (±38 mm) menjorok keluar (shunt bawaan dilepas)",
+"refPrefix": "U",
+"cols": 8,
+"rows": 1,
+"color": "#7c2d12",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "TC"
+},
+{
+"at": [
+1,
+0
+],
+"label": "WAR"
+},
+{
+"at": [
+2,
+0
+],
+"label": "CRI"
+},
+{
+"at": [
+3,
+0
+],
+"label": "PV"
+},
+{
+"at": [
+4,
+0
+],
+"label": "SDA"
+},
+{
+"at": [
+5,
+0
+],
+"label": "SCL"
+},
+{
+"at": [
+6,
+0
+],
+"label": "GND"
+},
+{
+"at": [
+7,
+0
+],
+"label": "VS"
+}
+],
+"id": "agva-u9"
+}
+},
+{
+"ref": "R4",
+"instanceId": "R4",
+"definitionId": "custom",
+"at": [
+16,
+22
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "R4 R005 2512 di sisi tembaga, pad di 14-W (drain Q3) / 14-Y (F1); sense dipilin ke pad VIN1 U8",
+"refPrefix": "R",
+"cols": 2,
+"rows": 3,
+"color": "#b91c1c",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "1 F Q3.D"
+},
+{
+"at": [
+1,
+0
+],
+"label": "2 S +IN1"
+},
+{
+"at": [
+1,
+2
+],
+"label": "3 S -IN1"
+},
+{
+"at": [
+0,
+2
+],
+"label": "4 F F1"
+}
+],
+"id": "agva-r4"
+}
+},
+{
+"ref": "R6",
+"instanceId": "R6",
+"definitionId": "custom",
+"at": [
+50,
+5
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "R6 R005 2512 di sisi tembaga, pad di 48-F/46-F; sense 48-G/46-G dipilin ke pad VIN2 U9 (tepi baris AD)",
+"refPrefix": "R",
+"cols": 3,
+"rows": 2,
+"color": "#b91c1c",
+"pins": [
+{
+"at": [
+2,
+0
+],
+"label": "1 F dari kotak"
+},
+{
+"at": [
+2,
+1
+],
+"label": "2 S +IN2"
+},
+{
+"at": [
+0,
+1
+],
+"label": "3 S -IN2"
+},
+{
+"at": [
+0,
+0
+],
+"label": "4 F +5V_ACT_RAW"
+}
+],
+"id": "agva-r6"
+}
+},
+{
+"ref": "NT1",
+"instanceId": "NT1",
+"definitionId": "custom",
+"at": [
+5,
+13
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "NT1 titik bintang: jumper 18 AWG 3-L..3-N",
+"refPrefix": "NT",
+"cols": 1,
+"rows": 3,
+"color": "#111111",
+"pins": [
+{
+"at": [
+0,
+2
+],
+"label": "1 GNDPWR"
+},
+{
+"at": [
+0,
+0
+],
+"label": "2 GND"
+}
+],
+"id": "agva-nt1"
+}
+},
+{
+"ref": "U10",
+"instanceId": "U10",
+"definitionId": "custom",
+"at": [
+20,
+18
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "U10 PC817 DIP-4 (soket)",
+"refPrefix": "U",
+"cols": 2,
+"rows": 4,
+"color": "#41494f",
+"pins": [
+{
+"at": [
+0,
+3
+],
+"label": "A (1)"
+},
+{
+"at": [
+1,
+3
+],
+"label": "K (2)"
+},
+{
+"at": [
+1,
+0
+],
+"label": "E (3)"
+},
+{
+"at": [
+0,
+0
+],
+"label": "C (4)"
+}
+],
+"id": "agva-u10"
+}
+},
+{
+"ref": "D6",
+"instanceId": "D6",
+"definitionId": "custom",
+"at": [
+20,
+19
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "D6 1N4148",
+"refPrefix": "D",
+"cols": 2,
+"rows": 1,
+"color": "#245a62",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "K"
+},
+{
+"at": [
+1,
+0
+],
+"label": "A"
+}
+],
+"id": "agva-d6"
+}
+},
+{
+"ref": "Q4",
+"instanceId": "Q4",
+"definitionId": "custom",
+"at": [
+44,
+7
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "Q4 BS170 TO-92 (D G S)",
+"refPrefix": "Q",
+"cols": 1,
+"rows": 3,
+"color": "#245a62",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "D"
+},
+{
+"at": [
+0,
+1
+],
+"label": "G"
+},
+{
+"at": [
+0,
+2
+],
+"label": "S"
+}
+],
+"id": "agva-q4"
+}
+},
+{
+"ref": "Q5",
+"instanceId": "Q5",
+"definitionId": "custom",
+"at": [
+45,
+7
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "Q5 AO3401 SOT-23 langsung di sisi tembaga (D di bawah, 43-I kosong)",
+"refPrefix": "Q",
+"cols": 2,
+"rows": 2,
+"color": "#245a62",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "G"
+},
+{
+"at": [
+1,
+0
+],
+"label": "S"
+},
+{
+"at": [
+1,
+1
+],
+"label": "D"
+}
+],
+"id": "agva-q5"
+}
+},
+{
+"ref": "Q6",
+"instanceId": "Q6",
+"definitionId": "custom",
+"at": [
+44,
+19
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "Q6 BS170 TO-92 (D G S)",
+"refPrefix": "Q",
+"cols": 1,
+"rows": 3,
+"color": "#245a62",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "D"
+},
+{
+"at": [
+0,
+1
+],
+"label": "G"
+},
+{
+"at": [
+0,
+2
+],
+"label": "S"
+}
+],
+"id": "agva-q6"
+}
+},
+{
+"ref": "Q7",
+"instanceId": "Q7",
+"definitionId": "custom",
+"at": [
+45,
+19
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "Q7 AO3401 SOT-23 langsung di sisi tembaga (D di bawah, 43-U kosong)",
+"refPrefix": "Q",
+"cols": 2,
+"rows": 2,
+"color": "#245a62",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "G"
+},
+{
+"at": [
+1,
+0
+],
+"label": "S"
+},
+{
+"at": [
+1,
+1
+],
+"label": "D"
+}
+],
+"id": "agva-q7"
+}
+},
+{
+"ref": "Q8",
+"instanceId": "Q8",
+"definitionId": "custom",
+"at": [
+44,
+25
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "Q8 BS170 TO-92 (D G S)",
+"refPrefix": "Q",
+"cols": 1,
+"rows": 3,
+"color": "#245a62",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "D"
+},
+{
+"at": [
+0,
+1
+],
+"label": "G"
+},
+{
+"at": [
+0,
+2
+],
+"label": "S"
+}
+],
+"id": "agva-q8"
+}
+},
+{
+"ref": "Q9",
+"instanceId": "Q9",
+"definitionId": "custom",
+"at": [
+45,
+25
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "Q9 AO3401 SOT-23 langsung di sisi tembaga (D di bawah, 43-AA kosong)",
+"refPrefix": "Q",
+"cols": 2,
+"rows": 2,
+"color": "#245a62",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "G"
+},
+{
+"at": [
+1,
+0
+],
+"label": "S"
+},
+{
+"at": [
+1,
+1
+],
+"label": "D"
+}
+],
+"id": "agva-q9"
+}
+},
+{
+"ref": "Q10",
+"instanceId": "Q10",
+"definitionId": "custom",
+"at": [
+44,
+13
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "Q10 BS170 TO-92 (D G S)",
+"refPrefix": "Q",
+"cols": 1,
+"rows": 3,
+"color": "#245a62",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "D"
+},
+{
+"at": [
+0,
+1
+],
+"label": "G"
+},
+{
+"at": [
+0,
+2
+],
+"label": "S"
+}
+],
+"id": "agva-q10"
+}
+},
+{
+"ref": "Q11",
+"instanceId": "Q11",
+"definitionId": "custom",
+"at": [
+48,
+13
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "Q11 IRF4905 TO-220 berdiri, tab ke baris M",
+"refPrefix": "Q",
+"cols": 3,
+"rows": 1,
+"color": "#245a62",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "G"
+},
+{
+"at": [
+1,
+0
+],
+"label": "D"
+},
+{
+"at": [
+2,
+0
+],
+"label": "S"
+}
+],
+"id": "agva-q11"
+}
+},
+{
+"ref": "D5",
+"instanceId": "D5",
+"definitionId": "custom",
+"at": [
+47,
+15
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "D5 BZX55C12 berdiri",
+"refPrefix": "D",
+"cols": 1,
+"rows": 2,
+"color": "#245a62",
+"pins": [
+{
+"at": [
+0,
+1
+],
+"label": "K"
+},
+{
+"at": [
+0,
+0
+],
+"label": "A"
+}
+],
+"id": "agva-d5"
+}
+},
+{
+"ref": "Q12",
+"instanceId": "Q12",
+"definitionId": "custom",
+"at": [
+33,
+7
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "Q12 BC547 TO-92 (C B E)",
+"refPrefix": "Q",
+"cols": 1,
+"rows": 3,
+"color": "#245a62",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "C"
+},
+{
+"at": [
+0,
+1
+],
+"label": "B"
+},
+{
+"at": [
+0,
+2
+],
+"label": "E"
+}
+],
+"id": "agva-q12"
+}
+},
+{
+"ref": "Q1",
+"instanceId": "Q1",
+"definitionId": "custom",
+"at": [
+28,
+8
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "Q1 AO3400 SOT-23 langsung di sisi tembaga (D di atas, 26-H kosong)",
+"refPrefix": "Q",
+"cols": 2,
+"rows": 2,
+"color": "#245a62",
+"pins": [
+{
+"at": [
+1,
+1
+],
+"label": "G"
+},
+{
+"at": [
+0,
+1
+],
+"label": "S"
+},
+{
+"at": [
+0,
+0
+],
+"label": "D"
+}
+],
+"id": "agva-q1"
+}
+},
+{
+"ref": "J4",
+"instanceId": "J4",
+"definitionId": "custom",
+"at": [
+20,
+0
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "J_I2C (ke J_I2C1 board C) JST-XH 5p",
+"refPrefix": "J",
+"cols": 5,
+"rows": 1,
+"color": "#9a6831",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "+3V3"
+},
+{
+"at": [
+1,
+0
+],
+"label": "GND"
+},
+{
+"at": [
+2,
+0
+],
+"label": "I2C1_SCL"
+},
+{
+"at": [
+3,
+0
+],
+"label": "I2C1_SDA"
+},
+{
+"at": [
+4,
+0
+],
+"label": "INA_ALERT"
+}
+],
+"id": "agva-j4"
+}
+},
+{
+"ref": "J2",
+"instanceId": "J2",
+"definitionId": "custom",
+"at": [
+28,
+0
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "J_C1 (ke J_A1 board C) JST-XH 6p",
+"refPrefix": "J",
+"cols": 6,
+"rows": 1,
+"color": "#9a6831",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "BUZ_EN"
+},
+{
+"at": [
+1,
+0
+],
+"label": "CHG_EN"
+},
+{
+"at": [
+2,
+0
+],
+"label": "LED_EN"
+},
+{
+"at": [
+3,
+0
+],
+"label": "MODE0"
+},
+{
+"at": [
+4,
+0
+],
+"label": "MODE1"
+},
+{
+"at": [
+5,
+0
+],
+"label": "GND"
+}
+],
+"id": "agva-j2"
+}
+},
+{
+"ref": "J5",
+"instanceId": "J5",
+"definitionId": "custom",
+"at": [
+20,
+29
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "J_D (ke J5 J_A board D) JST-XH 7p",
+"refPrefix": "J",
+"cols": 7,
+"rows": 1,
+"color": "#9a6831",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "+5V_ACT"
+},
+{
+"at": [
+1,
+0
+],
+"label": "+3V3_SNS"
+},
+{
+"at": [
+2,
+0
+],
+"label": "+3V3_TOF"
+},
+{
+"at": [
+3,
+0
+],
+"label": "VBAT"
+},
+{
+"at": [
+4,
+0
+],
+"label": "V_CHG"
+},
+{
+"at": [
+5,
+0
+],
+"label": "CHG_IN"
+},
+{
+"at": [
+6,
+0
+],
+"label": "GND"
+}
+],
+"id": "agva-j5"
+}
+},
+{
+"ref": "J3",
+"instanceId": "J3",
+"definitionId": "custom",
+"at": [
+28,
+29
+],
+"rotation": 0,
+"rows": 1,
+"cols": 1,
+"custom": {
+"name": "J_C2 (ke J_A2 board C) JST-XH 6p",
+"refPrefix": "J",
+"cols": 6,
+"rows": 1,
+"color": "#9a6831",
+"pins": [
+{
+"at": [
+0,
+0
+],
+"label": "MTR_EN_RAW"
+},
+{
+"at": [
+1,
+0
+],
+"label": "DIP_6"
+},
+{
+"at": [
+2,
+0
+],
+"label": "CHG_DET_N"
+},
+{
+"at": [
+3,
+0
+],
+"label": "+3V3_SNS"
+},
+{
+"at": [
+4,
+0
+],
+"label": "+3V3_TOF"
+},
+{
+"at": [
+5,
+0
+],
+"label": "GND"
+}
+],
+"id": "agva-j3"
+}
+}
+],
+"placedStandardComponents": [
+{
+"ref": "R8",
+"instanceId": "R8",
+"definitionId": "resistor",
+"value": "10k (tersolder)",
+"from": [
+13,
+25
+],
+"to": [
+13,
+22
+]
+},
+{
+"ref": "R23",
+"instanceId": "R23",
+"definitionId": "resistor",
+"value": "4.7k (tersolder)",
+"from": [
+11,
+25
+],
+"to": [
+11,
+22
+]
+},
+{
+"ref": "R21",
+"instanceId": "R21",
+"definitionId": "resistor",
+"value": "100 (tersolder)",
+"from": [
+8,
+22
+],
+"to": [
+8,
+25
+]
+},
+{
+"ref": "R9",
+"instanceId": "R9",
+"definitionId": "resistor",
+"value": "100k (tersolder)",
+"from": [
+7,
+25
+],
+"to": [
+7,
+22
+]
+},
+{
+"ref": "R39",
+"instanceId": "R39",
+"definitionId": "resistor",
+"value": "10k (tersolder)",
+"from": [
+6,
+25
+],
+"to": [
+6,
+22
+]
+},
+{
+"ref": "R38",
+"instanceId": "R38",
+"definitionId": "resistor",
+"value": "22k (tersolder)",
+"from": [
+14,
+26
+],
+"to": [
+11,
+26
+]
+},
+{
+"ref": "R32",
+"instanceId": "R32",
+"definitionId": "resistor",
+"value": "4.7k",
+"from": [
+19,
+18
+],
+"to": [
+19,
+21
+]
+},
+{
+"ref": "R33",
+"instanceId": "R33",
+"definitionId": "resistor",
+"value": "10k",
+"from": [
+19,
+15
+],
+"to": [
+19,
+12
+]
+},
+{
+"ref": "C4",
+"instanceId": "C4",
+"definitionId": "ceramic-capacitor",
+"value": "100 nF",
+"from": [
+20,
+14
+],
+"to": [
+21,
+14
+]
+},
+{
+"ref": "R10",
+"instanceId": "R10",
+"definitionId": "resistor",
+"value": "100k",
+"from": [
+42,
+5
+],
+"to": [
+42,
+6
+]
+},
+{
+"ref": "R11",
+"instanceId": "R11",
+"definitionId": "resistor",
+"value": "100",
+"from": [
+43,
+8
+],
+"to": [
+43,
+5
+]
+},
+{
+"ref": "R12",
+"instanceId": "R12",
+"definitionId": "resistor",
+"value": "10k",
+"from": [
+45,
+6
+],
+"to": [
+46,
+6
+]
+},
+{
+"ref": "R13",
+"instanceId": "R13",
+"definitionId": "resistor",
+"value": "100k",
+"from": [
+42,
+17
+],
+"to": [
+42,
+18
+]
+},
+{
+"ref": "R14",
+"instanceId": "R14",
+"definitionId": "resistor",
+"value": "100",
+"from": [
+43,
+20
+],
+"to": [
+43,
+17
+]
+},
+{
+"ref": "R15",
+"instanceId": "R15",
+"definitionId": "resistor",
+"value": "10k",
+"from": [
+45,
+18
+],
+"to": [
+46,
+18
+]
+},
+{
+"ref": "R16",
+"instanceId": "R16",
+"definitionId": "resistor",
+"value": "100k",
+"from": [
+42,
+23
+],
+"to": [
+42,
+24
+]
+},
+{
+"ref": "R17",
+"instanceId": "R17",
+"definitionId": "resistor",
+"value": "100",
+"from": [
+43,
+26
+],
+"to": [
+43,
+23
+]
+},
+{
+"ref": "R18",
+"instanceId": "R18",
+"definitionId": "resistor",
+"value": "10k",
+"from": [
+45,
+24
+],
+"to": [
+46,
+24
+]
+},
+{
+"ref": "R19",
+"instanceId": "R19",
+"definitionId": "resistor",
+"value": "100k",
+"from": [
+42,
+11
+],
+"to": [
+42,
+12
+]
+},
+{
+"ref": "R31",
+"instanceId": "R31",
+"definitionId": "resistor",
+"value": "100",
+"from": [
+43,
+11
+],
+"to": [
+43,
+14
+]
+},
+{
+"ref": "R22",
+"instanceId": "R22",
+"definitionId": "resistor",
+"value": "4.7k",
+"from": [
+46,
+13
+],
+"to": [
+45,
+13
+]
+},
+{
+"ref": "R20",
+"instanceId": "R20",
+"definitionId": "resistor",
+"value": "10k",
+"from": [
+46,
+14
+],
+"to": [
+46,
+15
+]
+},
+{
+"ref": "R25",
+"instanceId": "R25",
+"definitionId": "resistor",
+"value": "10k",
+"from": [
+35,
+5
+],
+"to": [
+35,
+6
+]
+},
+{
+"ref": "R24",
+"instanceId": "R24",
+"definitionId": "resistor",
+"value": "1k",
+"from": [
+34,
+5
+],
+"to": [
+34,
+8
+]
+},
+{
+"ref": "R29",
+"instanceId": "R29",
+"definitionId": "resistor",
+"value": "100k",
+"from": [
+30,
+5
+],
+"to": [
+30,
+6
+]
+},
+{
+"ref": "R30",
+"instanceId": "R30",
+"definitionId": "resistor",
+"value": "100",
+"from": [
+29,
+5
+],
+"to": [
+29,
+8
+]
+},
+{
+"ref": "R58",
+"instanceId": "R58",
+"definitionId": "resistor",
+"value": "10k",
+"from": [
+43,
+4
+],
+"to": [
+44,
+4
+]
+}
+],
+"wires": [
+{
+"from": [
+3,
+17
+],
+"to": [
+7,
+17
+],
+"kind": "solder"
+},
+{
+"from": [
+14,
+20
+],
+"to": [
+14,
+21
+],
+"kind": "solder"
+},
+{
+"from": [
+14,
+21
+],
+"to": [
+15,
+21
+],
+"kind": "solder"
+},
+{
+"from": [
+15,
+21
+],
+"to": [
+15,
+22
+],
+"kind": "solder"
+},
+{
+"from": [
+15,
+22
+],
+"to": [
+16,
+22
+],
+"kind": "solder"
+},
+{
+"from": [
+16,
+24
+],
+"to": [
+15,
+24
+],
+"kind": "solder"
+},
+{
+"from": [
+15,
+24
+],
+"to": [
+15,
+29
+],
+"kind": "solder"
+},
+{
+"from": [
+7,
+16
+],
+"to": [
+3,
+11
+],
+"side": "bottom",
+"color": "#111111",
+"width": 4,
+"via": [
+[
+6,
+16
+],
+[
+6,
+12
+],
+[
+3,
+12
+]
+],
+"label": "kabel putih lama C5- ke TB3"
+},
+{
+"from": [
+3,
+13
+],
+"to": [
+5,
+13
+],
+"side": "bottom",
+"color": "#4b5563",
+"width": 7
+},
+{
+"from": [
+3,
+11
+],
+"to": [
+4,
+11
+],
+"kind": "solder"
+},
+{
+"from": [
+4,
+11
+],
+"to": [
+5,
+11
+],
+"kind": "solder"
+},
+{
+"from": [
+4,
+27
+],
+"to": [
+4,
+19
+],
+"side": "bottom",
+"color": "#111111",
+"width": 7,
+"label": "pack - (kluster lama) ke titik bintang"
+},
+{
+"from": [
+4,
+19
+],
+"to": [
+4,
+11
+],
+"side": "bottom",
+"color": "#111111",
+"width": 7,
+"label": "pack - ke titik bintang"
+},
+{
+"from": [
+3,
+19
+],
+"to": [
+4,
+19
+],
+"label": "GND charger TB1 (cek: mungkin sudah ada)",
+"kind": "solder"
+},
+{
+"from": [
+9,
+12
+],
+"to": [
+9,
+10
+],
+"side": "bottom",
+"color": "#10b981",
+"width": 2
+},
+{
+"from": [
+7,
+12
+],
+"to": [
+7,
+11
+],
+"kind": "solder"
+},
+{
+"from": [
+7,
+11
+],
+"to": [
+8,
+10
+],
+"side": "bottom",
+"color": "#10b981",
+"width": 2,
+"via": [
+[
+7,
+10
+]
+]
+},
+{
+"from": [
+7,
+11
+],
+"to": [
+10,
+10
+],
+"side": "bottom",
+"color": "#10b981",
+"width": 2,
+"via": [
+[
+10,
+11
+]
+]
+},
+{
+"from": [
+1,
+17
+],
+"to": [
+7,
+13
+],
+"side": "bottom",
+"color": "#991b1b",
+"width": 7,
+"via": [
+[
+1,
+14
+],
+[
+7,
+14
+]
+],
+"label": "F2 -> R1.4 (menyusuri tepi)"
+},
+{
+"from": [
+9,
+13
+],
+"to": [
+3,
+15
+],
+"side": "bottom",
+"color": "#be185d",
+"width": 7,
+"via": [
+[
+9,
+15
+]
+]
+},
+{
+"from": [
+6,
+29
+],
+"to": [
+3,
+15
+],
+"side": "bottom",
+"color": "#be185d",
+"width": 7,
+"via": [
+[
+2,
+29
+],
+[
+2,
+15
+]
+],
+"label": "F1.2 -> TB2 (menyusuri tepi; cek 1..3-AD kosong)"
+},
+{
+"from": [
+3,
+21
+],
+"to": [
+5,
+19
+],
+"side": "bottom",
+"color": "#a16207",
+"width": 7,
+"via": [
+[
+5,
+21
+]
+],
+"label": "TB1 -> D1 anoda (cek: mungkin sudah ada)"
+},
+{
+"from": [
+7,
+17
+],
+"to": [
+41,
+16
+],
+"side": "bottom",
+"color": "#991b1b",
+"width": 7,
+"via": [
+[
+41,
+17
+]
+]
+},
+{
+"from": [
+41,
+16
+],
+"to": [
+52,
+11
+],
+"side": "bottom",
+"color": "#991b1b",
+"width": 7,
+"via": [
+[
+41,
+10
+],
+[
+50,
+10
+],
+[
+50,
+11
+]
+]
+},
+{
+"from": [
+41,
+16
+],
+"to": [
+47,
+16
+],
+"side": "bottom",
+"color": "#991b1b",
+"width": 7
+},
+{
+"from": [
+47,
+16
+],
+"to": [
+47,
+15
+],
+"kind": "solder"
+},
+{
+"from": [
+47,
+15
+],
+"to": [
+46,
+15
+],
+"kind": "solder"
+},
+{
+"from": [
+47,
+16
+],
+"to": [
+50,
+16
+],
+"side": "bottom",
+"color": "#991b1b",
+"width": 7
+},
+{
+"from": [
+50,
+16
+],
+"to": [
+50,
+13
+],
+"side": "bottom",
+"color": "#991b1b",
+"width": 7
+},
+{
+"from": [
+50,
+16
+],
+"to": [
+52,
+15
+],
+"side": "bottom",
+"color": "#991b1b",
+"width": 7,
+"via": [
+[
+51,
+16
+],
+[
+51,
+15
+]
+]
+},
+{
+"from": [
+49,
+13
+],
+"to": [
+52,
+9
+],
+"side": "bottom",
+"color": "#0f766e",
+"width": 7,
+"via": [
+[
+49,
+9
+]
+]
+},
+{
+"from": [
+52,
+5
+],
+"to": [
+50,
+5
+],
+"side": "bottom",
+"color": "#ea580c",
+"width": 7
+},
+{
+"from": [
+48,
+5
+],
+"to": [
+46,
+6
+],
+"side": "bottom",
+"color": "#ea580c",
+"width": 7,
+"via": [
+[
+47,
+5
+],
+[
+47,
+6
+]
+]
+},
+{
+"from": [
+46,
+6
+],
+"to": [
+46,
+7
+],
+"kind": "solder"
+},
+{
+"from": [
+46,
+8
+],
+"to": [
+52,
+13
+],
+"side": "bottom",
+"color": "#ea580c",
+"width": 7,
+"via": [
+[
+51,
+8
+],
+[
+51,
+13
+]
+]
+},
+{
+"from": [
+46,
+19
+],
+"to": [
+46,
+18
+],
+"kind": "solder"
+},
+{
+"from": [
+46,
+24
+],
+"to": [
+46,
+25
+],
+"kind": "solder"
+},
+{
+"from": [
+5,
+1
+],
+"to": [
+52,
+1
+],
+"kind": "solder"
+},
+{
+"from": [
+5,
+11
+],
+"to": [
+5,
+1
+],
+"side": "bottom",
+"color": "#111111",
+"width": 7
+},
+{
+"from": [
+18,
+28
+],
+"to": [
+50,
+28
+],
+"kind": "solder"
+},
+{
+"from": [
+38,
+1
+],
+"to": [
+38,
+28
+],
+"side": "bottom",
+"color": "#111111",
+"width": 4,
+"label": "tulang GND bus B - bus AC"
+},
+{
+"from": [
+52,
+18
+],
+"to": [
+51,
+22
+],
+"side": "bottom",
+"color": "#111111",
+"width": 4,
+"via": [
+[
+51,
+18
+]
+]
+},
+{
+"from": [
+52,
+22
+],
+"to": [
+51,
+22
+],
+"kind": "solder"
+},
+{
+"from": [
+51,
+22
+],
+"to": [
+50,
+28
+],
+"side": "bottom",
+"color": "#111111",
+"width": 4,
+"via": [
+[
+51,
+28
+]
+]
+},
+{
+"from": [
+52,
+20
+],
+"to": [
+46,
+19
+],
+"side": "bottom",
+"color": "#dc2626",
+"width": 4,
+"via": [
+[
+52,
+19
+]
+]
+},
+{
+"from": [
+46,
+18
+],
+"to": [
+46,
+24
+],
+"side": "bottom",
+"color": "#dc2626",
+"width": 4,
+"via": [
+[
+47,
+18
+],
+[
+47,
+24
+]
+]
+},
+{
+"from": [
+13,
+27
+],
+"to": [
+13,
+29
+],
+"kind": "solder"
+},
+{
+"from": [
+14,
+26
+],
+"to": [
+14,
+29
+],
+"kind": "solder"
+},
+{
+"from": [
+13,
+19
+],
+"to": [
+13,
+20
+],
+"label": "LAMA (model, sudah ada)",
+"kind": "solder"
+},
+{
+"from": [
+12,
+22
+],
+"to": [
+13,
+22
+],
+"label": "LAMA (model, sudah ada)",
+"kind": "solder"
+},
+{
+"from": [
+13,
+20
+],
+"to": [
+13,
+22
+],
+"side": "bottom",
+"color": "#6b7280",
+"width": 2,
+"label": "LAMA (model, sudah ada)"
+},
+{
+"from": [
+13,
+25
+],
+"to": [
+12,
+25
+],
+"label": "LAMA (model, sudah ada)",
+"kind": "solder"
+},
+{
+"from": [
+11,
+25
+],
+"to": [
+12,
+25
+],
+"label": "LAMA (model, sudah ada)",
+"kind": "solder"
+},
+{
+"from": [
+15,
+20
+],
+"to": [
+13,
+25
+],
+"side": "bottom",
+"color": "#6b7280",
+"width": 2,
+"via": [
+[
+18,
+20
+],
+[
+18,
+25
+]
+],
+"label": "LAMA (model, sudah ada)"
+},
+{
+"from": [
+9,
+22
+],
+"to": [
+8,
+22
+],
+"label": "LAMA (model, sudah ada)",
+"kind": "solder"
+},
+{
+"from": [
+10,
+22
+],
+"to": [
+11,
+22
+],
+"label": "LAMA (model, sudah ada)",
+"kind": "solder"
+},
+{
+"from": [
+8,
+25
+],
+"to": [
+7,
+25
+],
+"label": "LAMA (model, sudah ada)",
+"kind": "solder"
+},
+{
+"from": [
+8,
+26
+],
+"to": [
+8,
+27
+],
+"label": "LAMA (model, sudah ada)",
+"kind": "solder"
+},
+{
+"from": [
+8,
+25
+],
+"to": [
+8,
+26
+],
+"label": "LAMA (model, sudah ada)",
+"kind": "solder"
+},
+{
+"from": [
+10,
+26
+],
+"to": [
+11,
+26
+],
+"label": "LAMA (model, sudah ada)",
+"kind": "solder"
+},
+{
+"from": [
+6,
+25
+],
+"to": [
+10,
+26
+],
+"side": "bottom",
+"color": "#6b7280",
+"width": 2,
+"via": [
+[
+6,
+24
+],
+[
+10,
+24
+]
+],
+"label": "LAMA (model, sudah ada)"
+},
+{
+"from": [
+6,
+22
+],
+"to": [
+4,
+27
+],
+"side": "bottom",
+"color": "#6b7280",
+"width": 2,
+"via": [
+[
+5,
+22
+],
+[
+5,
+27
+]
+],
+"label": "LAMA (model, sudah ada)"
+},
+{
+"from": [
+7,
+22
+],
+"to": [
+6,
+22
+],
+"label": "LAMA (model, sudah ada)",
+"kind": "solder"
+},
+{
+"from": [
+9,
+23
+],
+"to": [
+7,
+22
+],
+"side": "bottom",
+"color": "#6b7280",
+"width": 2,
+"via": [
+[
+7,
+23
+]
+],
+"label": "LAMA (model, sudah ada)"
+},
+{
+"from": [
+31,
+29
+],
+"to": [
+21,
+29
+],
+"side": "bottom",
+"color": "#db2777",
+"width": 4,
+"via": [
+[
+31,
+27
+],
+[
+21,
+27
+]
+]
+},
+{
+"from": [
+46,
+20
+],
+"to": [
+31,
+29
+],
+"side": "bottom",
+"color": "#db2777",
+"width": 4,
+"via": [
+[
+46,
+22
+],
+[
+31,
+22
+]
+]
+},
+{
+"from": [
+44,
+3
+],
+"to": [
+13,
+27
+],
+"side": "bottom",
+"color": "#9ca3af",
+"width": 2,
+"via": [
+[
+44,
+2
+],
+[
+22,
+2
+],
+[
+22,
+27
+]
+]
+},
+{
+"from": [
+35,
+3
+],
+"to": [
+14,
+26
+],
+"side": "bottom",
+"color": "#9ca3af",
+"width": 2,
+"via": [
+[
+23,
+3
+],
+[
+23,
+26
+]
+]
+},
+{
+"from": [
+31,
+0
+],
+"to": [
+40,
+0
+],
+"side": "bottom",
+"color": "#9ca3af",
+"width": 2,
+"via": [
+[
+31,
+2
+],
+[
+40,
+2
+]
+]
+},
+{
+"from": [
+39,
+0
+],
+"to": [
+32,
+0
+],
+"side": "bottom",
+"color": "#9ca3af",
+"width": 2,
+"via": [
+[
+39,
+2
+],
+[
+32,
+2
+]
+]
+},
+{
+"from": [
+28,
+0
+],
+"to": [
+41,
+0
+],
+"side": "bottom",
+"color": "#9ca3af",
+"width": 2,
+"via": [
+[
+28,
+4
+],
+[
+42,
+4
+],
+[
+42,
+0
+]
+]
+},
+{
+"from": [
+44,
+0
+],
+"to": [
+29,
+0
+],
+"side": "bottom",
+"color": "#9ca3af",
+"width": 2,
+"via": [
+[
+44,
+2
+],
+[
+42,
+2
+],
+[
+42,
+4
+],
+[
+29,
+4
+]
+]
+},
+{
+"from": [
+37,
+0
+],
+"to": [
+30,
+0
+],
+"side": "bottom",
+"color": "#9ca3af",
+"width": 2,
+"via": [
+[
+37,
+2
+],
+[
+30,
+2
+]
+]
+},
+{
+"from": [
+28,
+29
+],
+"to": [
+43,
+0
+],
+"side": "bottom",
+"color": "#9ca3af",
+"width": 2,
+"via": [
+[
+28,
+10
+],
+[
+40,
+10
+],
+[
+40,
+4
+],
+[
+42,
+4
+],
+[
+42,
+0
+]
+]
+},
+{
+"from": [
+25,
+29
+],
+"to": [
+19,
+21
+],
+"side": "bottom",
+"color": "#a16207",
+"width": 2,
+"via": [
+[
+25,
+21
+]
+]
+},
+{
+"from": [
+35,
+0
+],
+"to": [
+19,
+21
+],
+"side": "bottom",
+"color": "#a16207",
+"width": 2,
+"via": [
+[
+34,
+0
+],
+[
+34,
+3
+],
+[
+32,
+3
+],
+[
+32,
+20
+],
+[
+19,
+20
+]
+]
+},
+{
+"from": [
+5,
+19
+],
+"to": [
+19,
+21
+],
+"side": "bottom",
+"color": "#a16207",
+"width": 2,
+"via": [
+[
+5,
+18
+],
+[
+17,
+18
+],
+[
+17,
+21
+]
+]
+},
+{
+"from": [
+12,
+10
+],
+"to": [
+10,
+0
+],
+"side": "bottom",
+"color": "#10b981",
+"width": 2,
+"via": [
+[
+12,
+2
+],
+[
+10,
+2
+]
+]
+},
+{
+"from": [
+43,
+29
+],
+"to": [
+12,
+10
+],
+"side": "bottom",
+"color": "#10b981",
+"width": 2,
+"via": [
+[
+43,
+27
+],
+[
+40,
+27
+],
+[
+40,
+11
+],
+[
+12,
+11
+]
+]
+},
+{
+"from": [
+22,
+0
+],
+"to": [
+10,
+0
+],
+"side": "bottom",
+"color": "#10b981",
+"width": 2,
+"via": [
+[
+22,
+3
+],
+[
+10,
+3
+]
+]
+},
+{
+"from": [
+23,
+0
+],
+"to": [
+13,
+10
+],
+"side": "bottom",
+"color": "#10b981",
+"width": 2,
+"via": [
+[
+23,
+2
+],
+[
+13,
+2
+]
+]
+},
+{
+"from": [
+42,
+29
+],
+"to": [
+13,
+10
+],
+"side": "bottom",
+"color": "#10b981",
+"width": 2,
+"via": [
+[
+42,
+25
+],
+[
+26,
+25
+],
+[
+26,
+13
+],
+[
+13,
+13
+]
+]
+},
+{
+"from": [
+11,
+0
+],
+"to": [
+13,
+10
+],
+"side": "bottom",
+"color": "#10b981",
+"width": 2,
+"via": [
+[
+11,
+9
+],
+[
+13,
+9
+]
+]
+},
+{
+"from": [
+13,
+0
+],
+"to": [
+11,
+10
+],
+"side": "bottom",
+"color": "#10b981",
+"width": 2,
+"via": [
+[
+13,
+8
+],
+[
+11,
+8
+]
+]
+},
+{
+"from": [
+40,
+29
+],
+"to": [
+24,
+0
+],
+"side": "bottom",
+"color": "#10b981",
+"width": 2,
+"via": [
+[
+40,
+26
+],
+[
+24,
+26
+]
+]
+},
+{
+"from": [
+13,
+0
+],
+"to": [
+24,
+0
+],
+"side": "bottom",
+"color": "#10b981",
+"width": 2,
+"via": [
+[
+13,
+4
+],
+[
+25,
+4
+],
+[
+25,
+0
+]
+]
+},
+{
+"from": [
+21,
+0
+],
+"to": [
+21,
+1
+],
+"kind": "solder"
+},
+{
+"from": [
+44,
+29
+],
+"to": [
+44,
+28
+],
+"kind": "solder"
+},
+{
+"from": [
+33,
+29
+],
+"to": [
+33,
+28
+],
+"kind": "solder"
+},
+{
+"from": [
+27,
+8
+],
+"to": [
+33,
+9
+],
+"side": "bottom",
+"color": "#111111",
+"width": 4,
+"via": [
+[
+27,
+9
+]
+]
+},
+{
+"from": [
+42,
+18
+],
+"to": [
+44,
+21
+],
+"side": "bottom",
+"color": "#111111",
+"width": 4,
+"via": [
+[
+42,
+21
+]
+]
+},
+{
+"from": [
+44,
+15
+],
+"to": [
+42,
+12
+],
+"side": "bottom",
+"color": "#111111",
+"width": 4,
+"via": [
+[
+42,
+15
+]
+]
+},
+{
+"from": [
+39,
+3
+],
+"to": [
+40,
+3
+],
+"kind": "solder"
+},
+{
+"from": [
+14,
+10
+],
+"to": [
+14,
+1
+],
+"side": "bottom",
+"color": "#111111",
+"width": 4
+},
+{
+"from": [
+30,
+6
+],
+"to": [
+35,
+6
+],
+"side": "bottom",
+"color": "#111111",
+"width": 4
+},
+{
+"from": [
+21,
+18
+],
+"to": [
+21,
+19
+],
+"kind": "solder"
+},
+{
+"from": [
+9,
+0
+],
+"to": [
+9,
+1
+],
+"kind": "solder"
+},
+{
+"from": [
+42,
+6
+],
+"to": [
+44,
+4
+],
+"side": "bottom",
+"color": "#111111",
+"width": 4,
+"via": [
+[
+44,
+6
+]
+]
+},
+{
+"from": [
+42,
+24
+],
+"to": [
+44,
+21
+],
+"side": "bottom",
+"color": "#111111",
+"width": 4,
+"via": [
+[
+44,
+24
+]
+]
+},
+{
+"from": [
+21,
+15
+],
+"to": [
+21,
+14
+],
+"kind": "solder"
+},
+{
+"from": [
+26,
+29
+],
+"to": [
+26,
+28
+],
+"kind": "solder"
+},
+{
+"from": [
+33,
+0
+],
+"to": [
+33,
+1
+],
+"kind": "solder"
+},
+{
+"from": [
+44,
+9
+],
+"to": [
+42,
+6
+],
+"side": "bottom",
+"color": "#111111",
+"width": 4,
+"via": [
+[
+42,
+9
+]
+]
+},
+{
+"from": [
+44,
+27
+],
+"to": [
+44,
+28
+],
+"kind": "solder"
+},
+{
+"from": [
+33,
+9
+],
+"to": [
+35,
+6
+],
+"side": "bottom",
+"color": "#111111",
+"width": 4,
+"via": [
+[
+35,
+9
+]
+]
+},
+{
+"from": [
+44,
+15
+],
+"to": [
+42,
+18
+],
+"side": "bottom",
+"color": "#111111",
+"width": 4,
+"via": [
+[
+44,
+18
+]
+]
+},
+{
+"from": [
+40,
+3
+],
+"to": [
+40,
+1
+],
+"side": "bottom",
+"color": "#111111",
+"width": 4
+},
+{
+"from": [
+21,
+18
+],
+"to": [
+21,
+15
+],
+"side": "bottom",
+"color": "#111111",
+"width": 4
+},
+{
+"from": [
+44,
+4
+],
+"to": [
+46,
+1
+],
+"side": "bottom",
+"color": "#111111",
+"width": 4,
+"via": [
+[
+46,
+4
+]
+]
+},
+{
+"from": [
+35,
+6
+],
+"to": [
+42,
+6
+],
+"side": "bottom",
+"color": "#111111",
+"width": 4
+},
+{
+"from": [
+21,
+19
+],
+"to": [
+21,
+28
+],
+"side": "bottom",
+"color": "#111111",
+"width": 4
+},
+{
+"from": [
+42,
+12
+],
+"to": [
+44,
+9
+],
+"side": "bottom",
+"color": "#111111",
+"width": 4,
+"via": [
+[
+44,
+12
+]
+]
+},
+{
+"from": [
+49,
+0
+],
+"to": [
+48,
+0
+],
+"kind": "solder"
+},
+{
+"from": [
+8,
+0
+],
+"to": [
+15,
+10
+],
+"side": "bottom",
+"color": "#dc2626",
+"width": 4,
+"via": [
+[
+8,
+7
+],
+[
+15,
+7
+]
+]
+},
+{
+"from": [
+20,
+0
+],
+"to": [
+19,
+12
+],
+"side": "bottom",
+"color": "#dc2626",
+"width": 4,
+"via": [
+[
+20,
+12
+]
+]
+},
+{
+"from": [
+45,
+0
+],
+"to": [
+47,
+0
+],
+"side": "bottom",
+"color": "#dc2626",
+"width": 4
+},
+{
+"from": [
+45,
+29
+],
+"to": [
+46,
+25
+],
+"side": "bottom",
+"color": "#dc2626",
+"width": 4,
+"via": [
+[
+47,
+29
+],
+[
+47,
+25
+]
+]
+},
+{
+"from": [
+36,
+0
+],
+"to": [
+45,
+0
+],
+"side": "bottom",
+"color": "#dc2626",
+"width": 4,
+"via": [
+[
+36,
+2
+],
+[
+45,
+2
+]
+]
+},
+{
+"from": [
+48,
+0
+],
+"to": [
+47,
+0
+],
+"kind": "solder"
+},
+{
+"from": [
+15,
+10
+],
+"to": [
+19,
+12
+],
+"side": "bottom",
+"color": "#dc2626",
+"width": 4,
+"via": [
+[
+19,
+10
+]
+]
+},
+{
+"from": [
+19,
+12
+],
+"to": [
+46,
+18
+],
+"side": "bottom",
+"color": "#dc2626",
+"width": 4,
+"via": [
+[
+39,
+12
+],
+[
+39,
+15
+],
+[
+43,
+15
+],
+[
+43,
+16
+],
+[
+46,
+16
+]
+]
+},
+{
+"from": [
+49,
+0
+],
+"to": [
+52,
+20
+],
+"side": "bottom",
+"color": "#dc2626",
+"width": 4,
+"via": [
+[
+51,
+0
+],
+[
+51,
+20
+]
+]
+},
+{
+"from": [
+46,
+26
+],
+"to": [
+32,
+29
+],
+"side": "bottom",
+"color": "#7c3aed",
+"width": 4,
+"via": [
+[
+48,
+26
+],
+[
+48,
+22
+],
+[
+41,
+22
+],
+[
+41,
+24
+],
+[
+32,
+24
+]
+]
+},
+{
+"from": [
+22,
+29
+],
+"to": [
+32,
+29
+],
+"side": "bottom",
+"color": "#7c3aed",
+"width": 4,
+"via": [
+[
+22,
+27
+],
+[
+32,
+27
+]
+]
+},
+{
+"from": [
+20,
+29
+],
+"to": [
+46,
+8
+],
+"side": "bottom",
+"color": "#ea580c",
+"width": 4,
+"via": [
+[
+20,
+23
+],
+[
+36,
+23
+],
+[
+36,
+13
+],
+[
+43,
+13
+],
+[
+43,
+12
+],
+[
+46,
+12
+]
+]
+},
+{
+"from": [
+23,
+29
+],
+"to": [
+41,
+16
+],
+"side": "bottom",
+"color": "#991b1b",
+"width": 2,
+"via": [
+[
+23,
+24
+],
+[
+30,
+24
+],
+[
+30,
+16
+]
+]
+},
+{
+"from": [
+24,
+29
+],
+"to": [
+9,
+13
+],
+"side": "bottom",
+"color": "#be185d",
+"width": 2,
+"via": [
+[
+24,
+16
+],
+[
+10,
+16
+],
+[
+10,
+13
+]
+]
+},
+{
+"from": [
+43,
+5
+],
+"to": [
+42,
+5
+],
+"kind": "solder"
+},
+{
+"from": [
+49,
+3
+],
+"to": [
+43,
+5
+],
+"side": "bottom",
+"color": "#9ca3af",
+"width": 2,
+"via": [
+[
+49,
+4
+],
+[
+46,
+4
+],
+[
+46,
+5
+]
+]
+},
+{
+"from": [
+42,
+17
+],
+"to": [
+43,
+17
+],
+"kind": "solder"
+},
+{
+"from": [
+48,
+3
+],
+"to": [
+43,
+17
+],
+"side": "bottom",
+"color": "#9ca3af",
+"width": 2,
+"via": [
+[
+48,
+4
+],
+[
+47,
+4
+],
+[
+47,
+12
+],
+[
+51,
+12
+],
+[
+51,
+14
+],
+[
+48,
+14
+],
+[
+48,
+17
+]
+]
+},
+{
+"from": [
+42,
+23
+],
+"to": [
+43,
+23
+],
+"kind": "solder"
+},
+{
+"from": [
+47,
+3
+],
+"to": [
+42,
+23
+],
+"side": "bottom",
+"color": "#9ca3af",
+"width": 2,
+"via": [
+[
+47,
+10
+],
+[
+39,
+10
+],
+[
+39,
+23
+]
+]
+},
+{
+"from": [
+42,
+11
+],
+"to": [
+43,
+11
+],
+"kind": "solder"
+},
+{
+"from": [
+45,
+3
+],
+"to": [
+42,
+11
+],
+"side": "bottom",
+"color": "#9ca3af",
+"width": 2,
+"via": [
+[
+45,
+5
+],
+[
+44,
+5
+],
+[
+44,
+6
+],
+[
+43,
+6
+],
+[
+43,
+7
+],
+[
+42,
+7
+]
+]
+},
+{
+"from": [
+43,
+3
+],
+"to": [
+43,
+4
+],
+"kind": "solder"
+},
+{
+"from": [
+29,
+29
+],
+"to": [
+43,
+4
+],
+"side": "bottom",
+"color": "#9ca3af",
+"width": 2,
+"via": [
+[
+29,
+14
+],
+[
+37,
+14
+],
+[
+37,
+5
+],
+[
+41,
+5
+],
+[
+41,
+4
+]
+]
+},
+{
+"from": [
+34,
+5
+],
+"to": [
+35,
+5
+],
+"kind": "solder"
+},
+{
+"from": [
+41,
+3
+],
+"to": [
+35,
+5
+],
+"side": "bottom",
+"color": "#9ca3af",
+"width": 2,
+"via": [
+[
+41,
+5
+]
+]
+},
+{
+"from": [
+37,
+3
+],
+"to": [
+30,
+5
+],
+"side": "bottom",
+"color": "#9ca3af",
+"width": 2,
+"via": [
+[
+37,
+4
+],
+[
+33,
+4
+],
+[
+33,
+5
+]
+]
+},
+{
+"from": [
+29,
+5
+],
+"to": [
+30,
+5
+],
+"kind": "solder"
+},
+{
+"from": [
+19,
+15
+],
+"to": [
+20,
+15
+],
+"kind": "solder"
+},
+{
+"from": [
+20,
+14
+],
+"to": [
+20,
+15
+],
+"kind": "solder"
+},
+{
+"from": [
+30,
+29
+],
+"to": [
+19,
+15
+],
+"side": "bottom",
+"color": "#9ca3af",
+"width": 2,
+"via": [
+[
+30,
+22
+],
+[
+18,
+22
+],
+[
+18,
+15
+]
+]
+},
+{
+"from": [
+19,
+18
+],
+"to": [
+20,
+18
+],
+"kind": "solder"
+},
+{
+"from": [
+20,
+19
+],
+"to": [
+20,
+18
+],
+"kind": "solder"
+},
+{
+"from": [
+43,
+8
+],
+"to": [
+44,
+8
+],
+"kind": "solder"
+},
+{
+"from": [
+44,
+7
+],
+"to": [
+45,
+7
+],
+"kind": "solder"
+},
+{
+"from": [
+45,
+6
+],
+"to": [
+45,
+7
+],
+"kind": "solder"
+},
+{
+"from": [
+43,
+20
+],
+"to": [
+44,
+20
+],
+"kind": "solder"
+},
+{
+"from": [
+44,
+19
+],
+"to": [
+45,
+19
+],
+"kind": "solder"
+},
+{
+"from": [
+45,
+18
+],
+"to": [
+45,
+19
+],
+"kind": "solder"
+},
+{
+"from": [
+43,
+26
+],
+"to": [
+44,
+26
+],
+"kind": "solder"
+},
+{
+"from": [
+44,
+25
+],
+"to": [
+45,
+25
+],
+"kind": "solder"
+},
+{
+"from": [
+45,
+24
+],
+"to": [
+45,
+25
+],
+"kind": "solder"
+},
+{
+"from": [
+43,
+14
+],
+"to": [
+44,
+14
+],
+"kind": "solder"
+},
+{
+"from": [
+46,
+13
+],
+"to": [
+46,
+14
+],
+"kind": "solder"
+},
+{
+"from": [
+47,
+14
+],
+"to": [
+46,
+14
+],
+"kind": "solder"
+},
+{
+"from": [
+48,
+13
+],
+"to": [
+46,
+13
+],
+"side": "bottom",
+"color": "#9ca3af",
+"width": 2
+},
+{
+"from": [
+44,
+13
+],
+"to": [
+45,
+13
+],
+"kind": "solder"
+},
+{
+"from": [
+28,
+8
+],
+"to": [
+29,
+8
+],
+"kind": "solder"
+},
+{
+"from": [
+33,
+8
+],
+"to": [
+34,
+8
+],
+"kind": "solder"
+},
+{
+"from": [
+33,
+7
+],
+"to": [
+52,
+3
+],
+"side": "bottom",
+"color": "#9ca3af",
+"width": 2,
+"via": [
+[
+38,
+7
+],
+[
+38,
+2
+],
+[
+52,
+2
+]
+]
+},
+{
+"from": [
+52,
+7
+],
+"to": [
+27,
+7
+],
+"side": "bottom",
+"color": "#9ca3af",
+"width": 2,
+"via": [
+[
+48,
+7
+],
+[
+48,
+10
+],
+[
+26,
+10
+],
+[
+26,
+7
+]
+]
+}
+],
+"requirements": {
+"validate": true,
+"components": [
+{
+"id": "F1",
+"ref": "F1",
+"name": "F1 3 A kaca 5x20",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "F2",
+"ref": "F2",
+"name": "F2 13 A keramik, di tepi sisi tembaga (kolom virtual -1, posisi perkiraan)",
+"pins": [
+{
+"pin": 1,
+"label": "1 ke R1"
+},
+{
+"pin": 2,
+"label": "2 BAT_B4 (XT60 pack)"
+}
+]
+},
+{
+"id": "D1",
+"ref": "D1",
+"name": "D1 SB560 (sisi tembaga)",
+"pins": [
+{
+"pin": 1,
+"label": "K"
+},
+{
+"pin": 2,
+"label": "A"
+}
+]
+},
+{
+"id": "Q3",
+"ref": "Q3",
+"name": "Q3 IRF4905 berdiri (urutan datasheet G-D-S; lihat catatan)",
+"pins": [
+{
+"pin": 1,
+"label": "G"
+},
+{
+"pin": 2,
+"label": "D"
+},
+{
+"pin": 3,
+"label": "S"
+}
+]
+},
+{
+"id": "Q15",
+"ref": "Q15",
+"name": "Q15 AO3400 SMD di sisi tembaga (pad perkiraan)",
+"pins": [
+{
+"pin": 1,
+"label": "G"
+},
+{
+"pin": 2,
+"label": "S"
+},
+{
+"pin": 3,
+"label": "D"
+}
+]
+},
+{
+"id": "D4",
+"ref": "D4",
+"name": "D4 BZX55C12",
+"pins": [
+{
+"pin": 1,
+"label": "K"
+},
+{
+"pin": 2,
+"label": "A"
+}
+]
+},
+{
+"id": "D7",
+"ref": "D7",
+"name": "D7 1N4148",
+"pins": [
+{
+"pin": 1,
+"label": "K"
+},
+{
+"pin": 2,
+"label": "A"
+}
+]
+},
+{
+"id": "D8",
+"ref": "D8",
+"name": "D8 1N4148",
+"pins": [
+{
+"pin": 1,
+"label": "K"
+},
+{
+"pin": 2,
+"label": "A"
+}
+]
+},
+{
+"id": "R8",
+"ref": "R8",
+"name": "resistor 10k",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "R23",
+"ref": "R23",
+"name": "resistor 4.7k",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "R21",
+"ref": "R21",
+"name": "resistor 100",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "R9",
+"ref": "R9",
+"name": "resistor 100k",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "R39",
+"ref": "R39",
+"name": "resistor 10k",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "R38",
+"ref": "R38",
+"name": "resistor 22k",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "C5",
+"ref": "C5",
+"name": "C5 220 uF 25 V elco berdiri (+ dianggap di 5-R)",
+"pins": [
+{
+"pin": 1,
+"label": "+"
+},
+{
+"pin": 2,
+"label": "-"
+}
+]
+},
+{
+"id": "XT60N",
+"ref": "XT60N",
+"name": "Kabel hitam XT60 (pack -) di kluster GND lama, posisi perkiraan 2-AB",
+"pins": [
+{
+"pin": 1,
+"label": "-"
+}
+]
+},
+{
+"id": "SW3",
+"ref": "SW3",
+"name": "SW3 DIP 12 = 4 x DIP-3 (a..d)",
+"pins": [
+{
+"pin": 1,
+"label": "1 (+3V3)"
+},
+{
+"pin": 2,
+"label": "2 (+3V3)"
+},
+{
+"pin": 3,
+"label": "3 (+3V3)"
+},
+{
+"pin": 4,
+"label": "4 (+3V3)"
+},
+{
+"pin": 5,
+"label": "5 (CHG_EN)"
+},
+{
+"pin": 6,
+"label": "6 (MTR_EN_RAW)"
+},
+{
+"pin": 7,
+"label": "7 (BUZ_EN)"
+},
+{
+"pin": 8,
+"label": "8 (MODE0)"
+},
+{
+"pin": 9,
+"label": "9 (MODE1)"
+},
+{
+"pin": 10,
+"label": "10 (LED_EN)"
+},
+{
+"pin": 11,
+"label": "11 (+3V3)"
+},
+{
+"pin": 12,
+"label": "12 (CHG_IN)"
+},
+{
+"pin": 13,
+"label": "13 (DIP 12)"
+},
+{
+"pin": 14,
+"label": "14 (DIP 11)"
+},
+{
+"pin": 15,
+"label": "15 (DIP 10)"
+},
+{
+"pin": 16,
+"label": "16 (DIP 9)"
+},
+{
+"pin": 17,
+"label": "17 (DIP 8)"
+},
+{
+"pin": 18,
+"label": "18 (DIP 7)"
+},
+{
+"pin": 19,
+"label": "19 (DIP 6)"
+},
+{
+"pin": 20,
+"label": "20 (DIP 5)"
+},
+{
+"pin": 21,
+"label": "21 (DIP 4)"
+},
+{
+"pin": 22,
+"label": "22 (DIP 3)"
+},
+{
+"pin": 23,
+"label": "23 (DIP 2)"
+},
+{
+"pin": 24,
+"label": "24 (DIP 1)"
+}
+]
+},
+{
+"id": "TB1",
+"ref": "TB1",
+"name": "TB1 terminal 5 mm: port charge XT30 (+ / -)",
+"pins": [
+{
+"pin": 1,
+"label": "CHG_IN"
+},
+{
+"pin": 2,
+"label": "GND"
+}
+]
+},
+{
+"id": "TB2",
+"ref": "TB2",
+"name": "TB2 terminal 5 mm: SW1 panel (balik / keluar)",
+"pins": [
+{
+"pin": 1,
+"label": "VBAT"
+},
+{
+"pin": 2,
+"label": "V_CHG"
+}
+]
+},
+{
+"id": "TB3",
+"ref": "TB3",
+"name": "TB3 terminal 5 mm: B- BTS7960 / GND utama",
+"pins": [
+{
+"pin": 1,
+"label": "GNDPWR"
+},
+{
+"pin": 2,
+"label": "GND"
+}
+]
+},
+{
+"id": "TB4",
+"ref": "TB4",
+"name": "TB4 terminal 5 mm: GND kotak / buzzer -",
+"pins": [
+{
+"pin": 1,
+"label": "GND"
+},
+{
+"pin": 2,
+"label": "-BUZ_ACT"
+}
+]
+},
+{
+"id": "TB5",
+"ref": "TB5",
+"name": "TB5 terminal 5 mm: keluaran XL4015 #2 dari kotak (sebelum R6) / LED_K strip IR",
+"pins": [
+{
+"pin": 1,
+"label": "+5V_ACT_BUCK"
+},
+{
+"pin": 2,
+"label": "LED_CATHODE"
+}
+]
+},
+{
+"id": "TB6",
+"ref": "TB6",
+"name": "TB6 terminal 5 mm: ke kotak: XL4005 / VBAT",
+"pins": [
+{
+"pin": 1,
+"label": "VHP_IN"
+},
+{
+"pin": 2,
+"label": "VBAT"
+}
+]
+},
+{
+"id": "TB7",
+"ref": "TB7",
+"name": "TB7 terminal 5 mm: buzzer + / VBAT relay+E-stop",
+"pins": [
+{
+"pin": 1,
+"label": "+5V_ACT"
+},
+{
+"pin": 2,
+"label": "VBAT"
+}
+]
+},
+{
+"id": "TB8",
+"ref": "TB8",
+"name": "TB8 terminal 5 mm: GND relay / +3V3 dari kotak",
+"pins": [
+{
+"pin": 1,
+"label": "GND"
+},
+{
+"pin": 2,
+"label": "+3V3"
+}
+]
+},
+{
+"id": "TB9",
+"ref": "TB9",
+"name": "TB9 terminal 5 mm: cadangan",
+"pins": [
+{
+"pin": 1,
+"label": "GND"
+},
+{
+"pin": 2,
+"label": "NC"
+}
+]
+},
+{
+"id": "TB10",
+"ref": "TB10",
+"name": "TB10 terminal 5 mm: cadangan",
+"pins": [
+{
+"pin": 1,
+"label": "NC"
+},
+{
+"pin": 2,
+"label": "NC"
+}
+]
+},
+{
+"id": "U7",
+"ref": "U7",
+"name": "U7 INA226 modul biru (±8x8 lubang), badan ke baris D, shunt R005 bawaan dilepas",
+"pins": [
+{
+"pin": 1,
+"label": "IN+"
+},
+{
+"pin": 2,
+"label": "IN-"
+},
+{
+"pin": 3,
+"label": "VBS"
+},
+{
+"pin": 4,
+"label": "ALE"
+},
+{
+"pin": 5,
+"label": "SCL"
+},
+{
+"pin": 6,
+"label": "SDA"
+},
+{
+"pin": 7,
+"label": "GND"
+},
+{
+"pin": 8,
+"label": "VCC"
+}
+]
+},
+{
+"id": "R1",
+"ref": "R1",
+"name": "R1 R005 2512 di sisi tembaga, pad di 5-N (dari F2) / 7-N (V_CHG); sense dari tepi dalam pad",
+"pins": [
+{
+"pin": 1,
+"label": "1 F V_CHG"
+},
+{
+"pin": 2,
+"label": "2 S -IN"
+},
+{
+"pin": 3,
+"label": "3 S +IN"
+},
+{
+"pin": 4,
+"label": "4 F BAT"
+}
+]
+},
+{
+"id": "U8",
+"ref": "U8",
+"name": "U8 INA3221 #1 0x41 (charge, VMOT, VHP) HW-903B, header 1x8 di tepi, badan 15 lubang (±38 mm) menjorok keluar (shunt bawaan dilepas)",
+"pins": [
+{
+"pin": 1,
+"label": "VS"
+},
+{
+"pin": 2,
+"label": "GND"
+},
+{
+"pin": 3,
+"label": "SCL"
+},
+{
+"pin": 4,
+"label": "SDA"
+},
+{
+"pin": 5,
+"label": "PV"
+},
+{
+"pin": 6,
+"label": "CRI"
+},
+{
+"pin": 7,
+"label": "WAR"
+},
+{
+"pin": 8,
+"label": "TC"
+}
+]
+},
+{
+"id": "U9",
+"ref": "U9",
+"name": "U9 INA3221 #2 0x42 (+5V, +5V_ACT_RAW, +3V3) HW-903B, header 1x8 di tepi, badan 15 lubang (±38 mm) menjorok keluar (shunt bawaan dilepas)",
+"pins": [
+{
+"pin": 1,
+"label": "TC"
+},
+{
+"pin": 2,
+"label": "WAR"
+},
+{
+"pin": 3,
+"label": "CRI"
+},
+{
+"pin": 4,
+"label": "PV"
+},
+{
+"pin": 5,
+"label": "SDA"
+},
+{
+"pin": 6,
+"label": "SCL"
+},
+{
+"pin": 7,
+"label": "GND"
+},
+{
+"pin": 8,
+"label": "VS"
+}
+]
+},
+{
+"id": "R4",
+"ref": "R4",
+"name": "R4 R005 2512 di sisi tembaga, pad di 14-W (drain Q3) / 14-Y (F1); sense dipilin ke pad VIN1 U8",
+"pins": [
+{
+"pin": 1,
+"label": "1 F Q3.D"
+},
+{
+"pin": 2,
+"label": "2 S +IN1"
+},
+{
+"pin": 3,
+"label": "3 S -IN1"
+},
+{
+"pin": 4,
+"label": "4 F F1"
+}
+]
+},
+{
+"id": "R6",
+"ref": "R6",
+"name": "R6 R005 2512 di sisi tembaga, pad di 48-F/46-F; sense 48-G/46-G dipilin ke pad VIN2 U9 (tepi baris AD)",
+"pins": [
+{
+"pin": 1,
+"label": "1 F dari kotak"
+},
+{
+"pin": 2,
+"label": "2 S +IN2"
+},
+{
+"pin": 3,
+"label": "3 S -IN2"
+},
+{
+"pin": 4,
+"label": "4 F +5V_ACT_RAW"
+}
+]
+},
+{
+"id": "NT1",
+"ref": "NT1",
+"name": "NT1 titik bintang: jumper 18 AWG 3-L..3-N",
+"pins": [
+{
+"pin": 1,
+"label": "1 GNDPWR"
+},
+{
+"pin": 2,
+"label": "2 GND"
+}
+]
+},
+{
+"id": "U10",
+"ref": "U10",
+"name": "U10 PC817 DIP-4 (soket)",
+"pins": [
+{
+"pin": 1,
+"label": "A (1)"
+},
+{
+"pin": 2,
+"label": "K (2)"
+},
+{
+"pin": 3,
+"label": "E (3)"
+},
+{
+"pin": 4,
+"label": "C (4)"
+}
+]
+},
+{
+"id": "D6",
+"ref": "D6",
+"name": "D6 1N4148",
+"pins": [
+{
+"pin": 1,
+"label": "K"
+},
+{
+"pin": 2,
+"label": "A"
+}
+]
+},
+{
+"id": "R32",
+"ref": "R32",
+"name": "resistor 4.7k",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "R33",
+"ref": "R33",
+"name": "resistor 10k",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "C4",
+"ref": "C4",
+"name": "ceramic-capacitor 100 nF",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "R10",
+"ref": "R10",
+"name": "resistor 100k",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "R11",
+"ref": "R11",
+"name": "resistor 100",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "Q4",
+"ref": "Q4",
+"name": "Q4 BS170 TO-92 (D G S)",
+"pins": [
+{
+"pin": 1,
+"label": "D"
+},
+{
+"pin": 2,
+"label": "G"
+},
+{
+"pin": 3,
+"label": "S"
+}
+]
+},
+{
+"id": "Q5",
+"ref": "Q5",
+"name": "Q5 AO3401 SOT-23 langsung di sisi tembaga (D di bawah, 43-I kosong)",
+"pins": [
+{
+"pin": 1,
+"label": "G"
+},
+{
+"pin": 2,
+"label": "S"
+},
+{
+"pin": 3,
+"label": "D"
+}
+]
+},
+{
+"id": "R12",
+"ref": "R12",
+"name": "resistor 10k",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "R13",
+"ref": "R13",
+"name": "resistor 100k",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "R14",
+"ref": "R14",
+"name": "resistor 100",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "Q6",
+"ref": "Q6",
+"name": "Q6 BS170 TO-92 (D G S)",
+"pins": [
+{
+"pin": 1,
+"label": "D"
+},
+{
+"pin": 2,
+"label": "G"
+},
+{
+"pin": 3,
+"label": "S"
+}
+]
+},
+{
+"id": "Q7",
+"ref": "Q7",
+"name": "Q7 AO3401 SOT-23 langsung di sisi tembaga (D di bawah, 43-U kosong)",
+"pins": [
+{
+"pin": 1,
+"label": "G"
+},
+{
+"pin": 2,
+"label": "S"
+},
+{
+"pin": 3,
+"label": "D"
+}
+]
+},
+{
+"id": "R15",
+"ref": "R15",
+"name": "resistor 10k",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "R16",
+"ref": "R16",
+"name": "resistor 100k",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "R17",
+"ref": "R17",
+"name": "resistor 100",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "Q8",
+"ref": "Q8",
+"name": "Q8 BS170 TO-92 (D G S)",
+"pins": [
+{
+"pin": 1,
+"label": "D"
+},
+{
+"pin": 2,
+"label": "G"
+},
+{
+"pin": 3,
+"label": "S"
+}
+]
+},
+{
+"id": "Q9",
+"ref": "Q9",
+"name": "Q9 AO3401 SOT-23 langsung di sisi tembaga (D di bawah, 43-AA kosong)",
+"pins": [
+{
+"pin": 1,
+"label": "G"
+},
+{
+"pin": 2,
+"label": "S"
+},
+{
+"pin": 3,
+"label": "D"
+}
+]
+},
+{
+"id": "R18",
+"ref": "R18",
+"name": "resistor 10k",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "R19",
+"ref": "R19",
+"name": "resistor 100k",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "R31",
+"ref": "R31",
+"name": "resistor 100",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "Q10",
+"ref": "Q10",
+"name": "Q10 BS170 TO-92 (D G S)",
+"pins": [
+{
+"pin": 1,
+"label": "D"
+},
+{
+"pin": 2,
+"label": "G"
+},
+{
+"pin": 3,
+"label": "S"
+}
+]
+},
+{
+"id": "R22",
+"ref": "R22",
+"name": "resistor 4.7k",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "Q11",
+"ref": "Q11",
+"name": "Q11 IRF4905 TO-220 berdiri, tab ke baris M",
+"pins": [
+{
+"pin": 1,
+"label": "G"
+},
+{
+"pin": 2,
+"label": "D"
+},
+{
+"pin": 3,
+"label": "S"
+}
+]
+},
+{
+"id": "R20",
+"ref": "R20",
+"name": "resistor 10k",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "D5",
+"ref": "D5",
+"name": "D5 BZX55C12 berdiri",
+"pins": [
+{
+"pin": 1,
+"label": "K"
+},
+{
+"pin": 2,
+"label": "A"
+}
+]
+},
+{
+"id": "R25",
+"ref": "R25",
+"name": "resistor 10k",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "R24",
+"ref": "R24",
+"name": "resistor 1k",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "Q12",
+"ref": "Q12",
+"name": "Q12 BC547 TO-92 (C B E)",
+"pins": [
+{
+"pin": 1,
+"label": "C"
+},
+{
+"pin": 2,
+"label": "B"
+},
+{
+"pin": 3,
+"label": "E"
+}
+]
+},
+{
+"id": "R29",
+"ref": "R29",
+"name": "resistor 100k",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "R30",
+"ref": "R30",
+"name": "resistor 100",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "Q1",
+"ref": "Q1",
+"name": "Q1 AO3400 SOT-23 langsung di sisi tembaga (D di atas, 26-H kosong)",
+"pins": [
+{
+"pin": 1,
+"label": "G"
+},
+{
+"pin": 2,
+"label": "S"
+},
+{
+"pin": 3,
+"label": "D"
+}
+]
+},
+{
+"id": "R58",
+"ref": "R58",
+"name": "resistor 10k",
+"pins": [
+{
+"pin": 1,
+"label": "1"
+},
+{
+"pin": 2,
+"label": "2"
+}
+]
+},
+{
+"id": "J4",
+"ref": "J4",
+"name": "J_I2C (ke J_I2C1 board C) JST-XH 5p",
+"pins": [
+{
+"pin": 1,
+"label": "+3V3"
+},
+{
+"pin": 2,
+"label": "GND"
+},
+{
+"pin": 3,
+"label": "I2C1_SCL"
+},
+{
+"pin": 4,
+"label": "I2C1_SDA"
+},
+{
+"pin": 5,
+"label": "INA_ALERT"
+}
+]
+},
+{
+"id": "J2",
+"ref": "J2",
+"name": "J_C1 (ke J_A1 board C) JST-XH 6p",
+"pins": [
+{
+"pin": 1,
+"label": "BUZ_EN"
+},
+{
+"pin": 2,
+"label": "CHG_EN"
+},
+{
+"pin": 3,
+"label": "LED_EN"
+},
+{
+"pin": 4,
+"label": "MODE0"
+},
+{
+"pin": 5,
+"label": "MODE1"
+},
+{
+"pin": 6,
+"label": "GND"
+}
+]
+},
+{
+"id": "J5",
+"ref": "J5",
+"name": "J_D (ke J5 J_A board D) JST-XH 7p",
+"pins": [
+{
+"pin": 1,
+"label": "+5V_ACT"
+},
+{
+"pin": 2,
+"label": "+3V3_SNS"
+},
+{
+"pin": 3,
+"label": "+3V3_TOF"
+},
+{
+"pin": 4,
+"label": "VBAT"
+},
+{
+"pin": 5,
+"label": "V_CHG"
+},
+{
+"pin": 6,
+"label": "CHG_IN"
+},
+{
+"pin": 7,
+"label": "GND"
+}
+]
+},
+{
+"id": "J3",
+"ref": "J3",
+"name": "J_C2 (ke J_A2 board C) JST-XH 6p",
+"pins": [
+{
+"pin": 1,
+"label": "MTR_EN_RAW"
+},
+{
+"pin": 2,
+"label": "DIP_6"
+},
+{
+"pin": 3,
+"label": "CHG_DET_N"
+},
+{
+"pin": 4,
+"label": "+3V3_SNS"
+},
+{
+"pin": 5,
+"label": "+3V3_TOF"
+},
+{
+"pin": 6,
+"label": "GND"
+}
+]
+}
+],
+"nets": [
+{
+"id": "n1",
+"name": "+3V3",
+"pins": [
+{
+"componentId": "SW3",
+"pin": 1
+},
+{
+"componentId": "SW3",
+"pin": 2
+},
+{
+"componentId": "SW3",
+"pin": 3
+},
+{
+"componentId": "SW3",
+"pin": 4
+},
+{
+"componentId": "SW3",
+"pin": 11
+},
+{
+"componentId": "TB8",
+"pin": 2
+},
+{
+"componentId": "U7",
+"pin": 8
+},
+{
+"componentId": "U8",
+"pin": 1
+},
+{
+"componentId": "U9",
+"pin": 8
+},
+{
+"componentId": "R33",
+"pin": 2
+},
+{
+"componentId": "Q7",
+"pin": 2
+},
+{
+"componentId": "R15",
+"pin": 2
+},
+{
+"componentId": "Q9",
+"pin": 2
+},
+{
+"componentId": "R18",
+"pin": 2
+},
+{
+"componentId": "J4",
+"pin": 1
+}
+]
+},
+{
+"id": "n2",
+"name": "+3V3_SNS",
+"pins": [
+{
+"componentId": "Q7",
+"pin": 3
+},
+{
+"componentId": "J5",
+"pin": 2
+},
+{
+"componentId": "J3",
+"pin": 4
+}
+]
+},
+{
+"id": "n3",
+"name": "+3V3_TOF",
+"pins": [
+{
+"componentId": "Q9",
+"pin": 3
+},
+{
+"componentId": "J5",
+"pin": 3
+},
+{
+"componentId": "J3",
+"pin": 5
+}
+]
+},
+{
+"id": "n4",
+"name": "+5V_ACT",
+"pins": [
+{
+"componentId": "TB7",
+"pin": 1
+},
+{
+"componentId": "Q5",
+"pin": 3
+},
+{
+"componentId": "J5",
+"pin": 1
+}
+]
+},
+{
+"id": "n5",
+"name": "+5V_ACT_BUCK",
+"pins": [
+{
+"componentId": "TB5",
+"pin": 1
+},
+{
+"componentId": "R6",
+"pin": 1
+}
+]
+},
+{
+"id": "n6",
+"name": "+5V_ACT_RAW",
+"pins": [
+{
+"componentId": "R6",
+"pin": 4
+},
+{
+"componentId": "Q5",
+"pin": 2
+},
+{
+"componentId": "R12",
+"pin": 2
+}
+]
+},
+{
+"id": "n7",
+"name": "-BUZ_ACT",
+"pins": [
+{
+"componentId": "TB4",
+"pin": 2
+},
+{
+"componentId": "Q12",
+"pin": 1
+}
+]
+},
+{
+"id": "n8",
+"name": "B12",
+"pins": [
+{
+"componentId": "R24",
+"pin": 2
+},
+{
+"componentId": "Q12",
+"pin": 2
+}
+]
+},
+{
+"id": "n9",
+"name": "BUZ_EN",
+"pins": [
+{
+"componentId": "SW3",
+"pin": 7
+},
+{
+"componentId": "J2",
+"pin": 1
+}
+]
+},
+{
+"id": "n10",
+"name": "CHG_DET_N",
+"pins": [
+{
+"componentId": "U10",
+"pin": 4
+},
+{
+"componentId": "R33",
+"pin": 1
+},
+{
+"componentId": "C4",
+"pin": 1
+},
+{
+"componentId": "J3",
+"pin": 3
+}
+]
+},
+{
+"id": "n11",
+"name": "CHG_EN",
+"pins": [
+{
+"componentId": "SW3",
+"pin": 5
+},
+{
+"componentId": "J2",
+"pin": 2
+}
+]
+},
+{
+"id": "n12",
+"name": "CHG_IN",
+"pins": [
+{
+"componentId": "D1",
+"pin": 2
+},
+{
+"componentId": "SW3",
+"pin": 12
+},
+{
+"componentId": "TB1",
+"pin": 1
+},
+{
+"componentId": "R32",
+"pin": 2
+},
+{
+"componentId": "J5",
+"pin": 6
+}
+]
+},
+{
+"id": "n13",
+"name": "CHG_K",
+"pins": [
+{
+"componentId": "D7",
+"pin": 1
+},
+{
+"componentId": "D8",
+"pin": 1
+},
+{
+"componentId": "R21",
+"pin": 2
+},
+{
+"componentId": "R9",
+"pin": 1
+}
+]
+},
+{
+"id": "n14",
+"name": "D10",
+"pins": [
+{
+"componentId": "Q10",
+"pin": 1
+},
+{
+"componentId": "R22",
+"pin": 2
+}
+]
+},
+{
+"id": "n15",
+"name": "D8_A",
+"pins": [
+{
+"componentId": "D8",
+"pin": 2
+},
+{
+"componentId": "R39",
+"pin": 1
+},
+{
+"componentId": "R38",
+"pin": 2
+}
+]
+},
+{
+"id": "n16",
+"name": "DIP_1",
+"pins": [
+{
+"componentId": "SW3",
+"pin": 24
+},
+{
+"componentId": "R10",
+"pin": 1
+},
+{
+"componentId": "R11",
+"pin": 2
+}
+]
+},
+{
+"id": "n17",
+"name": "DIP_10",
+"pins": [
+{
+"componentId": "SW3",
+"pin": 15
+},
+{
+"componentId": "R29",
+"pin": 1
+},
+{
+"componentId": "R30",
+"pin": 1
+}
+]
+},
+{
+"id": "n18",
+"name": "DIP_12",
+"pins": [
+{
+"componentId": "R38",
+"pin": 1
+},
+{
+"componentId": "SW3",
+"pin": 13
+}
+]
+},
+{
+"id": "n19",
+"name": "DIP_2",
+"pins": [
+{
+"componentId": "SW3",
+"pin": 23
+},
+{
+"componentId": "R13",
+"pin": 1
+},
+{
+"componentId": "R14",
+"pin": 2
+}
+]
+},
+{
+"id": "n20",
+"name": "DIP_3",
+"pins": [
+{
+"componentId": "SW3",
+"pin": 22
+},
+{
+"componentId": "R16",
+"pin": 1
+},
+{
+"componentId": "R17",
+"pin": 2
+}
+]
+},
+{
+"id": "n21",
+"name": "DIP_4",
+"pins": [
+{
+"componentId": "SW3",
+"pin": 21
+},
+{
+"componentId": "R19",
+"pin": 1
+},
+{
+"componentId": "R31",
+"pin": 1
+}
+]
+},
+{
+"id": "n22",
+"name": "DIP_5",
+"pins": [
+{
+"componentId": "D7",
+"pin": 2
+},
+{
+"componentId": "SW3",
+"pin": 20
+}
+]
+},
+{
+"id": "n23",
+"name": "DIP_6",
+"pins": [
+{
+"componentId": "SW3",
+"pin": 19
+},
+{
+"componentId": "R58",
+"pin": 1
+},
+{
+"componentId": "J3",
+"pin": 2
+}
+]
+},
+{
+"id": "n24",
+"name": "DIP_7",
+"pins": [
+{
+"componentId": "SW3",
+"pin": 18
+},
+{
+"componentId": "R25",
+"pin": 1
+},
+{
+"componentId": "R24",
+"pin": 1
+}
+]
+},
+{
+"id": "n25",
+"name": "F1_R4",
+"pins": [
+{
+"componentId": "F1",
+"pin": 1
+},
+{
+"componentId": "R4",
+"pin": 4
+}
+]
+},
+{
+"id": "n26",
+"name": "F2_R1",
+"pins": [
+{
+"componentId": "F2",
+"pin": 1
+},
+{
+"componentId": "R1",
+"pin": 4
+}
+]
+},
+{
+"id": "n27",
+"name": "G1",
+"pins": [
+{
+"componentId": "R30",
+"pin": 2
+},
+{
+"componentId": "Q1",
+"pin": 1
+}
+]
+},
+{
+"id": "n28",
+"name": "G10",
+"pins": [
+{
+"componentId": "R31",
+"pin": 2
+},
+{
+"componentId": "Q10",
+"pin": 2
+}
+]
+},
+{
+"id": "n29",
+"name": "G11",
+"pins": [
+{
+"componentId": "R22",
+"pin": 1
+},
+{
+"componentId": "Q11",
+"pin": 1
+},
+{
+"componentId": "R20",
+"pin": 1
+},
+{
+"componentId": "D5",
+"pin": 2
+}
+]
+},
+{
+"id": "n30",
+"name": "G4",
+"pins": [
+{
+"componentId": "R11",
+"pin": 1
+},
+{
+"componentId": "Q4",
+"pin": 2
+}
+]
+},
+{
+"id": "n31",
+"name": "G5",
+"pins": [
+{
+"componentId": "Q4",
+"pin": 1
+},
+{
+"componentId": "Q5",
+"pin": 1
+},
+{
+"componentId": "R12",
+"pin": 1
+}
+]
+},
+{
+"id": "n32",
+"name": "G6",
+"pins": [
+{
+"componentId": "R14",
+"pin": 1
+},
+{
+"componentId": "Q6",
+"pin": 2
+}
+]
+},
+{
+"id": "n33",
+"name": "G7",
+"pins": [
+{
+"componentId": "Q6",
+"pin": 1
+},
+{
+"componentId": "Q7",
+"pin": 1
+},
+{
+"componentId": "R15",
+"pin": 1
+}
+]
+},
+{
+"id": "n34",
+"name": "G8",
+"pins": [
+{
+"componentId": "R17",
+"pin": 1
+},
+{
+"componentId": "Q8",
+"pin": 2
+}
+]
+},
+{
+"id": "n35",
+"name": "G9",
+"pins": [
+{
+"componentId": "Q8",
+"pin": 1
+},
+{
+"componentId": "Q9",
+"pin": 1
+},
+{
+"componentId": "R18",
+"pin": 1
+}
+]
+},
+{
+"id": "n36",
+"name": "GND",
+"pins": [
+{
+"componentId": "Q15",
+"pin": 2
+},
+{
+"componentId": "R9",
+"pin": 2
+},
+{
+"componentId": "R39",
+"pin": 2
+},
+{
+"componentId": "C5",
+"pin": 2
+},
+{
+"componentId": "XT60N",
+"pin": 1
+},
+{
+"componentId": "SW3",
+"pin": 16
+},
+{
+"componentId": "SW3",
+"pin": 17
+},
+{
+"componentId": "TB1",
+"pin": 2
+},
+{
+"componentId": "TB3",
+"pin": 2
+},
+{
+"componentId": "TB4",
+"pin": 1
+},
+{
+"componentId": "TB8",
+"pin": 1
+},
+{
+"componentId": "TB9",
+"pin": 1
+},
+{
+"componentId": "U7",
+"pin": 7
+},
+{
+"componentId": "U8",
+"pin": 2
+},
+{
+"componentId": "U9",
+"pin": 7
+},
+{
+"componentId": "NT1",
+"pin": 2
+},
+{
+"componentId": "U10",
+"pin": 2
+},
+{
+"componentId": "U10",
+"pin": 3
+},
+{
+"componentId": "D6",
+"pin": 2
+},
+{
+"componentId": "C4",
+"pin": 2
+},
+{
+"componentId": "R10",
+"pin": 2
+},
+{
+"componentId": "Q4",
+"pin": 3
+},
+{
+"componentId": "R13",
+"pin": 2
+},
+{
+"componentId": "Q6",
+"pin": 3
+},
+{
+"componentId": "R16",
+"pin": 2
+},
+{
+"componentId": "Q8",
+"pin": 3
+},
+{
+"componentId": "R19",
+"pin": 2
+},
+{
+"componentId": "Q10",
+"pin": 3
+},
+{
+"componentId": "R25",
+"pin": 2
+},
+{
+"componentId": "Q12",
+"pin": 3
+},
+{
+"componentId": "R29",
+"pin": 2
+},
+{
+"componentId": "Q1",
+"pin": 2
+},
+{
+"componentId": "R58",
+"pin": 2
+},
+{
+"componentId": "J4",
+"pin": 2
+},
+{
+"componentId": "J2",
+"pin": 6
+},
+{
+"componentId": "J5",
+"pin": 7
+},
+{
+"componentId": "J3",
+"pin": 6
+}
+]
+},
+{
+"id": "n37",
+"name": "GNDPWR",
+"pins": [
+{
+"componentId": "TB3",
+"pin": 1
+},
+{
+"componentId": "NT1",
+"pin": 1
+}
+]
+},
+{
+"id": "n38",
+"name": "I2C1_SCL",
+"pins": [
+{
+"componentId": "U7",
+"pin": 5
+},
+{
+"componentId": "U8",
+"pin": 3
+},
+{
+"componentId": "U9",
+"pin": 6
+},
+{
+"componentId": "J4",
+"pin": 3
+}
+]
+},
+{
+"id": "n39",
+"name": "I2C1_SDA",
+"pins": [
+{
+"componentId": "U7",
+"pin": 6
+},
+{
+"componentId": "U8",
+"pin": 4
+},
+{
+"componentId": "U9",
+"pin": 5
+},
+{
+"componentId": "J4",
+"pin": 4
+}
+]
+},
+{
+"id": "n40",
+"name": "INA226#1_+IN",
+"pins": [
+{
+"componentId": "U7",
+"pin": 1
+},
+{
+"componentId": "U7",
+"pin": 3
+},
+{
+"componentId": "R1",
+"pin": 3
+}
+]
+},
+{
+"id": "n41",
+"name": "INA226#1_-IN",
+"pins": [
+{
+"componentId": "U7",
+"pin": 2
+},
+{
+"componentId": "R1",
+"pin": 2
+}
+]
+},
+{
+"id": "n42",
+"name": "INA_ALERT",
+"pins": [
+{
+"componentId": "U7",
+"pin": 4
+},
+{
+"componentId": "U8",
+"pin": 6
+},
+{
+"componentId": "U9",
+"pin": 3
+},
+{
+"componentId": "J4",
+"pin": 5
+}
+]
+},
+{
+"id": "n43",
+"name": "LED_CATHODE",
+"pins": [
+{
+"componentId": "TB5",
+"pin": 2
+},
+{
+"componentId": "Q1",
+"pin": 3
+}
+]
+},
+{
+"id": "n44",
+"name": "LED_EN",
+"pins": [
+{
+"componentId": "SW3",
+"pin": 10
+},
+{
+"componentId": "J2",
+"pin": 3
+}
+]
+},
+{
+"id": "n45",
+"name": "MODE0",
+"pins": [
+{
+"componentId": "SW3",
+"pin": 8
+},
+{
+"componentId": "J2",
+"pin": 4
+}
+]
+},
+{
+"id": "n46",
+"name": "MODE1",
+"pins": [
+{
+"componentId": "SW3",
+"pin": 9
+},
+{
+"componentId": "J2",
+"pin": 5
+}
+]
+},
+{
+"id": "n47",
+"name": "MTR_EN_RAW",
+"pins": [
+{
+"componentId": "SW3",
+"pin": 6
+},
+{
+"componentId": "J3",
+"pin": 1
+}
+]
+},
+{
+"id": "n48",
+"name": "Q15_D",
+"pins": [
+{
+"componentId": "Q15",
+"pin": 3
+},
+{
+"componentId": "R23",
+"pin": 2
+}
+]
+},
+{
+"id": "n49",
+"name": "Q15_G",
+"pins": [
+{
+"componentId": "Q15",
+"pin": 1
+},
+{
+"componentId": "R21",
+"pin": 1
+}
+]
+},
+{
+"id": "n50",
+"name": "Q3_D",
+"pins": [
+{
+"componentId": "Q3",
+"pin": 2
+},
+{
+"componentId": "R4",
+"pin": 1
+}
+]
+},
+{
+"id": "n51",
+"name": "Q3_G",
+"pins": [
+{
+"componentId": "Q3",
+"pin": 1
+},
+{
+"componentId": "D4",
+"pin": 2
+},
+{
+"componentId": "R8",
+"pin": 1
+},
+{
+"componentId": "R23",
+"pin": 1
+}
+]
+},
+{
+"id": "n52",
+"name": "Q3_S",
+"pins": [
+{
+"componentId": "D1",
+"pin": 1
+},
+{
+"componentId": "Q3",
+"pin": 3
+},
+{
+"componentId": "D4",
+"pin": 1
+},
+{
+"componentId": "R8",
+"pin": 2
+}
+]
+},
+{
+"id": "n53",
+"name": "U10_A",
+"pins": [
+{
+"componentId": "U10",
+"pin": 1
+},
+{
+"componentId": "D6",
+"pin": 1
+},
+{
+"componentId": "R32",
+"pin": 1
+}
+]
+},
+{
+"id": "n54",
+"name": "VBAT",
+"pins": [
+{
+"componentId": "C5",
+"pin": 1
+},
+{
+"componentId": "TB2",
+"pin": 1
+},
+{
+"componentId": "TB6",
+"pin": 2
+},
+{
+"componentId": "TB7",
+"pin": 2
+},
+{
+"componentId": "Q11",
+"pin": 3
+},
+{
+"componentId": "R20",
+"pin": 2
+},
+{
+"componentId": "D5",
+"pin": 1
+},
+{
+"componentId": "J5",
+"pin": 4
+}
+]
+},
+{
+"id": "n55",
+"name": "VHP_IN",
+"pins": [
+{
+"componentId": "TB6",
+"pin": 1
+},
+{
+"componentId": "Q11",
+"pin": 2
+}
+]
+},
+{
+"id": "n56",
+"name": "V_CHG",
+"pins": [
+{
+"componentId": "F1",
+"pin": 2
+},
+{
+"componentId": "TB2",
+"pin": 2
+},
+{
+"componentId": "R1",
+"pin": 1
+},
+{
+"componentId": "J5",
+"pin": 5
+}
+]
+}
+],
+"unused": [
+{
+"componentId": "F2",
+"pin": 2
+},
+{
+"componentId": "SW3",
+"pin": 14
+},
+{
+"componentId": "TB9",
+"pin": 2
+},
+{
+"componentId": "TB10",
+"pin": 1
+},
+{
+"componentId": "TB10",
+"pin": 2
+},
+{
+"componentId": "U8",
+"pin": 5
+},
+{
+"componentId": "U8",
+"pin": 7
+},
+{
+"componentId": "U8",
+"pin": 8
+},
+{
+"componentId": "U9",
+"pin": 1
+},
+{
+"componentId": "U9",
+"pin": 2
+},
+{
+"componentId": "U9",
+"pin": 4
+},
+{
+"componentId": "R4",
+"pin": 2
+},
+{
+"componentId": "R4",
+"pin": 3
+},
+{
+"componentId": "R6",
+"pin": 2
+},
+{
+"componentId": "R6",
+"pin": 3
+}
+]
+}
+}
