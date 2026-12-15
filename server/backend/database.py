@@ -125,6 +125,13 @@ def strip_mongo_ids(docs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return [strip_mongo_id(d) for d in docs if d is not None]
 
 
+def get_active_edges(db: Any) -> List[Dict[str, Any]]:
+    """Riwayat edge lama dipertahankan, tetapi bukan lagi bagian topologi aktif."""
+    active = db['maps'].find_one({'state': 'ACTIVE'}) or db['maps'].find_one({'status': 'ACTIVE'})
+    ids = [e['id'] for e in (active or {}).get('map', {}).get('edges', [])]
+    return strip_mongo_ids(list(db['edges'].find({'id': {'$in': ids}})))
+
+
 def seed_database(db: Any) -> Dict[str, Any]:
     """
     Melakukan seeding awal ke MongoDB jika koleksi masih kosong (Bagian 8, 9, 10, 11):

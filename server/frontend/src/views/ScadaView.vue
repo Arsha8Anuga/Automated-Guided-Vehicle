@@ -1,14 +1,31 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, h, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { NAlert, NButton, NCard, NCollapse, NCollapseItem, NDataTable, NDrawer, NDrawerContent, NEmpty, NInput, NInputNumber, NProgress, NSelect, NTabPane, NTabs, NTag, type DataTableColumns } from 'naive-ui'
+import { Activity, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Battery, Box, Check, CirclePause, Cpu, Gauge, MapPin, Navigation, Play, Radio, RotateCcw, Settings2, Shield, Square, TriangleAlert, Zap } from '@lucide/vue'
+import AgvConsole from '../components/AgvConsole.vue'
+import IntelligencePanel from '../components/IntelligencePanel.vue'
+import TerrainPanel from '../components/TerrainPanel.vue'
+import MetricCard from '../components/MetricCard.vue'
+import TrendChart from '../components/TrendChart.vue'
+import { observability } from '../services/observability'
 import ArenaMapSvg from '../components/ArenaMapSvg.vue'
+import AutoStationToggle from '../components/AutoStationToggle.vue'
 import {
+  PAYLOAD_MAX_G,
   acknowledgeAlarm,
   appStore,
   sendAgvCommand,
   showToast,
   updateBehaviorParam,
 } from '../services/api'
-import type { AGVMode, ParamItem } from '../types/agv'
+import type { AGVMode, AlarmItem, ParamItem } from '../types/agv'
+import {
+  formatAgvModeLabel,
+  formatAgvStateLabel,
+  formatAgvSubstateLabel,
+  formatStationName,
+  isAgvErrorOrStoppedState,
+} from '../utils/agvLabels'
 
 const ALL_NODES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']
 const ALL_EDGES = [
@@ -25,13 +42,21 @@ const ALL_EDGES = [
   'C-F',
   'F-I',
 ]
-const MODES: AGVMode[] = ['AUTO', 'SEMI_AUTO', 'MANUAL', 'MAINTENANCE']
+
+const PRIMARY_MODES: { value: AGVMode; label: string; desc: string }[] = [
+  { value: 'AUTO', label: 'Otomatis', desc: 'Menjalankan pesanan produksi secara otomatis' },
+  { value: 'SEMI_AUTO', label: 'Semi-Otomatis', desc: 'Bergerak sesuai daftar titik tujuan' },
+  { value: 'MANUAL', label: 'Manual', desc: 'Dikendalikan langsung lewat tombol / keyboard' },
+]
+
+// Panel lipat Pengaturan Teknis & Kalibrasi (tertutup secara default)
+const showTechnicalSettings = ref(false)
 
 // Form Set Pose
 const poseNode = ref('A')
 const poseFacingEdge = ref('A-B')
 
-// Editor Antrean SEMI_AUTO
+// Editor Antrean Semi-Otomatis
 const semiNodeToAdd = ref('C')
 const semiQueuePreset = ref('A,B,C,F,I')
 
@@ -44,10 +69,12 @@ const editedParams = reactive<Record<string, number>>({})
 // Deadman Manual Drive (10 Hz saat tombol ditahan, 0 saat dilepas)
 const activeManualDir = ref<string | null>(null)
 let deadmanInterval: ReturnType<typeof setInterval> | null = null
+let manualSource = appStore.source
 
 const isMovingLocked = computed(() => appStore.agv.state === 'MOVING')
 const canOperate = computed(() => appStore.role === 'operator' || appStore.role === 'engineer')
 const isEngineer = computed(() => appStore.role === 'engineer')
+const showResetButton = computed(() => isAgvErrorOrStoppedState(appStore.agv.state))
 
 // AGV dianggap offline bila belum ada laporan state (UNKNOWN) atau HP & ESP32 sama-sama offline
 const isOffline = computed(
@@ -56,10 +83,7 @@ const isOffline = computed(
     (appStore.agv.conn?.hp !== 'online' && appStore.agv.conn?.esp !== 'online'),
 )
 
-// Batas payload (usulan OPEN-18): di atas 1000 g = OVERWEIGHT
-const PAYLOAD_MAX_G = 1000
-
-// Batas kecepatan manual dari parameter `v_manual_max` (v1.1: 0.10 m/s)
+// Batas kecepatan manual dari parameter `v_manual_max` (v1.2: 0.10 m/s)
 const manualMaxMs = computed(() => {
   const p = appStore.params.find((x) => x.key === 'v_manual_max')
   return typeof p?.value === 'number' && p.value > 0 ? p.value : 0.1
@@ -70,18 +94,174 @@ function fmt(val: number | null | undefined, digits = 1): string {
   return typeof val === 'number' && Number.isFinite(val) ? val.toFixed(digits) : '—'
 }
 
-const batterySocPct = computed(() => {
+const batterySocNum = computed<number | null>(() => {
   const raw = appStore.agv.battery?.soc
-  if (typeof raw !== 'number') return '—'
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) return null
   const pct = raw <= 1.05 ? raw * 100 : raw
-  return String(Math.round(pct * 10) / 10)
+  return Math.round(pct * 10) / 10
 })
 
-// Arus per rail dari blok `power` (v1.1); shunt R005 hanya bermakna sampai 0,01 A
+const batterySocPct = computed(() => (batterySocNum.value == null ? '—' : String(batterySocNum.value)))
+
+const batteryCondition = computed(() => {
+  switch (appStore.agv.battery?.level) {
+    case 'OK':
+      return { label: 'Normal', badge: 'bg-emerald-100 text-emerald-800 border border-emerald-200' }
+    case 'WARNING':
+      return { label: 'Perhatian', badge: 'bg-amber-100 text-amber-800 border border-amber-200' }
+    case 'LOW':
+      return { label: 'Rendah', badge: 'bg-orange-100 text-orange-800 border border-orange-200' }
+    case 'CRITICAL':
+      return { label: 'Kritis', badge: 'bg-rose-100 text-rose-800 border border-rose-200' }
+    default:
+      return { label: '—', badge: 'bg-slate-100 text-slate-600 border border-slate-200' }
+  }
+})
+
+const payloadStatus = computed(() => {
+  const rawWeight = appStore.agv.payload?.weight_g
+  if (typeof rawWeight !== 'number' || !Number.isFinite(rawWeight)) {
+    return {
+      label: '—',
+      weightText: '— gram',
+      cardClass: 'border-slate-200 bg-slate-50',
+      badgeClass: 'bg-slate-100 text-slate-600 border border-slate-200',
+      textClass: 'text-slate-500',
+    }
+  }
+  const weight = Math.round(rawWeight)
+  const present = Boolean(appStore.agv.payload?.present)
+  if (weight > PAYLOAD_MAX_G) {
+    return {
+      label: 'Melebihi Batas',
+      weightText: `${weight} gram`,
+      cardClass: 'border-rose-200 bg-rose-50',
+      badgeClass: 'bg-rose-100 text-rose-800 border border-rose-200',
+      textClass: 'text-rose-700',
+    }
+  }
+  if (present) {
+    return {
+      label: 'Terisi',
+      weightText: `${weight} gram`,
+      cardClass: 'border-amber-200 bg-amber-50/70',
+      badgeClass: 'bg-amber-100 text-amber-800 border border-amber-200',
+      textClass: 'text-amber-800',
+    }
+  }
+  return {
+    label: 'Kosong',
+    weightText: `${weight} gram`,
+    cardClass: 'border-slate-200 bg-slate-50',
+    badgeClass: 'bg-white text-slate-600 border border-slate-200',
+    textClass: 'text-slate-800',
+  }
+})
+
+// Panduan singkat 1 baris dalam bahasa sehari-hari sesuai kondisi robot
+const guidanceBanner = computed(() => {
+  if (isOffline.value) {
+    return {
+      badge: 'MENUNGGU KONEKSI',
+      message:
+        'Robot belum terhubung ke server. Nyalakan AGV atau simulator Unity agar telemetri dan peta tampil langsung.',
+      wrapClass: 'border-slate-200 bg-white text-slate-700',
+      badgeClass: 'bg-slate-100 text-slate-700 border border-slate-200',
+    }
+  }
+  if (showResetButton.value) {
+    return {
+      badge: 'PERLU RESET',
+      message:
+        'Robot sedang berhenti demi keamanan atau terjadi gangguan. Pastikan area sekitar aman lalu klik tombol Reset di bawah.',
+      wrapClass: 'border-rose-200 bg-rose-50 text-rose-900',
+      badgeClass: 'bg-rose-600 text-white',
+    }
+  }
+  if (appStore.agv.state === 'WAIT_DECISION') {
+    return {
+      badge: 'BUTUH KEPUTUSAN',
+      message:
+        'Semua jalur ke stasiun tujuan terhalang. Pilih tindakan lanjut pada banner peringatan atau buka akses jalur dari peta.',
+      wrapClass: 'border-amber-300 bg-amber-50 text-amber-900',
+      badgeClass: 'bg-amber-500 text-white',
+    }
+  }
+  if (appStore.agv.state === 'WAIT_OBSTACLE') {
+    return {
+      badge: 'ADA HALANGAN',
+      message:
+        'Sensor mendeteksi halangan di depan robot. Robot menunggu jalur terbuka atau mencari rute memutar otomatis.',
+      wrapClass: 'border-amber-200 bg-amber-50 text-amber-900',
+      badgeClass: 'bg-amber-500 text-white',
+    }
+  }
+  if (appStore.agv.state === 'AT_STATION') {
+    return {
+      badge: 'DI STASIUN',
+      message: appStore.autoStationMode
+        ? 'Robot sedang memproses bongkar/muat di stasiun — Auto-Station (3s) akan melanjutkan otomatis.'
+        : 'Robot tiba di stasiun. Selesaikan muat/bongkar barang lalu tekan Konfirmasi di Pengaturan Teknis.',
+      wrapClass: 'border-blue-200 bg-blue-50 text-blue-900',
+      badgeClass: 'bg-blue-600 text-white',
+    }
+  }
+  if (appStore.agv.state === 'MOVING') {
+    return {
+      badge: 'SEDANG BERJALAN',
+      message: 'Robot sedang bergerak mengikuti garis lintasan menuju titik tujuan.',
+      wrapClass: 'border-blue-200 bg-blue-50 text-blue-900',
+      badgeClass: 'bg-blue-600 text-white',
+    }
+  }
+  if (appStore.agv.state === 'PAUSED') {
+    return {
+      badge: 'DIJEDA',
+      message: 'Perjalanan robot dijeda sementara. Klik tombol ▶ Mulai untuk melanjutkan kembali.',
+      wrapClass: 'border-amber-200 bg-amber-50 text-amber-900',
+      badgeClass: 'bg-amber-500 text-white',
+    }
+  }
+  if (!appStore.agv.pose_valid) {
+    return {
+      badge: 'KALIBRASI POSISI',
+      message:
+        'Posisi robot belum diketahui. Buka ⚙️ Pengaturan Teknis & Kalibrasi untuk mengatur posisi awal (Set Pose).',
+      wrapClass: 'border-amber-200 bg-amber-50 text-amber-900',
+      badgeClass: 'bg-amber-500 text-white',
+    }
+  }
+  return {
+    badge: 'SIAP BEROPERASI',
+    message: 'Robot siap beroperasi. Buka tab Produksi & Laporan untuk memulai pengiriman otomatis.',
+    wrapClass: 'border-blue-200 bg-blue-50/80 text-blue-900',
+    badgeClass: 'bg-emerald-600 text-white',
+  }
+})
+
+// Arus per rail dari blok `power` (v1.1/v1.2); shunt R005 bermakna sampai 0,01 A
 const powerRails = computed(() => {
   const rails = appStore.agv.power?.rails_a
   if (!rails) return []
   return Object.entries(rails).map(([name, amp]) => ({ name, text: fmt(amp, 2) }))
+})
+
+const currentLocationLabel = computed(() => {
+  const node = appStore.agv.pose?.node
+  if (node) return formatStationName(node)
+  const edge = appStore.agv.pose?.edge
+  if (edge && edge.length >= 2) return `Jalur ${edge[0]} → ${edge[1]}`
+  return '—'
+})
+
+const robotActivitySummary = computed(() => {
+  if (appStore.agv.mission_id) {
+    return `Tugas ${appStore.agv.mission_id}`
+  }
+  const subLabel = formatAgvSubstateLabel(appStore.agv.substate)
+  if (subLabel) return subLabel
+  if (isOffline.value) return 'Menunggu koneksi robot'
+  return appStore.agv.ready ? 'Siap menerima perintah' : 'Menunggu kondisi siap'
 })
 
 const groupedParams = computed(() => {
@@ -100,14 +280,18 @@ const groupedParams = computed(() => {
   return { O: classO, S: classS, A: classA }
 })
 
+function formatNodeOptionLabel(nodeId: string): string {
+  return formatStationName(nodeId)
+}
+
 async function dispatchCmd(type: string, args: Record<string, unknown> = {}, label?: string) {
   if (!canOperate.value) {
-    showToast('Peran viewer hanya memiliki akses baca (Read-Only)', 'error')
+    showToast('Akun viewer hanya dapat memantau (Mode Baca)', 'error')
     return
   }
   try {
     await sendAgvCommand(type, args)
-    // Server hanya meneruskan perintah (status `pending`); tampilan berubah setelah AGV melapor sendiri
+    // Server meneruskan perintah (status `pending`); status UI diperbarui setelah AGV melapor
     if (label) {
       showToast(`Perintah '${label}' dikirim — menunggu konfirmasi AGV`, 'success')
     }
@@ -116,12 +300,20 @@ async function dispatchCmd(type: string, args: Record<string, unknown> = {}, lab
   }
 }
 
-async function handleModeChange(targetMode: AGVMode) {
-  if (isMovingLocked.value) {
-    showToast('Mode terkunci saat AGV sedang bergerak (FR-40)', 'error')
+async function handlePrimaryStart() {
+  if (appStore.agv.state === 'PAUSED') {
+    await dispatchCmd('resume', {}, 'Lanjutkan Robot')
     return
   }
-  await dispatchCmd('set_mode', { mode: targetMode }, `Set Mode ${targetMode}`)
+  await dispatchCmd('start', {}, 'Mulai')
+}
+
+async function handleModeChange(targetMode: AGVMode) {
+  if (isMovingLocked.value) {
+    showToast('Mode terkunci saat robot sedang berjalan (FR-40)', 'error')
+    return
+  }
+  await dispatchCmd('set_mode', { mode: targetMode }, `Mode ${formatAgvModeLabel(targetMode)}`)
 }
 
 async function handleSetPose() {
@@ -137,8 +329,9 @@ async function handleSetPose() {
 // ============================================================================
 
 function startManualDeadman(dir: 'FORWARD' | 'BACKWARD' | 'LEFT' | 'RIGHT') {
-  if (!canOperate.value) return
+  if (!manualAllowed.value) return
   stopManualDeadman(false)
+  manualSource = appStore.source
   activeManualDir.value = dir
 
   const getVel = () => {
@@ -159,7 +352,7 @@ function startManualDeadman(dir: 'FORWARD' | 'BACKWARD' | 'LEFT' | 'RIGHT') {
 
   const sendTick = () => {
     const velPayload = getVel()
-    sendAgvCommand('manual_vel', velPayload).catch(() => {})
+    sendAgvCommand('manual_vel', velPayload, manualSource).catch(() => {})
   }
 
   sendTick()
@@ -172,17 +365,18 @@ function stopManualDeadman(sendZero = true) {
     deadmanInterval = null
   }
   if (activeManualDir.value && sendZero && canOperate.value) {
-    sendAgvCommand('manual_vel', { v_mms: 0, w_mrads: 0, v: 0.0, w: 0.0 }).catch(() => {})
+    sendAgvCommand('manual_vel', { v_mms: 0, w_mrads: 0, v: 0.0, w: 0.0 }, manualSource).catch(() => {})
   }
   activeManualDir.value = null
 }
 
 function handleKeyDown(e: KeyboardEvent) {
   if (appStore.agv.mode !== 'MANUAL') return
-  if (['INPUT', 'SELECT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName) || (e.target as HTMLElement)?.isContentEditable || (e.target as HTMLElement)?.closest('.xterm, [role=dialog], .n-base-selection, .n-base-select-menu, button')) return
   if (e.repeat) return
 
   const key = e.key.toLowerCase()
+  if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) e.preventDefault()
   if (key === 'w' || e.key === 'ArrowUp') startManualDeadman('FORWARD')
   else if (key === 's' || e.key === 'ArrowDown') startManualDeadman('BACKWARD')
   else if (key === 'a' || e.key === 'ArrowLeft') startManualDeadman('LEFT')
@@ -200,16 +394,24 @@ function handleKeyUp(e: KeyboardEvent) {
 onMounted(() => {
   window.addEventListener('keydown', handleKeyDown)
   window.addEventListener('keyup', handleKeyUp)
+  window.addEventListener('blur', releaseManual)
+  window.addEventListener('pointerup', releaseManual)
+  window.addEventListener('pointercancel', releaseManual)
+  document.addEventListener('visibilitychange', handleVisibility)
 })
 
 onBeforeUnmount(() => {
-  stopManualDeadman(false)
+  stopManualDeadman(true)
   window.removeEventListener('keydown', handleKeyDown)
   window.removeEventListener('keyup', handleKeyUp)
+  window.removeEventListener('blur', releaseManual)
+  window.removeEventListener('pointerup', releaseManual)
+  window.removeEventListener('pointercancel', releaseManual)
+  document.removeEventListener('visibilitychange', handleVisibility)
 })
 
 // ============================================================================
-// Antrean SEMI_AUTO & Parameter MAINTENANCE
+// Antrean Semi-Otomatis & Parameter Maintenance
 // ============================================================================
 
 async function handleQueueSet() {
@@ -218,18 +420,18 @@ async function handleQueueSet() {
     .map((s) => s.trim().toUpperCase())
     .filter((s) => ALL_NODES.includes(s))
   if (nodes.length === 0) {
-    showToast('Masukkan daftar node valid (mis. A,B,C)', 'error')
+    showToast('Masukkan daftar titik tujuan yang valid (contoh: A,B,C)', 'error')
     return
   }
-  await dispatchCmd('queue_set', { nodes }, `Queue Set [${nodes.join(' -> ')}]`)
+  await dispatchCmd('queue_set', { nodes }, `Rute diatur [${nodes.join(' → ')}]`)
 }
 
 async function handleQueueAppend() {
-  await dispatchCmd('queue_append', { nodes: [semiNodeToAdd.value] }, `Tambah Node ${semiNodeToAdd.value}`)
+  await dispatchCmd('queue_append', { nodes: [semiNodeToAdd.value] }, `Tambah tujuan ${semiNodeToAdd.value}`)
 }
 
 async function handleQueueClear() {
-  await dispatchCmd('queue_clear', {}, 'Bersihkan Antrean Semi-Auto')
+  await dispatchCmd('queue_clear', {}, 'Antrean rute dikosongkan')
 }
 
 async function handleSaveParam(param: ParamItem) {
@@ -246,7 +448,7 @@ async function handleAckAlarm(alarmId: string) {
   try {
     await acknowledgeAlarm(alarmId)
   } catch (err: unknown) {
-    showToast(err instanceof Error ? err.message : 'Gagal acknowledge alarm', 'error')
+    showToast(err instanceof Error ? err.message : 'Gagal menandai alarm', 'error')
   }
 }
 
@@ -258,771 +460,75 @@ function formatTs(ts?: number | null): string {
     second: '2-digit',
   })
 }
+
+function releaseManual() { stopManualDeadman(true) }
+function handleVisibility() { if (document.hidden) releaseManual() }
+const manualAllowed = computed(() => canOperate.value && !isOffline.value && appStore.agv.pose_valid && ['MANUAL', 'MAINTENANCE'].includes(appStore.agv.mode) && !['E_STOP', 'FAULT', 'SAFE_STOP', 'LOW_BATTERY', 'CHARGING', 'POSE_UNKNOWN'].includes(appStore.agv.state))
+watch(() => [appStore.source, manualAllowed.value], releaseManual)
+const modeOptions = computed(() => [
+  ...PRIMARY_MODES.map(mode => ({ label: mode.label, value: mode.value })),
+  ...(isEngineer.value ? [{ label: 'Maintenance', value: 'MAINTENANCE' }] : []),
+])
+const nodeOptions = ALL_NODES.map(value => ({ label: formatStationName(value), value }))
+const facingEdgeOptions = computed(() => ALL_EDGES.filter(edge => edge.split('-').includes(poseNode.value)).map(value => ({ label: value, value })))
+watch(poseNode, () => { if (!facingEdgeOptions.value.some(option => option.value === poseFacingEdge.value)) poseFacingEdge.value = facingEdgeOptions.value[0]?.value || '' })
+const speedSamples = computed(() => observability.samples[appStore.source])
+const speedLabels = computed(() => speedSamples.value.map(sample => new Date(sample.ts).toLocaleTimeString('id-ID', { hour12: false, timeZone: 'Asia/Jakarta' }).replace(/\./g, ':')))
+const alarmRows = computed(() => alarmTab.value === 'active' ? appStore.activeAlarms : appStore.alarmHistory)
+const alarmColumns: DataTableColumns<AlarmItem> = [
+  { title: 'Kejadian', key: 'code', minWidth: 180, render: alarm => h('div', [h('span', { style: { fontWeight: 500 } }, alarm.code), alarm.data?.side ? h('span', { class: 'muted', style: { fontSize: '12px', marginLeft: '7px' } }, String(alarm.data.side)) : null]) },
+  { title: 'Tingkat', key: 'severity', width: 115, render: alarm => h(NTag, { size: 'small', bordered: false, type: alarm.severity === 'CRITICAL' ? 'error' : alarm.severity === 'WARNING' ? 'warning' : 'info' }, () => alarm.severity) },
+  { title: 'Perangkat', key: 'origin', width: 100, render: alarm => alarm.origin || '—' },
+  { title: 'Waktu', key: 'ts', width: 100, render: alarm => h('span', { class: 'mono muted', style: { fontSize: '12px' } }, formatTs(alarm.ts || alarm.raised_at)) },
+  { title: 'Status', key: 'active', width: 100, render: alarm => h(NTag, { size: 'small', bordered: false, type: alarm.active ? 'warning' : 'default' }, () => alarm.active ? 'Aktif' : 'Selesai') },
+  { title: '', key: 'actions', width: 130, render: alarm => alarm.acked || alarm.ack_by || alarm.acked_by ? h('span', { class: 'muted', style: { fontSize: '12px' } }, 'Sudah dibaca') : h(NButton, { size: 'small', secondary: true, disabled: !canOperate.value, onClick: () => handleAckAlarm(alarm.alarm_id) }, () => 'Tandai dibaca') },
+]
+const statusType = computed(() => isOffline.value ? 'default' as const : showResetButton.value ? 'error' as const : appStore.agv.ready ? 'success' as const : 'info' as const)
+const manualDirections = [
+  { dir: 'FORWARD' as const, icon: ArrowUp, label: 'Maju', grid: '1 / 2' },
+  { dir: 'LEFT' as const, icon: ArrowLeft, label: 'Putar kiri', grid: '2 / 1' },
+  { dir: 'RIGHT' as const, icon: ArrowRight, label: 'Putar kanan', grid: '2 / 3' },
+  { dir: 'BACKWARD' as const, icon: ArrowDown, label: 'Mundur', grid: '3 / 2' },
+]
+
 </script>
 
 <template>
-  <div class="space-y-4">
-    <!-- Banner Keputusan Operator Saat State WAIT_DECISION (FR-27) -->
-    <div
-      v-if="appStore.agv.state === 'WAIT_DECISION'"
-      class="flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-amber-500 bg-amber-950/60 p-4 shadow-xl"
-    >
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="rounded bg-amber-500 px-2 py-0.5 text-xs font-extrabold text-slate-950">
-            WAIT_DECISION (FR-27)
-          </span>
-          <h3 class="text-base font-bold text-amber-200">
-            Tidak Ada Rute Tersedia (NO_ROUTE) — Menunggu Keputusan Operator
-          </h3>
-        </div>
-        <p class="mt-1 text-xs text-amber-100/80">
-          AGV tertahan di Node <b>{{ appStore.agv.pose?.node || 'Aktif' }}</b> pada Mission
-          <b>{{ appStore.agv.mission_id || '-' }}</b> karena seluruh jalur menuju tujuan terblokir.
-        </p>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          :disabled="!canOperate"
-          class="rounded-lg bg-sky-600 px-3 py-2 text-xs font-bold text-white hover:bg-sky-500 disabled:opacity-40"
-          @click="dispatchCmd('decision', { choice: 'WAIT' }, 'Keputusan: WAIT')"
-        >
-          1. WAIT (Tunggu Jalur Buka)
-        </button>
-        <button
-          type="button"
-          :disabled="!canOperate"
-          class="rounded-lg bg-amber-600 px-3 py-2 text-xs font-bold text-white hover:bg-amber-500 disabled:opacity-40"
-          @click="dispatchCmd('decision', { choice: 'RETURN_ORIGIN' }, 'Keputusan: RETURN_ORIGIN')"
-        >
-          2. RETURN_ORIGIN (Kembali Asal)
-        </button>
-        <button
-          type="button"
-          :disabled="!canOperate"
-          class="rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white hover:bg-rose-500 disabled:opacity-40"
-          @click="dispatchCmd('decision', { choice: 'CANCEL_STAY' }, 'Keputusan: CANCEL_STAY')"
-        >
-          3. CANCEL_STAY (Batalkan di Tempat)
-        </button>
-        <button
-          type="button"
-          :disabled="!canOperate"
-          class="rounded-lg bg-purple-600 px-3 py-2 text-xs font-bold text-white hover:bg-purple-500 disabled:opacity-40"
-          @click="dispatchCmd('decision', { choice: 'MANUAL' }, 'Keputusan: Mode MANUAL')"
-        >
-          4. MANUAL (Ambil Alih)
-        </button>
-      </div>
+  <div>
+    <div class="page-heading"><div><div class="eyebrow">OPERASI / SCADA</div><h1>Pusat kendali<span class="blue">.</span></h1><p>Setiap pergerakan, dalam satu pandangan.</p></div><div class="heading-actions"><NTag :type="statusType" :bordered="false" round>{{ isOffline ? 'AGV offline' : formatAgvStateLabel(appStore.agv.state) }}</NTag><NButton secondary @click="showTechnicalSettings = true"><template #icon><Settings2 :size="16" /></template>Pengaturan</NButton></div></div>
+    <div class="metrics-grid">
+      <MetricCard label="Kecepatan robot" :value="typeof appStore.agv.vel?.v_mms === 'number' ? (appStore.agv.vel.v_mms / 1000).toFixed(2) : '—'" unit="m/s" :foot="formatAgvSubstateLabel(appStore.agv.substate) || 'Menunggu telemetri'" featured><template #icon><Gauge :size="17" /></template></MetricCard>
+      <MetricCard label="Kapasitas baterai" :value="batterySocPct" unit="%" :index="1"><template #icon><Battery :size="17" /></template><template #foot><span>{{ fmt(appStore.agv.battery?.v, 2) }} V</span><span>·</span><span :class="batterySocNum != null && batterySocNum < 20 ? 'danger' : ''">{{ batteryCondition.label === '—' ? 'Belum ada data' : batteryCondition.label }}</span></template></MetricCard>
+      <MetricCard label="Muatan saat ini" :value="typeof appStore.agv.payload?.weight_g === 'number' ? Math.round(appStore.agv.payload.weight_g) : '—'" unit="g" :index="2"><template #icon><Box :size="17" /></template><template #foot>{{ payloadStatus.label }}<span>· Maks. {{ PAYLOAD_MAX_G.toLocaleString('id-ID') }} g</span></template></MetricCard>
+      <MetricCard label="Alarm aktif" :value="appStore.activeAlarms.length" :index="3"><template #icon><TriangleAlert :size="17" /></template><template #foot><span :class="appStore.activeAlarms.length ? 'danger' : 'muted'">{{ isOffline ? 'Menunggu laporan AGV' : appStore.activeAlarms.length ? 'Perlu perhatian operator' : 'Tidak ada alarm aktif' }}</span></template></MetricCard>
     </div>
-
-    <!-- Grid Utama SCADA: Kiri = Peta Arena Live SVG, Kanan = Telemetri & Kontrol -->
-    <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
-      <!-- Kolom Kiri (5/12): Peta Arena Live SVG -->
-      <div class="lg:col-span-5">
-        <ArenaMapSvg />
-      </div>
-
-      <!-- Kolom Kanan (7/12): Telemetri Real-Time & Kontrol Supervisory -->
-      <div class="space-y-4 lg:col-span-7">
-        <!-- 1. Panel Telemetri & Status AGV Real-Time -->
-        <div class="rounded-xl border border-slate-800 bg-slate-900/90 p-4 shadow-lg">
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
-            <div class="flex items-center gap-2">
-              <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">
-                Telemetri &amp; Status AGV-1
-              </h2>
-              <span
-                class="rounded-full px-2.5 py-0.5 text-xs font-bold"
-                :class="
-                  isOffline
-                    ? 'bg-slate-800 text-slate-300 border border-slate-600'
-                    : appStore.agv.ready
-                      ? 'bg-emerald-950 text-emerald-300 border border-emerald-700'
-                      : 'bg-amber-950 text-amber-300 border border-amber-700'
-                "
-              >
-                {{ isOffline ? 'OFFLINE / BELUM ADA DATA' : appStore.agv.ready ? 'READY FOR MISSION' : 'BUSY / NOT READY' }}
-              </span>
-              <span
-                v-if="appStore.source === 'sim'"
-                class="rounded-full border border-fuchsia-500 bg-fuchsia-950 px-2.5 py-0.5 text-xs font-extrabold text-fuchsia-200"
-              >
-                DATA SIMULASI
-              </span>
-            </div>
-
-            <!-- Indikator Koneksi HP, ESP32, & Sinkronisasi Peta -->
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span
-                class="rounded px-2 py-0.5 font-semibold"
-                :class="
-                  appStore.agv.conn?.hp === 'online'
-                    ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-700/60'
-                    : 'bg-rose-950/80 text-rose-300 border border-rose-700/60'
-                "
-              >
-                HP: {{ (appStore.agv.conn?.hp || 'offline').toUpperCase() }}
-              </span>
-              <span
-                class="rounded px-2 py-0.5 font-semibold"
-                :class="
-                  appStore.agv.conn?.esp === 'online'
-                    ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-700/60'
-                    : 'bg-rose-950/80 text-rose-300 border border-rose-700/60'
-                "
-              >
-                ESP32: {{ (appStore.agv.conn?.esp || 'offline').toUpperCase() }}
-              </span>
-              <span
-                class="rounded px-2 py-0.5 font-semibold"
-                :class="
-                  appStore.mapSync.synced
-                    ? 'bg-sky-950/80 text-sky-300 border border-sky-700/60'
-                    : 'bg-amber-950/80 text-amber-300 border border-amber-700/60'
-                "
-              >
-                Map v{{ appStore.agv.map_version ?? '?' }} ({{ appStore.mapSync.synced ? 'SYNCED' : appStore.agv.map_version == null ? 'BELUM DILAPORKAN' : 'MISMATCH' }})
-              </span>
-            </div>
-          </div>
-
-          <!-- Kartu Metrik Telemetri -->
-          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <!-- State & Substate -->
-            <div class="rounded-lg border border-slate-800 bg-slate-950/80 p-3">
-              <div class="text-[11px] font-medium text-slate-400">State / Substate</div>
-              <div class="mt-1 text-base font-extrabold text-cyan-400">
-                {{ appStore.agv.state }}
-              </div>
-              <div class="text-xs font-semibold text-slate-300">
-                Sub: {{ appStore.agv.substate || '-' }} | STM: {{ appStore.agv.stm_state || '—' }}
-              </div>
-            </div>
-
-            <!-- Mode & Mission Aktif -->
-            <div class="rounded-lg border border-slate-800 bg-slate-950/80 p-3">
-              <div class="text-[11px] font-medium text-slate-400">Mode &amp; Mission Aktif</div>
-              <div class="mt-1 text-base font-extrabold text-emerald-400">
-                {{ appStore.agv.mode === 'UNKNOWN' ? '—' : appStore.agv.mode }}
-              </div>
-              <div class="truncate text-xs text-slate-300">
-                {{ appStore.agv.mission_id ? `${appStore.agv.mission_id} (${appStore.agv.step || '-'})` : 'Tidak ada mission' }}
-              </div>
-            </div>
-
-            <!-- Pose & Kecepatan -->
-            <div class="rounded-lg border border-slate-800 bg-slate-950/80 p-3">
-              <div class="text-[11px] font-medium text-slate-400">Pose &amp; Kecepatan</div>
-              <div class="mt-1 text-sm font-bold text-white">
-                Node: {{ appStore.agv.pose?.node || (appStore.agv.pose?.edge ? appStore.agv.pose.edge.join('→') : '-') }}
-                <span class="text-xs font-normal text-slate-400">(s={{ fmt(appStore.agv.pose?.s_cm, 1) }}cm)</span>
-              </div>
-              <div class="text-xs text-slate-300">
-                ({{ fmt(appStore.agv.pose?.x_cm, 0) }}, {{ fmt(appStore.agv.pose?.y_cm, 0) }}) cm |
-                θ={{ fmt(appStore.agv.pose?.theta_deg, 0) }}° | {{ appStore.agv.vel?.v_mms ?? '—' }} mm/s
-              </div>
-            </div>
-
-            <!-- Baterai 4S LiFePO4 -->
-            <div class="rounded-lg border border-slate-800 bg-slate-950/80 p-3">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-medium text-slate-400">Baterai</span>
-                <span
-                  class="rounded px-1.5 py-0.5 text-[10px] font-bold"
-                  :class="{
-                    'bg-emerald-950 text-emerald-300': appStore.agv.battery?.level === 'OK',
-                    'bg-amber-950 text-amber-300': appStore.agv.battery?.level === 'WARNING',
-                    'bg-orange-950 text-orange-300': appStore.agv.battery?.level === 'LOW',
-                    'bg-rose-950 text-rose-300': appStore.agv.battery?.level === 'CRITICAL',
-                  }"
-                >
-                  {{ appStore.agv.battery?.level || '—' }}
-                </span>
-              </div>
-              <div class="mt-1 text-base font-extrabold text-white">{{ batterySocPct }}%</div>
-              <div class="text-xs text-slate-300">
-                {{ fmt(appStore.agv.battery?.v, 2) }} V | {{ fmt(appStore.agv.battery?.i_a, 2) }} A
-              </div>
-            </div>
-          </div>
-
-          <!-- Blok `power` telemetry v1.1 (tampil hanya bila AGV mengirimnya) -->
-          <div
-            v-if="appStore.agv.power"
-            class="mt-3 rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2 text-xs text-slate-300"
-          >
-            <span class="text-[11px] text-slate-400">Daya (INA226/INA3221, shunt R005):</span>
-            VBAT {{ fmt(appStore.agv.power.vbat_v, 2) }} V | IBAT {{ fmt(appStore.agv.power.ibat_a, 2) }} A
-            <span v-if="appStore.agv.power.cells_v?.length">
-              | Sel: {{ appStore.agv.power.cells_v.map((c) => fmt(c, 2)).join(' / ') }} V
-            </span>
-            <span v-for="r in powerRails" :key="r.name"> | {{ r.name }} {{ r.text }} A</span>
-          </div>
-
-          <!-- Baris Kedua: Payload, Suhu, Rute Aktif, & Validitas Pose -->
-          <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
-              <div>
-                <div class="text-[11px] text-slate-400">Muatan Tray (Load Cell)</div>
-                <div class="text-sm font-bold text-white">{{ appStore.agv.payload?.weight_g ?? '—' }} g</div>
-              </div>
-              <span
-                class="rounded px-2 py-0.5 text-[10px] font-bold"
-                :class="
-                  (appStore.agv.payload?.weight_g ?? 0) > PAYLOAD_MAX_G
-                    ? 'bg-rose-950 text-rose-300 border border-rose-700'
-                    : appStore.agv.payload?.present
-                      ? 'bg-sky-950 text-sky-300 border border-sky-700'
-                      : 'bg-slate-800 text-slate-400'
-                "
-              >
-                {{
-                  (appStore.agv.payload?.weight_g ?? 0) > PAYLOAD_MAX_G
-                    ? 'OVERWEIGHT!'
-                    : appStore.agv.payload?.present
-                      ? 'ADA MUATAN'
-                      : 'KOSONG'
-                }}
-              </span>
-            </div>
-
-            <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
-              <div>
-                <div class="text-[11px] text-slate-400">Suhu Driver / Baterai</div>
-                <div class="text-sm font-bold text-white">
-                  {{ fmt(appStore.agv.temp_c?.driver, 1) }}°C /
-                  {{ fmt(appStore.agv.temp_c?.battery, 1) }}°C
-                </div>
-              </div>
-              <span class="text-xs text-slate-400">RSSI {{ appStore.agv.rssi_dbm ?? '—' }} dBm</span>
-            </div>
-
-            <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
-              <div class="truncate">
-                <div class="text-[11px] text-slate-400">Rute Aktif</div>
-                <div class="truncate text-xs font-bold text-cyan-300">
-                  {{ appStore.agv.route?.length ? appStore.agv.route.join(' → ') : 'Standby' }}
-                </div>
-              </div>
-              <span
-                class="rounded px-2 py-0.5 text-[10px] font-bold"
-                :class="
-                  appStore.agv.pose_valid
-                    ? 'bg-emerald-950 text-emerald-300'
-                    : 'bg-rose-950 text-rose-300'
-                "
-              >
-                {{ appStore.agv.pose_valid ? 'POSE VALID' : 'POSE UNKNOWN' }}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. Panel Kontrol Supervisory & Pemilihan Mode -->
-        <div class="rounded-xl border border-slate-800 bg-slate-900/90 p-4 shadow-lg space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">
-              Kontrol Supervisory &amp; Operasi Stasiun
-            </h2>
-            <span class="text-xs text-slate-400">
-              Peran Aktif: <b class="uppercase text-emerald-400">{{ appStore.role }}</b>
-            </span>
-          </div>
-
-          <!-- Tombol Aksi Utama: Start, Pause, Resume, Stop, Reset Fault -->
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              :disabled="!canOperate"
-              class="rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-emerald-500 disabled:opacity-40"
-              @click="dispatchCmd('start', {}, 'Start')"
-            >
-              ▶ Start
-            </button>
-            <button
-              type="button"
-              :disabled="!canOperate"
-              class="rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-amber-500 disabled:opacity-40"
-              @click="dispatchCmd('pause', {}, 'Pause')"
-            >
-              ⏸ Pause
-            </button>
-            <button
-              type="button"
-              :disabled="!canOperate"
-              class="rounded-lg bg-sky-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-sky-500 disabled:opacity-40"
-              @click="dispatchCmd('resume', {}, 'Resume')"
-            >
-              ⏯ Resume
-            </button>
-            <button
-              type="button"
-              :disabled="!canOperate"
-              class="rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-rose-500 disabled:opacity-40"
-              @click="dispatchCmd('stop', {}, 'Safe Stop')"
-            >
-              ⏹ Stop
-            </button>
-            <button
-              type="button"
-              :disabled="!canOperate"
-              class="rounded-lg border border-emerald-500/60 bg-emerald-950/60 px-3.5 py-2 text-xs font-bold text-emerald-300 transition hover:bg-emerald-900/60 disabled:opacity-40"
-              @click="dispatchCmd('reset_fault', {}, 'Reset Fault')"
-            >
-              ↻ Reset Fault
-            </button>
-
-            <!-- Tombol Konfirmasi Stasiun (LOADING / UNLOADING) -->
-            <button
-              type="button"
-              :disabled="!canOperate"
-              class="ml-auto rounded-lg px-3.5 py-2 text-xs font-bold transition disabled:opacity-40"
-              :class="
-                appStore.agv.substate === 'LOADING' || appStore.agv.step === 'LOADING'
-                  ? 'bg-cyan-500 text-slate-950 animate-pulse shadow-lg shadow-cyan-500/30'
-                  : 'bg-slate-800 text-cyan-300 hover:bg-slate-700'
-              "
-              @click="dispatchCmd('confirm_loaded', {}, 'Konfirmasi Loaded')"
-            >
-              📦 Konfirmasi Loaded
-            </button>
-            <button
-              type="button"
-              :disabled="!canOperate"
-              class="rounded-lg px-3.5 py-2 text-xs font-bold transition disabled:opacity-40"
-              :class="
-                appStore.agv.substate === 'UNLOADING' || appStore.agv.step === 'UNLOADING'
-                  ? 'bg-teal-400 text-slate-950 animate-pulse shadow-lg shadow-teal-400/30'
-                  : 'bg-slate-800 text-teal-300 hover:bg-slate-700'
-              "
-              @click="dispatchCmd('confirm_unloaded', {}, 'Konfirmasi Unloaded')"
-            >
-              📤 Konfirmasi Unloaded
-            </button>
-          </div>
-
-          <!-- Pemilih Mode Operasi (Terkunci Saat AGV Bergerak - FR-40) & Form Set Pose -->
-          <div class="grid grid-cols-1 gap-3 pt-1 md:grid-cols-2">
-            <!-- Selector Mode -->
-            <div class="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-              <div class="mb-2 flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-300">Mode Operasi AGV</span>
-                <span v-if="isMovingLocked" class="text-[10px] font-bold text-amber-400">
-                  🔒 Terkunci saat MOVING (FR-40)
-                </span>
-              </div>
-              <div class="grid grid-cols-4 gap-1.5">
-                <button
-                  v-for="m in MODES"
-                  :key="m"
-                  type="button"
-                  :disabled="!canOperate || isMovingLocked"
-                  class="rounded-md px-2 py-1.5 text-[11px] font-bold transition disabled:opacity-40"
-                  :class="
-                    appStore.agv.mode === m
-                      ? 'bg-emerald-600 text-white shadow'
-                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                  "
-                  @click="handleModeChange(m)"
-                >
-                  {{ m }}
-                </button>
-              </div>
-            </div>
-
-            <!-- Form Set Pose (FR-32..FR-34) -->
-            <div class="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-              <div class="mb-2 text-xs font-semibold text-slate-300">
-                Inisialisasi Pose (`set_pose` — Node &amp; Arah Edge)
-              </div>
-              <div class="flex items-center gap-2">
-                <select
-                  v-model="poseNode"
-                  class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white"
-                >
-                  <option v-for="n in ALL_NODES" :key="n" :value="n">Node {{ n }}</option>
-                </select>
-                <select
-                  v-model="poseFacingEdge"
-                  class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white"
-                >
-                  <option v-for="e in ALL_EDGES" :key="e" :value="e">Edge {{ e }}</option>
-                </select>
-                <button
-                  type="button"
-                  :disabled="!canOperate"
-                  class="rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-500 disabled:opacity-40"
-                  @click="handleSetPose"
-                >
-                  Set Pose
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 3. Panel Kontekstual Berdasarkan Mode Aktif -->
-          <!-- Mode MANUAL: D-Pad Deadman 10 Hz -->
-          <div
-            v-if="appStore.agv.mode === 'MANUAL'"
-            class="rounded-lg border border-purple-500/40 bg-purple-950/20 p-3"
-          >
-            <div class="mb-2 flex items-center justify-between">
-              <span class="text-xs font-bold text-purple-300">
-                🕹 Kontrol Manual Deadman (10 Hz saat ditahan, 0 saat dilepas — Maks {{ manualMaxMs.toFixed(2) }} m/s)
-              </span>
-              <span class="text-[11px] text-purple-200/80">
-                Tahan tombol layar atau W/A/S/D
-              </span>
-            </div>
-            <div class="flex flex-wrap items-center justify-center gap-3 py-1">
-              <button
-                type="button"
-                class=" select-none rounded-lg border border-purple-500/50 bg-slate-900 px-4 py-2.5 text-xs font-bold text-white active:bg-purple-600"
-                @mousedown="startManualDeadman('LEFT')"
-                @mouseup="stopManualDeadman(true)"
-                @mouseleave="stopManualDeadman(true)"
-                @touchstart.prevent="startManualDeadman('LEFT')"
-                @touchend.prevent="stopManualDeadman(true)"
-              >
-                ↺ Putar Kiri (A)
-              </button>
-              <button
-                type="button"
-                class="select-none rounded-lg border border-purple-500/50 bg-slate-900 px-5 py-2.5 text-xs font-bold text-white active:bg-purple-600"
-                @mousedown="startManualDeadman('FORWARD')"
-                @mouseup="stopManualDeadman(true)"
-                @mouseleave="stopManualDeadman(true)"
-                @touchstart.prevent="startManualDeadman('FORWARD')"
-                @touchend.prevent="stopManualDeadman(true)"
-              >
-                ▲ Maju {{ manualMaxMs.toFixed(2) }} m/s (W)
-              </button>
-              <button
-                type="button"
-                class="select-none rounded-lg border border-purple-500/50 bg-slate-900 px-4 py-2.5 text-xs font-bold text-white active:bg-purple-600"
-                @mousedown="startManualDeadman('BACKWARD')"
-                @mouseup="stopManualDeadman(true)"
-                @mouseleave="stopManualDeadman(true)"
-                @touchstart.prevent="startManualDeadman('BACKWARD')"
-                @touchend.prevent="stopManualDeadman(true)"
-              >
-                ▼ Mundur Maks 5cm (S)
-              </button>
-              <button
-                type="button"
-                class="select-none rounded-lg border border-purple-500/50 bg-slate-900 px-4 py-2.5 text-xs font-bold text-white active:bg-purple-600"
-                @mousedown="startManualDeadman('RIGHT')"
-                @mouseup="stopManualDeadman(true)"
-                @mouseleave="stopManualDeadman(true)"
-                @touchstart.prevent="startManualDeadman('RIGHT')"
-                @touchend.prevent="stopManualDeadman(true)"
-              >
-                ↻ Putar Kanan (D)
-              </button>
-            </div>
-          </div>
-
-          <!-- Mode SEMI_AUTO: Editor Antrean Node (FR-52 s/d FR-57) -->
-          <div
-            v-if="appStore.agv.mode === 'SEMI_AUTO'"
-            class="rounded-lg border border-sky-500/40 bg-sky-950/20 p-3 space-y-2"
-          >
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-sky-300">
-                📋 Editor Antrean Node Mode SEMI_AUTO (FR-52..FR-57)
-              </span>
-              <span class="text-xs text-slate-300">
-                Antrean Aktif:
-                <b class="text-sky-300">
-                  {{ appStore.agv.semi_auto_queue?.length ? appStore.agv.semi_auto_queue.join(' → ') : '(Kosong)' }}
-                </b>
-              </span>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-              <input
-                v-model="semiQueuePreset"
-                type="text"
-                placeholder="A,B,C,F,I"
-                class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
-              />
-              <button
-                type="button"
-                :disabled="!canOperate"
-                class="rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-500 disabled:opacity-40"
-                @click="handleQueueSet"
-              >
-                Set Antrean (`queue_set`)
-              </button>
-
-              <select
-                v-model="semiNodeToAdd"
-                class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white"
-              >
-                <option v-for="n in ALL_NODES" :key="n" :value="n">Node {{ n }}</option>
-              </select>
-              <button
-                type="button"
-                :disabled="!canOperate"
-                class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 disabled:opacity-40"
-                @click="handleQueueAppend"
-              >
-                + Append (`queue_append`)
-              </button>
-              <button
-                type="button"
-                :disabled="!canOperate"
-                class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-500 disabled:opacity-40"
-                @click="handleQueueClear"
-              >
-                Clear (`queue_clear`)
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+    <NAlert v-if="showResetButton || appStore.agv.state === 'WAIT_OBSTACLE'" :type="showResetButton ? 'error' : 'warning'" :bordered="false" style="margin-bottom:20px">{{ guidanceBanner.message }}</NAlert>
+    <NAlert v-if="appStore.agv.state === 'WAIT_DECISION'" type="warning" title="Semua jalur terhalang" style="margin-bottom:20px"><p class="panel-subtitle">Pilih tindak lanjut untuk misi {{ appStore.agv.mission_id }}.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><NButton v-for="action in [{ choice: 'WAIT', label: 'Tunggu jalur' }, { choice: 'RETURN_ORIGIN', label: 'Kembali ke asal' }, { choice: 'CANCEL_STAY', label: 'Batalkan di tempat' }, { choice: 'MANUAL', label: 'Ambil alih manual' }]" :key="action.choice" size="small" :disabled="!canOperate" @click="dispatchCmd('decision', { choice: action.choice }, action.label)">{{ action.label }}</NButton></div></NAlert>
+    <TerrainPanel />
+    <div class="scada-main-grid">
+      <div class="scada-map-column"><ArenaMapSvg /></div>
+      <NCard class="panel control-panel"><template #header><div class="panel-title"><Navigation :size="17" />Kontrol robot</div></template>
+        <div class="control-status"><span class="eyebrow">AGV / 01</span><div class="control-state"><strong style="font-size:20px;font-weight:500;letter-spacing:-.5px">{{ isOffline ? 'Belum terhubung' : formatAgvStateLabel(appStore.agv.state) }}</strong><span class="status-dot" :class="{ online: !isOffline && appStore.agv.ready }" /></div><div class="panel-subtitle">{{ robotActivitySummary }}</div></div>
+        <label class="eyebrow" for="robot-mode">Mode operasi</label><NSelect id="robot-mode" class="mode-selector" aria-label="Mode operasi robot" :value="appStore.agv.mode === 'UNKNOWN' ? null : appStore.agv.mode" :options="modeOptions" :disabled="!canOperate || isMovingLocked || isOffline" placeholder="Menunggu mode AGV" @update:value="handleModeChange" />
+        <div class="control-actions"><NButton class="main-start" type="primary" :disabled="!canOperate || isOffline || (!appStore.agv.ready && appStore.agv.state !== 'PAUSED')" @click="handlePrimaryStart"><template #icon><Play :size="15" /></template>{{ appStore.agv.state === 'PAUSED' ? 'Lanjutkan' : 'Mulai robot' }}</NButton><NButton secondary :disabled="!canOperate || isOffline" @click="dispatchCmd('pause', {}, 'Jeda')"><template #icon><CirclePause :size="15" /></template>Jeda</NButton><NButton type="error" secondary :disabled="!canOperate || isOffline" @click="dispatchCmd('stop', {}, 'Hentikan')"><template #icon><Square :size="13" /></template>Hentikan</NButton></div>
+        <NButton v-if="showResetButton" type="warning" secondary block :disabled="!canOperate" @click="dispatchCmd('reset', {}, 'Reset')"><template #icon><RotateCcw :size="15" /></template>Reset kondisi robot</NButton>
+        <div v-if="appStore.agv.mode === 'MANUAL'" class="manual-pad"><NButton v-for="control in manualDirections" :key="control.dir" :style="{ gridArea: control.grid }" :type="activeManualDir === control.dir ? 'primary' : 'default'" :disabled="!manualAllowed" :aria-label="control.label" @pointerdown.prevent="startManualDeadman(control.dir)" @pointerup="releaseManual" @pointercancel="releaseManual" @pointerleave="releaseManual"><template #icon><component :is="control.icon" :size="17" /></template></NButton><NButton style="grid-area:2/2" type="error" secondary aria-label="Berhenti manual" @click="releaseManual"><template #icon><Square :size="12" /></template></NButton></div>
+        <div class="control-divider" /><div class="control-info-row"><span>Posisi</span><strong>{{ currentLocationLabel }}</strong></div><div class="control-info-row"><span>Arah</span><strong class="mono">{{ fmt(appStore.agv.pose?.theta_deg, 1) }}°</strong></div><div class="control-info-row"><span>Validitas pose</span><NTag :type="appStore.agv.pose_valid ? 'success' : 'default'" size="small" :bordered="false">{{ appStore.agv.pose_valid ? 'Tervalidasi' : 'Belum valid' }}</NTag></div><div class="control-info-row"><span>Sinkronisasi peta</span><strong>{{ appStore.mapSync.synced ? 'Tersinkron' : 'Menunggu' }}</strong></div>
+        <div v-if="appStore.agv.substate === 'LOADING' || appStore.agv.step === 'LOADING'" style="margin:10px 0"><NButton type="primary" block secondary :disabled="!canOperate" @click="dispatchCmd('confirm_loaded', {}, 'Konfirmasi muatan')">Konfirmasi muatan masuk</NButton></div><div v-if="appStore.agv.substate === 'UNLOADING' || appStore.agv.step === 'UNLOADING'" style="margin:10px 0"><NButton type="primary" block secondary :disabled="!canOperate" @click="dispatchCmd('confirm_unloaded', {}, 'Konfirmasi bongkar')">Konfirmasi muatan turun</NButton></div>
+        <AutoStationToggle />
+      </NCard>
     </div>
-
-    <!-- Panel Editor Parameter Perilaku (Tampil Otomatis di Mode MAINTENANCE atau dapat dibuka - FR-28) -->
-    <div
-      v-if="appStore.agv.mode === 'MAINTENANCE'"
-      class="rounded-xl border border-amber-500/40 bg-slate-900/95 p-4 shadow-lg space-y-4"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
-        <div>
-          <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300">
-            🔧 Editor Parameter Perilaku AGV — Mode MAINTENANCE (FR-28)
-          </h2>
-          <p class="text-xs text-slate-400">
-            Kelas O (Operasional: Operator/Engineer), Kelas S (Safety: Hanya Engineer di mode MAINTENANCE), Kelas A (Batas Absolut Firmware: Read-Only)
-          </p>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <!-- Kelas O (Operasional) -->
-        <div class="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-          <h3 class="mb-2 text-xs font-bold uppercase text-emerald-400">
-            Kelas O — Parameter Operasional ({{ groupedParams.O.length }})
-          </h3>
-          <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
-            <div
-              v-for="p in groupedParams.O"
-              :key="p.key"
-              class="flex items-center justify-between gap-2 rounded border border-slate-800/80 bg-slate-900/70 px-2.5 py-1.5 text-xs"
-            >
-              <div>
-                <div class="font-semibold text-slate-200">{{ p.key }}</div>
-                <div class="text-[10px] text-slate-400">Min: {{ p.min }} {{ p.unit }}</div>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <input
-                  v-model.number="editedParams[p.key]"
-                  type="number"
-                  step="any"
-                  class="w-20 rounded border border-slate-700 bg-slate-950 px-2 py-1 text-right text-xs text-white"
-                />
-                <button
-                  type="button"
-                  :disabled="!canOperate"
-                  class="rounded bg-emerald-600 px-2 py-1 text-[11px] font-bold text-white hover:bg-emerald-500 disabled:opacity-40"
-                  @click="handleSaveParam(p)"
-                >
-                  Simpan
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Kelas S (Safety) -->
-        <div class="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-          <h3 class="mb-2 text-xs font-bold uppercase text-amber-400">
-            Kelas S — Parameter Safety (Hanya Engineer) ({{ groupedParams.S.length }})
-          </h3>
-          <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
-            <div
-              v-for="p in groupedParams.S"
-              :key="p.key"
-              class="flex items-center justify-between gap-2 rounded border border-slate-800/80 bg-slate-900/70 px-2.5 py-1.5 text-xs"
-            >
-              <div>
-                <div class="font-semibold text-slate-200">{{ p.key }}</div>
-                <div class="text-[10px] text-slate-400">Min: {{ p.min }} {{ p.unit }}</div>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <input
-                  v-model.number="editedParams[p.key]"
-                  type="number"
-                  step="any"
-                  :disabled="!isEngineer"
-                  class="w-20 rounded border border-slate-700 bg-slate-950 px-2 py-1 text-right text-xs text-white disabled:opacity-50"
-                />
-                <button
-                  type="button"
-                  :disabled="!isEngineer"
-                  class="rounded bg-amber-600 px-2 py-1 text-[11px] font-bold text-white hover:bg-amber-500 disabled:opacity-40"
-                  @click="handleSaveParam(p)"
-                >
-                  Simpan
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Kelas A (Batas Absolut Firmware - Read Only) -->
-        <div class="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-          <h3 class="mb-2 text-xs font-bold uppercase text-rose-400">
-            Kelas A — Batas Absolut Firmware (Read-Only) ({{ groupedParams.A.length }})
-          </h3>
-          <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
-            <div
-              v-for="p in groupedParams.A"
-              :key="p.key"
-              class="flex items-center justify-between gap-2 rounded border border-slate-800/80 bg-slate-900/40 px-2.5 py-1.5 text-xs"
-            >
-              <div>
-                <div class="font-semibold text-slate-300">{{ p.key }}</div>
-                <div class="text-[10px] text-slate-500">{{ p.description || 'Konstanta Firmware' }}</div>
-              </div>
-              <span class="rounded bg-slate-800 px-2.5 py-1 font-mono text-xs text-slate-300">
-                {{ p.value }} {{ p.unit }}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="telemetry-grid">
+      <NCard class="panel"><template #header><div class="panel-title"><Activity :size="17" />Telemetri kecepatan</div></template><template #header-extra><span class="mono muted" style="font-size:10px">mm/s · {{ speedSamples.length }} sampel</span></template><TrendChart :labels="speedLabels" :values="speedSamples.map(sample => sample.speed)" label="Kecepatan" unit="mm/s" :height="204" /></NCard>
+      <NCard class="panel"><template #header><div class="panel-title"><Cpu :size="17" />Kondisi perangkat</div></template><div class="sensor-list"><div><div class="eyebrow">Arus baterai</div><div class="sensor-value">{{ fmt(appStore.agv.battery?.i_a, 2) }}<small>A</small></div></div><div><div class="eyebrow">Suhu driver</div><div class="sensor-value">{{ fmt(appStore.agv.temp_c?.driver) }}<small>°C</small></div></div><div><div class="eyebrow">Suhu baterai</div><div class="sensor-value">{{ fmt(appStore.agv.temp_c?.battery) }}<small>°C</small></div></div><div><div class="eyebrow">Sinyal Wi-Fi</div><div class="sensor-value">{{ fmt(appStore.agv.rssi_dbm, 0) }}<small>dBm</small></div></div></div><div class="control-info-row" style="margin-top:22px;padding-top:15px;border-top:1px solid var(--border)"><span>Interlock supervisor</span><NTag :type="!isOffline && appStore.agv.supervisor?.safe_ok ? 'success' : 'default'" size="small" :bordered="false">{{ isOffline ? 'Belum ada data' : appStore.agv.supervisor?.safe_ok ? 'SAFE_OK' : 'Tidak aktif' }}</NTag></div></NCard>
     </div>
-
-    <!-- 4. Panel Alarm Aktif & Riwayat Alarm -->
-    <div class="rounded-xl border border-slate-800 bg-slate-900/90 p-4 shadow-lg">
-      <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
-        <div class="flex items-center gap-3">
-          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">
-            Manajemen Alarm SCADA
-          </h2>
-          <span
-            class="rounded-full px-2.5 py-0.5 text-xs font-bold"
-            :class="
-              appStore.activeAlarms.length > 0
-                ? 'bg-rose-950 text-rose-300 border border-rose-700'
-                : 'bg-emerald-950 text-emerald-300 border border-emerald-700'
-            "
-          >
-            {{ appStore.activeAlarms.length }} Alarm Aktif
-          </span>
-        </div>
-
-        <div class="flex gap-1.5">
-          <button
-            type="button"
-            class="rounded-lg px-3 py-1 text-xs font-semibold transition"
-            :class="
-              alarmTab === 'active'
-                ? 'bg-slate-800 text-white border border-slate-700'
-                : 'text-slate-400 hover:text-white'
-            "
-            @click="alarmTab = 'active'"
-          >
-            Alarm Aktif ({{ appStore.activeAlarms.length }})
-          </button>
-          <button
-            type="button"
-            class="rounded-lg px-3 py-1 text-xs font-semibold transition"
-            :class="
-              alarmTab === 'history'
-                ? 'bg-slate-800 text-white border border-slate-700'
-                : 'text-slate-400 hover:text-white'
-            "
-            @click="alarmTab = 'history'"
-          >
-            Riwayat Alarm ({{ appStore.alarmHistory.length }})
-          </button>
-        </div>
-      </div>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs">
-          <thead class="border-b border-slate-800 text-[11px] uppercase text-slate-400">
-            <tr>
-              <th class="py-2 px-3">ID Alarm</th>
-              <th class="py-2 px-3">Kode</th>
-              <th class="py-2 px-3">Severity</th>
-              <th class="py-2 px-3">Sumber</th>
-              <th class="py-2 px-3">Waktu</th>
-              <th class="py-2 px-3">Status</th>
-              <th class="py-2 px-3 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-800/60">
-            <tr
-              v-for="al in alarmTab === 'active' ? appStore.activeAlarms : appStore.alarmHistory"
-              :key="al.alarm_id"
-              class="hover:bg-slate-800/40"
-            >
-              <td class="py-2 px-3 font-mono font-semibold text-slate-200">{{ al.alarm_id }}</td>
-              <td class="py-2 px-3 font-bold text-white">
-                {{ al.code }}
-                <span v-if="al.code === 'BUMPER' && al.data?.side" class="font-normal text-slate-300">
-                  (sisi: {{ al.data.side }})
-                </span>
-              </td>
-              <td class="py-2 px-3">
-                <span
-                  class="rounded px-2 py-0.5 text-[10px] font-bold uppercase"
-                  :class="{
-                    'bg-rose-950 text-rose-300 border border-rose-700': al.severity === 'CRITICAL',
-                    'bg-amber-950 text-amber-300 border border-amber-700': al.severity === 'WARNING',
-                    'bg-sky-950 text-sky-300 border border-sky-700': al.severity === 'INFO',
-                  }"
-                >
-                  {{ al.severity }}
-                </span>
-              </td>
-              <td class="py-2 px-3 uppercase text-slate-300">{{ al.origin || 'STM32' }}</td>
-              <td class="py-2 px-3 text-slate-400">{{ formatTs(al.ts || al.raised_at) }}</td>
-              <td class="py-2 px-3">
-                <span
-                  class="rounded px-2 py-0.5 text-[10px] font-semibold"
-                  :class="
-                    al.active
-                      ? 'bg-rose-950/70 text-rose-300'
-                      : 'bg-slate-800 text-slate-400'
-                  "
-                >
-                  {{ al.active ? 'ACTIVE' : 'CLEARED' }}
-                </span>
-                <span v-if="al.acked || al.ack_by || al.acked_by" class="ml-1 text-[10px] text-emerald-400">
-                  (Acked by {{ al.ack_by || al.acked_by }})
-                </span>
-              </td>
-              <td class="py-2 px-3 text-right">
-                <button
-                  v-if="!(al.acked || al.ack_by || al.acked_by)"
-                  type="button"
-                  :disabled="!canOperate"
-                  class="rounded bg-sky-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-sky-500 disabled:opacity-40"
-                  @click="handleAckAlarm(al.alarm_id)"
-                >
-                  Acknowledge
-                </button>
-                <span v-else class="text-[11px] text-slate-500">Selesai</span>
-              </td>
-            </tr>
-            <tr
-              v-if="(alarmTab === 'active' ? appStore.activeAlarms : appStore.alarmHistory).length === 0"
-            >
-              <td colspan="7" class="py-6 text-center text-xs text-slate-500">
-                Tidak ada data alarm pada tab ini.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <IntelligencePanel mode="scada" />
+    <AgvConsole />
+    <NCard id="alarms" class="panel section-gap"><template #header><div class="panel-title"><TriangleAlert :size="17" />Alarm &amp; kejadian</div></template><template #header-extra><NTabs v-model:value="alarmTab" type="segment" size="small" :style="{ width: '220px' }"><NTabPane name="active"><template #tab>Aktif ({{ appStore.activeAlarms.length }})</template></NTabPane><NTabPane name="history"><template #tab>Riwayat</template></NTabPane></NTabs></template><NDataTable :columns="alarmColumns" :data="alarmRows" :row-key="row => row.alarm_id" :bordered="false" :scroll-x="760" :pagination="alarmRows.length > 6 ? { pageSize: 6 } : false"><template #empty><NEmpty description="Tidak ada kejadian pada daftar ini" size="small" /></template></NDataTable></NCard>
+    <NDrawer v-model:show="showTechnicalSettings" :width="560" :close-on-esc="true"><NDrawerContent title="Pengaturan & diagnostik" closable><p class="panel-subtitle" style="margin-bottom:18px">Perintah menunggu konfirmasi AGV. Perubahan parameter mengikuti hak akses akun.</p><NTabs type="line" animated>
+      <NTabPane name="setup"><template #tab>Posisi & rute</template><div class="form-field"><label>Node awal</label><NSelect v-model:value="poseNode" :options="nodeOptions" /></div><div class="form-field"><label>Arah hadap</label><NSelect v-model:value="poseFacingEdge" :options="facingEdgeOptions" /></div><NButton type="primary" :disabled="!canOperate || isMovingLocked" @click="handleSetPose"><template #icon><MapPin :size="15" /></template>Tetapkan posisi</NButton><div class="control-divider" /><div class="eyebrow">Rute semi-otomatis</div><div class="queue-tags"><NTag v-for="(node,i) in appStore.agv.semi_auto_queue || []" :key="i" size="small">{{ node }}</NTag><span v-if="!appStore.agv.semi_auto_queue?.length" class="muted" style="font-size:12px">Antrean masih kosong</span></div><div class="form-field"><label>Daftar tujuan, dipisahkan koma</label><NInput v-model:value="semiQueuePreset" placeholder="A,B,C,F,I" /></div><div style="display:flex;gap:9px"><NButton :disabled="!canOperate" @click="handleQueueSet">Terapkan rute</NButton><NButton :disabled="!canOperate" secondary @click="handleQueueClear">Kosongkan</NButton></div><div class="inline-form" style="margin-top:18px"><div class="form-field"><label>Tambah satu tujuan</label><NSelect v-model:value="semiNodeToAdd" :options="nodeOptions" /></div><NButton style="margin-bottom:15px" :disabled="!canOperate" @click="handleQueueAppend">Tambah</NButton></div><div class="control-divider" /><NButton :disabled="!isEngineer || isMovingLocked" secondary @click="handleModeChange(appStore.agv.mode === 'MAINTENANCE' ? 'MANUAL' : 'MAINTENANCE')">{{ appStore.agv.mode === 'MAINTENANCE' ? 'Keluar maintenance' : 'Aktifkan maintenance' }}</NButton></NTabPane>
+      <NTabPane name="params"><template #tab>Parameter</template><NCollapse :default-expanded-names="['O']"><NCollapseItem v-for="group in ['O', 'S', 'A'] as const" :key="group" :name="group" :title="group === 'O' ? 'Operasional' : group === 'S' ? 'Keselamatan · Engineer' : 'Batas absolut · Baca saja'"><div v-for="param in groupedParams[group]" :key="param.key" class="param-row"><div><div class="mono">{{ param.key }}</div><div class="param-description">{{ param.unit }} · {{ param.description }}</div></div><NInputNumber v-model:value="editedParams[param.key]" size="small" :show-button="false" :disabled="group === 'A' || !canOperate || (group === 'S' && (!isEngineer || appStore.agv.mode !== 'MAINTENANCE'))" /><NButton size="small" :disabled="group === 'A' || !canOperate || (group === 'S' && (!isEngineer || appStore.agv.mode !== 'MAINTENANCE'))" @click="handleSaveParam(param)">Simpan</NButton></div></NCollapseItem></NCollapse></NTabPane>
+      <NTabPane name="hardware"><template #tab>Perangkat</template><div class="control-info-row"><span>STM32</span><strong>{{ appStore.agv.stm_state || '—' }}</strong></div><div class="control-info-row"><span>ESP32</span><strong>{{ appStore.agv.esp_state || '—' }}</strong></div><div class="control-info-row"><span>IR array</span><strong>{{ appStore.agv.line?.status || '—' }} / {{ fmt(appStore.agv.line?.pos_mm, 2) }} mm</strong></div><div class="control-info-row"><span>IMU yaw</span><strong>{{ fmt(appStore.agv.imu?.yaw_deg) }}°</strong></div><div class="control-info-row"><span>Encoder kiri / kanan</span><strong class="mono">{{ appStore.agv.enc?.ticks_l ?? '—' }} / {{ appStore.agv.enc?.ticks_r ?? '—' }}</strong></div><div class="control-divider" /><div class="eyebrow">Tegangan sel</div><div v-for="(voltage,i) in appStore.agv.power?.cells_v || []" :key="i" class="control-info-row"><span>Sel {{ i+1 }}</span><strong class="mono">{{ fmt(voltage, 3) }} V</strong></div><div v-if="!appStore.agv.power?.cells_v?.length" class="panel-subtitle">Belum ada laporan tegangan sel.</div><div class="control-divider" /><div class="eyebrow">Arus rail</div><div v-for="rail in powerRails" :key="rail.name" class="control-info-row"><span>{{ rail.name }}</span><strong class="mono">{{ rail.text }} A</strong></div><div class="control-divider" /><div class="control-info-row" v-for="(fw,name) in appStore.agv.fw" :key="name"><span>Firmware {{ name }}</span><strong>{{ fw || '—' }}</strong></div></NTabPane>
+    </NTabs></NDrawerContent></NDrawer>
   </div>
 </template>

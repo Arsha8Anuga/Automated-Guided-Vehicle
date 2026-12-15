@@ -12,6 +12,7 @@ Mengelola:
 from __future__ import annotations
 
 import copy
+import hashlib
 import uuid
 from typing import Any, Dict, List, Optional
 
@@ -19,13 +20,15 @@ from fastapi import HTTPException, status
 
 try:
     from .auth import record_audit_log
-    from .database import CONTRACTS, compute_canonical_map_sha256, now_ms, strip_mongo_id, strip_mongo_ids
+    from .exploration_maps import reviewed_map
+    from .database import CONTRACTS, compute_canonical_map_sha256, get_active_edges, now_ms, strip_mongo_id, strip_mongo_ids
     from .kpi_calculator import DEFAULT_SOURCE, canonical_edge_id, source_query
     from .mqtt_bridge import MQTTBridge
     from .ws_hub import WebSocketHub
 except ImportError:
     from auth import record_audit_log
-    from database import CONTRACTS, compute_canonical_map_sha256, now_ms, strip_mongo_id, strip_mongo_ids
+    from exploration_maps import reviewed_map
+    from database import CONTRACTS, compute_canonical_map_sha256, get_active_edges, now_ms, strip_mongo_id, strip_mongo_ids
     from kpi_calculator import DEFAULT_SOURCE, canonical_edge_id, source_query
     from mqtt_bridge import MQTTBridge
     from ws_hub import WebSocketHub
@@ -95,6 +98,19 @@ class SCADAService:
         is_stationary = (agv_state != "MOVING") and (v_mms == 0)
 
         # Validasi spesifik per tipe perintah (Bagian 6 tabel cmd.type)
+        if cmd_type in ('explore_start', 'explore_stop'):
+            if user.get('role') != 'engineer':
+                raise HTTPException(status_code=403, detail='Verifikasi peta memerlukan engineer.')
+            if source != 'sim':
+                raise HTTPException(status_code=400, detail='Verifikasi peta saat ini tersedia pada simulator.')
+            terrain = self.db['terrain_sessions'].find_one({'source': source}, sort=[('created_at', -1), ('map_version', -1)])
+            if cmd_type == 'explore_start' and terrain and (terrain['status'] not in ('LOADED','REVIEWED') or (agv.get('map_version') or 0) < terrain['map_version']):
+                raise HTTPException(409, 'Tunggu arena dilaporkan dimuat oleh simulator.')
+            if cmd_type == 'explore_start' and (agv_mode != 'SEMI_AUTO' or agv_state != 'IDLE'
+                    or not agv.get('pose_valid') or agv.get('mission_id') or agv.get('semi_auto_queue')
+                    or (agv.get('payload') or {}).get('present')):
+                raise HTTPException(status_code=400, detail='Perlu Semi-Otomatis, idle, pose valid, tanpa antrean/misi/muatan.')
+
         if cmd_type == "start":
             if agv_mode not in ("AUTO", "SEMI_AUTO"):
                 raise HTTPException(
@@ -158,7 +174,11 @@ class SCADAService:
                 )
             node_id = cmd_args.get("node")
             active_map = self.get_active_map()
-            nodes_by_id = {n["id"]: n for n in (active_map.get("map") or {}).get("nodes", [])}
+            pose_map = active_map.get('map') or {}
+            terrain = self.db['terrain_sessions'].find_one({'source': 'sim'}, sort=[('created_at', -1), ('map_version', -1)]) if source == 'sim' else None
+            if terrain and terrain['status'] in ('LOADED', 'REVIEWED') and (agv.get('map_version') or 0) >= terrain['map_version']:
+                pose_map = terrain['definition']
+            nodes_by_id = {n["id"]: n for n in pose_map.get("nodes", [])}
             if not node_id or node_id not in nodes_by_id:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
@@ -283,7 +303,7 @@ class SCADAService:
         Validasi antrean node Semi-Auto (FR-54):
         Pasangan node berurutan harus merupakan edge yang sah di peta aktif dan tidak sedang terblokir.
         """
-        edges = strip_mongo_ids(list(self.db["edges"].find({})))
+        edges = get_active_edges(self.db)
         edges_by_id = {e["id"]: e for e in edges}
 
         current_queue = list(agv.get("semi_auto_queue") or [])
@@ -359,7 +379,7 @@ class SCADAService:
     # Manajemen Edge (`GET /api/edges`, `PUT /api/edges/{id}`)
     # -------------------------------------------------------------------------
     def list_edges(self) -> List[Dict[str, Any]]:
-        return strip_mongo_ids(list(self.db["edges"].find({})))
+        return get_active_edges(self.db)
 
     def update_edge_block(
         self,
@@ -500,7 +520,11 @@ class SCADAService:
         doc = self.db["maps"].find_one({"state": "ACTIVE"}) or self.db["maps"].find_one({"status": "ACTIVE"})
         if not doc:
             doc = self.db["maps"].find_one({}, sort=[("map_version", -1)])
-        return strip_mongo_id(doc) or {}
+        result = strip_mongo_id(doc) or {}
+        if result.get('map'):
+            result.setdefault('map_id', result['map'].get('map_id', 'default_3x3'))
+            result.setdefault('name', result['map'].get('name', 'Arena aktif'))
+        return result
 
     def get_map_sync_status(self, source: str = DEFAULT_SOURCE) -> Dict[str, Any]:
         active_doc = self.get_active_map()
@@ -524,6 +548,41 @@ class SCADAService:
         drafts = strip_mongo_ids(list(self.db["maps"].find({"state": "DRAFT"}).sort("map_version", -1)))
         return drafts
 
+    def review_exploration_map(self, body: Dict[str, Any], user: Dict[str, Any], source: str) -> Dict[str, Any]:
+        if source != 'sim':
+            raise HTTPException(400, 'Peninjauan hasil eksplorasi saat ini khusus simulator.')
+        event = self.db['events'].find_one({'source': source, 'event': 'exploration_progress'}, sort=[('ts', -1)])
+        report = (event or {}).get('data') or {}
+        if report.get('status') not in ('COMPLETED', 'SAVED') or report.get('frontier_count', 0) != 0:
+            raise HTTPException(409, 'Eksplorasi belum lengkap; draf tidak dibuat.')
+        graph = report.get('graph_json') or ''
+        if not isinstance(graph, str):
+            raise HTTPException(400, 'JSON hasil eksplorasi tidak valid.')
+        digest = hashlib.sha256(graph.encode()).hexdigest()
+        active = self.get_active_map()
+        if body.get('graph_sha256') != digest or body.get('base_map_version') != active['map_version']:
+            raise HTTPException(409, 'Hasil eksplorasi atau peta aktif berubah. Muat ulang dan tinjau kembali.')
+        if self.db['maps'].find_one({'state': {'$in': ['DRAFT', 'PENDING']}}):
+            raise HTTPException(409, 'Masih ada draf atau penerbitan peta; selesaikan lebih dahulu.')
+        session = self.db['terrain_sessions'].find_one({'source': source}, sort=[('created_at', -1), ('map_version', -1)])
+        target_map = active['map']
+        if session:
+            import json
+            if session['status'] not in ('LOADED', 'REVIEWED') or json.loads(graph).get('map_version') not in (session['map_version'], session.get('reviewed_map_version')):
+                raise HTTPException(409, 'Hasil eksplorasi belum cocok dengan arena yang dilaporkan dimuat simulator.')
+            target_map = session['definition']
+        try:
+            candidate = reviewed_map(graph, target_map, body.get('assignments'))
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        draft = self.save_map_draft({'map': candidate}, user)
+        provenance = {'origin_source': source, 'exploration_ts': event['ts'],
+                      'exploration_sha256': digest, 'based_on_map_version': active['map_version']}
+        if session:
+            provenance['terrain_session_id'] = session['request_id']
+        self.db['maps'].update_one({'draft_id': draft['draft_id']}, {'$set': provenance})
+        return dict(draft, **provenance)
+
     def save_map_draft(self, draft_payload: Dict[str, Any], user: Dict[str, Any], ts: Optional[int] = None) -> Dict[str, Any]:
         save_ts = ts if ts is not None else now_ms()
         map_content = copy.deepcopy(draft_payload.get("map") or draft_payload)
@@ -541,7 +600,8 @@ class SCADAService:
             draft_ver = int(existing_draft["map_version"])
             draft_id = existing_draft.get("draft_id") or f"DRAFT-v{draft_ver}"
         else:
-            draft_ver = (int(highest["map_version"]) + 1) if highest else 2
+            terrain = self.db['terrain_sessions'].find_one({}, sort=[('map_version', -1)]) or {}
+            draft_ver = max(int(highest['map_version']) if highest else 1, terrain.get('map_version', 1)) + 1
             draft_id = draft_payload.get("draft_id") or f"DRAFT-v{draft_ver}"
 
         map_content["map_version"] = draft_ver
@@ -592,6 +652,19 @@ class SCADAService:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"Draf peta '{draft_id}' tidak ditemukan",
             )
+
+        if draft_doc.get('origin_source') == 'sim':
+            if self.mqtt_bridge.topic_for('map/ack', 'sim').startswith('sim/'):
+                raise HTTPException(409, 'Aktivasi peta bersama memerlukan simulator pengganti pada agv/1; sim/1 tidak mengubah peta AGV fisik.')
+            real = self.mqtt_bridge.get_agv_snapshot('real')
+            if any(v == 'online' for v in (real.get('conn') or {}).values()):
+                raise HTTPException(409, 'AGV fisik sedang online; peta UID simulator tidak boleh menggantikan peta bersama.')
+            if draft_doc.get('based_on_map_version') != self.get_active_map()['map_version']:
+                raise HTTPException(409, 'Peta aktif sudah berubah; tinjau ulang hasil eksplorasi.')
+        for source in ('real', 'sim'):
+            snapshot = self.mqtt_bridge.get_agv_snapshot(source)
+            if snapshot.get('state') == 'MOVING' or snapshot.get('mission_id') or abs(float((snapshot.get('vel') or {}).get('v_mms') or 0)) > 0:
+                raise HTTPException(409, 'Penerbitan peta menunggu robot diam dan tanpa misi aktif.')
 
         map_content = copy.deepcopy(draft_doc["map"])
         map_ver = int(draft_doc["map_version"])

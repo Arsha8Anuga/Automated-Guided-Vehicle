@@ -1,0 +1,632 @@
+{
+  "contract_version": "1.4.0",
+  "schema": "map_v2",
+  "units": "cm",
+  "origin": "kiri-bawah",
+  "presets": {
+    "default_3x3": {
+      "map_id": "default_3x3",
+      "name": "Arena Default 3×3",
+      "description": "Arena asli 9 node (A–I, 280 × 280 cm) dengan 4 stasiun sudut.",
+      "start_node": "A",
+      "default_explored": true,
+      "nodes": [
+        {
+          "id": "A",
+          "x": 40,
+          "y": 40,
+          "x_cm": 40,
+          "y_cm": 40,
+          "type": "station",
+          "role": "gudang_bahan",
+          "station_role": "gudang_bahan",
+          "rfid_uid": "04A10001",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "B",
+          "x": 140,
+          "y": 40,
+          "x_cm": 140,
+          "y_cm": 40,
+          "type": "tee",
+          "role": null,
+          "station_role": "junction",
+          "rfid_uid": "04A10002",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "C",
+          "x": 240,
+          "y": 40,
+          "x_cm": 240,
+          "y_cm": 40,
+          "type": "station",
+          "role": "proses_1",
+          "station_role": "proses_1",
+          "rfid_uid": "04A10003",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "D",
+          "x": 40,
+          "y": 140,
+          "x_cm": 40,
+          "y_cm": 140,
+          "type": "tee",
+          "role": null,
+          "station_role": "junction",
+          "rfid_uid": "04A10004",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "E",
+          "x": 140,
+          "y": 140,
+          "x_cm": 140,
+          "y_cm": 140,
+          "type": "cross",
+          "role": null,
+          "station_role": "junction",
+          "rfid_uid": "04A10005",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "F",
+          "x": 240,
+          "y": 140,
+          "x_cm": 240,
+          "y_cm": 140,
+          "type": "tee",
+          "role": null,
+          "station_role": "junction",
+          "rfid_uid": "04A10006",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "G",
+          "x": 40,
+          "y": 240,
+          "x_cm": 40,
+          "y_cm": 240,
+          "type": "station",
+          "role": "proses_2",
+          "station_role": "proses_2",
+          "rfid_uid": "04A10007",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "H",
+          "x": 140,
+          "y": 240,
+          "x_cm": 140,
+          "y_cm": 240,
+          "type": "tee",
+          "role": null,
+          "station_role": "junction",
+          "rfid_uid": "04A10008",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "I",
+          "x": 240,
+          "y": 240,
+          "x_cm": 240,
+          "y_cm": 240,
+          "type": "station",
+          "role": "gudang_jadi",
+          "station_role": "gudang_jadi",
+          "rfid_uid": "04A10009",
+          "mag_heading_deg": null
+        }
+      ],
+      "edges": [
+        {
+          "id": "A-B",
+          "a": "A",
+          "b": "B",
+          "from": "A",
+          "to": "B",
+          "length_cm": 100,
+          "heading_deg": 0
+        },
+        {
+          "id": "B-C",
+          "a": "B",
+          "b": "C",
+          "from": "B",
+          "to": "C",
+          "length_cm": 100,
+          "heading_deg": 0
+        },
+        {
+          "id": "D-E",
+          "a": "D",
+          "b": "E",
+          "from": "D",
+          "to": "E",
+          "length_cm": 100,
+          "heading_deg": 0
+        },
+        {
+          "id": "E-F",
+          "a": "E",
+          "b": "F",
+          "from": "E",
+          "to": "F",
+          "length_cm": 100,
+          "heading_deg": 0
+        },
+        {
+          "id": "G-H",
+          "a": "G",
+          "b": "H",
+          "from": "G",
+          "to": "H",
+          "length_cm": 100,
+          "heading_deg": 0
+        },
+        {
+          "id": "H-I",
+          "a": "H",
+          "b": "I",
+          "from": "H",
+          "to": "I",
+          "length_cm": 100,
+          "heading_deg": 0
+        },
+        {
+          "id": "A-D",
+          "a": "A",
+          "b": "D",
+          "from": "A",
+          "to": "D",
+          "length_cm": 100,
+          "heading_deg": 90
+        },
+        {
+          "id": "D-G",
+          "a": "D",
+          "b": "G",
+          "from": "D",
+          "to": "G",
+          "length_cm": 100,
+          "heading_deg": 90
+        },
+        {
+          "id": "B-E",
+          "a": "B",
+          "b": "E",
+          "from": "B",
+          "to": "E",
+          "length_cm": 100,
+          "heading_deg": 90
+        },
+        {
+          "id": "E-H",
+          "a": "E",
+          "b": "H",
+          "from": "E",
+          "to": "H",
+          "length_cm": 100,
+          "heading_deg": 90
+        },
+        {
+          "id": "C-F",
+          "a": "C",
+          "b": "F",
+          "from": "C",
+          "to": "F",
+          "length_cm": 100,
+          "heading_deg": 90
+        },
+        {
+          "id": "F-I",
+          "a": "F",
+          "b": "I",
+          "from": "F",
+          "to": "I",
+          "length_cm": 100,
+          "heading_deg": 90
+        }
+      ]
+    },
+    "medan_baru_cabang": {
+      "map_id": "medan_baru_cabang",
+      "name": "Medan Baru: Jalur Cabang",
+      "description": "Medan L-Cabang 7 node (N1–N7) dengan 1 Gudang Bahan, 2 Stasiun Proses bercabang, dan 1 Gudang Jadi.",
+      "start_node": "N1",
+      "default_explored": false,
+      "nodes": [
+        {
+          "id": "N1",
+          "x": 40,
+          "y": 40,
+          "x_cm": 40,
+          "y_cm": 40,
+          "type": "station",
+          "role": "gudang_bahan",
+          "station_role": "gudang_bahan",
+          "rfid_uid": "04B20001",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "N2",
+          "x": 140,
+          "y": 40,
+          "x_cm": 140,
+          "y_cm": 40,
+          "type": "tee",
+          "role": null,
+          "station_role": "junction",
+          "rfid_uid": "04B20002",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "N3",
+          "x": 240,
+          "y": 40,
+          "x_cm": 240,
+          "y_cm": 40,
+          "type": "station",
+          "role": "proses_1",
+          "station_role": "proses_1",
+          "rfid_uid": "04B20003",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "N4",
+          "x": 140,
+          "y": 140,
+          "x_cm": 140,
+          "y_cm": 140,
+          "type": "tee",
+          "role": null,
+          "station_role": "junction",
+          "rfid_uid": "04B20004",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "N5",
+          "x": 40,
+          "y": 140,
+          "x_cm": 40,
+          "y_cm": 140,
+          "type": "station",
+          "role": "proses_2",
+          "station_role": "proses_2",
+          "rfid_uid": "04B20005",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "N6",
+          "x": 140,
+          "y": 240,
+          "x_cm": 140,
+          "y_cm": 240,
+          "type": "tee",
+          "role": null,
+          "station_role": "junction",
+          "rfid_uid": "04B20006",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "N7",
+          "x": 240,
+          "y": 240,
+          "x_cm": 240,
+          "y_cm": 240,
+          "type": "station",
+          "role": "gudang_jadi",
+          "station_role": "gudang_jadi",
+          "rfid_uid": "04B20007",
+          "mag_heading_deg": null
+        }
+      ],
+      "edges": [
+        {
+          "id": "N1-N2",
+          "a": "N1",
+          "b": "N2",
+          "from": "N1",
+          "to": "N2",
+          "length_cm": 100,
+          "heading_deg": 0
+        },
+        {
+          "id": "N2-N3",
+          "a": "N2",
+          "b": "N3",
+          "from": "N2",
+          "to": "N3",
+          "length_cm": 100,
+          "heading_deg": 0
+        },
+        {
+          "id": "N2-N4",
+          "a": "N2",
+          "b": "N4",
+          "from": "N2",
+          "to": "N4",
+          "length_cm": 100,
+          "heading_deg": 90
+        },
+        {
+          "id": "N4-N5",
+          "a": "N4",
+          "b": "N5",
+          "from": "N4",
+          "to": "N5",
+          "length_cm": 100,
+          "heading_deg": 180
+        },
+        {
+          "id": "N4-N6",
+          "a": "N4",
+          "b": "N6",
+          "from": "N4",
+          "to": "N6",
+          "length_cm": 100,
+          "heading_deg": 90
+        },
+        {
+          "id": "N6-N7",
+          "a": "N6",
+          "b": "N7",
+          "from": "N6",
+          "to": "N7",
+          "length_cm": 100,
+          "heading_deg": 0
+        }
+      ]
+    },
+    "medan_baru_loop": {
+      "map_id": "medan_baru_loop",
+      "name": "Medan Baru: Loop Industri",
+      "description": "Medan 10 node (M1–M10) dengan jalur loop utama dan bypass ganda industri.",
+      "start_node": "M1",
+      "default_explored": false,
+      "nodes": [
+        {
+          "id": "M1",
+          "x": 40,
+          "y": 40,
+          "x_cm": 40,
+          "y_cm": 40,
+          "type": "station",
+          "role": "gudang_bahan",
+          "station_role": "gudang_bahan",
+          "rfid_uid": "04C30001",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "M2",
+          "x": 140,
+          "y": 40,
+          "x_cm": 140,
+          "y_cm": 40,
+          "type": "tee",
+          "role": null,
+          "station_role": "junction",
+          "rfid_uid": "04C30002",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "M3",
+          "x": 240,
+          "y": 40,
+          "x_cm": 240,
+          "y_cm": 40,
+          "type": "station",
+          "role": "proses_1",
+          "station_role": "proses_1",
+          "rfid_uid": "04C30003",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "M4",
+          "x": 340,
+          "y": 40,
+          "x_cm": 340,
+          "y_cm": 40,
+          "type": "tee",
+          "role": null,
+          "station_role": "junction",
+          "rfid_uid": "04C30004",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "M5",
+          "x": 40,
+          "y": 140,
+          "x_cm": 40,
+          "y_cm": 140,
+          "type": "tee",
+          "role": null,
+          "station_role": "junction",
+          "rfid_uid": "04C30005",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "M6",
+          "x": 140,
+          "y": 140,
+          "x_cm": 140,
+          "y_cm": 140,
+          "type": "cross",
+          "role": null,
+          "station_role": "junction",
+          "rfid_uid": "04C30006",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "M7",
+          "x": 240,
+          "y": 140,
+          "x_cm": 240,
+          "y_cm": 140,
+          "type": "cross",
+          "role": null,
+          "station_role": "junction",
+          "rfid_uid": "04C30007",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "M8",
+          "x": 340,
+          "y": 140,
+          "x_cm": 340,
+          "y_cm": 140,
+          "type": "station",
+          "role": "proses_2",
+          "station_role": "proses_2",
+          "rfid_uid": "04C30008",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "M9",
+          "x": 140,
+          "y": 240,
+          "x_cm": 140,
+          "y_cm": 240,
+          "type": "tee",
+          "role": null,
+          "station_role": "junction",
+          "rfid_uid": "04C30009",
+          "mag_heading_deg": null
+        },
+        {
+          "id": "M10",
+          "x": 240,
+          "y": 240,
+          "x_cm": 240,
+          "y_cm": 240,
+          "type": "station",
+          "role": "gudang_jadi",
+          "station_role": "gudang_jadi",
+          "rfid_uid": "04C30010",
+          "mag_heading_deg": null
+        }
+      ],
+      "edges": [
+        {
+          "id": "M1-M2",
+          "a": "M1",
+          "b": "M2",
+          "from": "M1",
+          "to": "M2",
+          "length_cm": 100,
+          "heading_deg": 0
+        },
+        {
+          "id": "M2-M3",
+          "a": "M2",
+          "b": "M3",
+          "from": "M2",
+          "to": "M3",
+          "length_cm": 100,
+          "heading_deg": 0
+        },
+        {
+          "id": "M3-M4",
+          "a": "M3",
+          "b": "M4",
+          "from": "M3",
+          "to": "M4",
+          "length_cm": 100,
+          "heading_deg": 0
+        },
+        {
+          "id": "M1-M5",
+          "a": "M1",
+          "b": "M5",
+          "from": "M1",
+          "to": "M5",
+          "length_cm": 100,
+          "heading_deg": 90
+        },
+        {
+          "id": "M2-M6",
+          "a": "M2",
+          "b": "M6",
+          "from": "M2",
+          "to": "M6",
+          "length_cm": 100,
+          "heading_deg": 90
+        },
+        {
+          "id": "M3-M7",
+          "a": "M3",
+          "b": "M7",
+          "from": "M3",
+          "to": "M7",
+          "length_cm": 100,
+          "heading_deg": 90
+        },
+        {
+          "id": "M4-M8",
+          "a": "M4",
+          "b": "M8",
+          "from": "M4",
+          "to": "M8",
+          "length_cm": 100,
+          "heading_deg": 90
+        },
+        {
+          "id": "M5-M6",
+          "a": "M5",
+          "b": "M6",
+          "from": "M5",
+          "to": "M6",
+          "length_cm": 100,
+          "heading_deg": 0
+        },
+        {
+          "id": "M6-M7",
+          "a": "M6",
+          "b": "M7",
+          "from": "M6",
+          "to": "M7",
+          "length_cm": 100,
+          "heading_deg": 0
+        },
+        {
+          "id": "M7-M8",
+          "a": "M7",
+          "b": "M8",
+          "from": "M7",
+          "to": "M8",
+          "length_cm": 100,
+          "heading_deg": 0
+        },
+        {
+          "id": "M6-M9",
+          "a": "M6",
+          "b": "M9",
+          "from": "M6",
+          "to": "M9",
+          "length_cm": 100,
+          "heading_deg": 90
+        },
+        {
+          "id": "M10-M7",
+          "a": "M10",
+          "b": "M7",
+          "from": "M10",
+          "to": "M7",
+          "length_cm": 100,
+          "heading_deg": -90
+        },
+        {
+          "id": "M10-M9",
+          "a": "M10",
+          "b": "M9",
+          "from": "M10",
+          "to": "M9",
+          "length_cm": 100,
+          "heading_deg": 180
+        }
+      ]
+    }
+  }
+}

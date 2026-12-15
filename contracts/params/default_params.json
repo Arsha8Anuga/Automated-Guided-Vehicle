@@ -1,5 +1,5 @@
 {
-  "contract_version": "1.2.0",
+  "contract_version": "1.4.0",
   "classes": {
     "O": "Operasional (dapat diubah oleh operator/engineer)",
     "S": "Safety (hanya dapat diubah oleh engineer di mode MAINTENANCE)",
@@ -10,7 +10,10 @@
       "default": 12,
       "unit": "s",
       "class": "O",
-      "requirement": ["FR-17", "PR-19"],
+      "requirement": [
+        "FR-17",
+        "PR-19"
+      ],
       "description": "Waktu tunggu saat mendeteksi halangan di edge sebelum memicu reroute"
     },
     "edge_reopen_base_s": {
@@ -18,7 +21,9 @@
       "unit": "s",
       "class": "O",
       "symbol": "T0",
-      "requirement": ["FR-25a"],
+      "requirement": [
+        "FR-25a"
+      ],
       "description": "Waktu dasar (T0) buka-otomatis untuk exponential backoff edge yang terblokir deteksi"
     },
     "edge_reopen_max_s": {
@@ -26,56 +31,73 @@
       "unit": "s",
       "class": "O",
       "symbol": "T_max",
-      "requirement": ["FR-25a"],
+      "requirement": [
+        "FR-25a"
+      ],
       "description": "Batas maksimum (T_max) waktu buka-otomatis untuk exponential backoff edge"
     },
     "edge_block_repeat_limit": {
       "default": 3,
       "unit": "count",
       "class": "O",
-      "requirement": ["FR-25a"],
+      "requirement": [
+        "FR-25a"
+      ],
       "description": "Batas jumlah pemblokiran berulang berturut-turut sebelum edge dikunci permanen hingga dibuka operator"
     },
     "heading_tolerance_deg": {
       "default": 12,
       "unit": "deg",
       "class": "O",
-      "requirement": ["FR-45", "FR-60"],
+      "requirement": [
+        "FR-45",
+        "FR-60"
+      ],
       "description": "Toleransi sudut heading terhadap arah edge untuk validitas deteksi halangan dan penerimaan garis baru"
     },
     "approach_distance_cm": {
       "default": 15,
       "unit": "cm",
       "class": "O",
-      "requirement": ["PR-02"],
+      "requirement": [
+        "PR-02"
+      ],
       "description": "Sisa jarak edge untuk beralih dari FOLLOW_LINE ke APPROACH_NODE. v1.2: acuan KPI memakai jarak perlambatan efektif = max(nilai ini, ir_offset_cm + node_marker_cm/2 - ir_spot_d_mm/20)"
     },
     "v_edge": {
       "default": 0.12,
       "unit": "m/s",
       "class": "O",
-      "requirement": ["PR-02"],
+      "requirement": [
+        "PR-02"
+      ],
       "description": "Kecepatan jelajah normal saat menyusuri edge (FOLLOW_LINE); v1.1 untuk motor N20 6 V 71 rpm + roda 60 mm (edge 100 cm = 8,33 s teori)"
     },
     "v_approach": {
       "default": 0.06,
       "unit": "m/s",
       "class": "O",
-      "requirement": ["PR-02"],
+      "requirement": [
+        "PR-02"
+      ],
       "description": "Kecepatan melambat saat mendekati node (APPROACH_NODE)"
     },
     "v_max": {
       "default": 0.15,
       "unit": "m/s",
       "class": "S",
-      "requirement": ["PR-01"],
+      "requirement": [
+        "PR-01"
+      ],
       "description": "Batas kecepatan maksimum AGV pada mode AUTO dan SEMI_AUTO"
     },
     "v_manual_max": {
-      "default": 0.10,
+      "default": 0.1,
       "unit": "m/s",
       "class": "S",
-      "requirement": ["SR-35"],
+      "requirement": [
+        "SR-35"
+      ],
       "description": "Batas kecepatan maksimum AGV pada mode MANUAL dan MAINTENANCE"
     },
     "obstacle_zone_cm": {
@@ -83,175 +105,234 @@
       "min": 20,
       "unit": "cm",
       "class": "S",
-      "requirement": ["PR-16"],
+      "requirement": [
+        "PR-16"
+      ],
       "description": "Jarak zona deteksi halangan depan (dapat dipersingkat minimal 20 cm saat APPROACH_NODE tujuan)"
     },
     "line_lost_cm": {
       "default": 5,
       "unit": "cm",
       "class": "S",
-      "requirement": ["SR-24"],
+      "requirement": [
+        "SR-24"
+      ],
       "description": "Jarak tempuh maksimum kehilangan garis sebelum memicu SAFE_STOP dan alarm LINE_LOST"
     },
     "scada_link_timeout_s": {
       "default": 3,
       "unit": "s",
       "class": "S",
-      "requirement": ["SR-29"],
+      "requirement": [
+        "SR-29"
+      ],
       "description": "Batas waktu putus komunikasi ke broker/SCADA sebelum AGV masuk SAFE_STOP"
     },
     "cmd_timeout_ms": {
       "default": 200,
       "unit": "ms",
       "class": "A",
-      "requirement": ["SR-11"],
+      "requirement": [
+        "SR-11"
+      ],
       "description": "Batas waktu tanpa frame CMD_VEL atau HEARTBEAT valid sebelum STM32 menghentikan motor secara mandiri"
     },
     "hp_heartbeat_timeout_ms": {
       "default": 500,
       "unit": "ms",
       "class": "A",
-      "requirement": ["SR-12"],
+      "requirement": [
+        "SR-12"
+      ],
       "description": "Batas waktu tanpa heartbeat dari HP sebelum ESP32 menurunkan sinyal SAFE_OK (HP_LOST)"
     },
     "decel_emergency": {
       "default": 1.0,
       "unit": "m/s2",
       "class": "A",
-      "requirement": ["PR-05"],
+      "requirement": [
+        "PR-05"
+      ],
       "description": "Laju deselerasi pengereman darurat (RAMP_STOP saat halangan atau SAFE_STOP)"
     },
     "reverse_max_cm": {
       "default": 5,
       "unit": "cm",
       "class": "A",
-      "requirement": ["FR-51"],
+      "requirement": [
+        "FR-51"
+      ],
       "description": "Jarak mundur maksimum yang diizinkan untuk koreksi posisi di node"
     },
     "ir_offset_cm": {
       "default": 10,
       "unit": "cm",
       "class": "A",
-      "requirement": ["SPEC-2.1"],
+      "requirement": [
+        "SPEC-2.1"
+      ],
       "description": "Jarak array IR ke poros roda (sumbu maju). Menentukan jarak NODE_CREEP dan konstanta peluruhan heading. 17 Nov: 13 -> 10 cm mengikuti penempatan 16 Nov (baris sensor x 250, poros x 150); t_turn_*_s dan acuan KPI diukur ulang lewat S6bValidationSuite (17 Nov 2026)"
     },
     "ir_spot_d_mm": {
       "default": 6,
       "unit": "mm",
       "class": "A",
-      "requirement": ["SPEC-2.1"],
+      "requirement": [
+        "SPEC-2.1"
+      ],
       "description": "Diameter bidang baca satu sensor TCRT5000 di lantai (model IR)"
     },
     "ir_adc_white": {
       "default": 300,
       "unit": "adc",
       "class": "O",
-      "requirement": ["SPEC-2.1"],
+      "requirement": [
+        "SPEC-2.1"
+      ],
       "description": "Nilai ADC 12-bit sensor IR di atas permukaan putih (kalibrasi)"
     },
     "ir_adc_black": {
       "default": 3800,
       "unit": "adc",
       "class": "O",
-      "requirement": ["SPEC-2.1"],
+      "requirement": [
+        "SPEC-2.1"
+      ],
       "description": "Nilai ADC 12-bit sensor IR di atas lakban hitam (kalibrasi)"
     },
     "node_marker_cm": {
       "default": 12,
       "unit": "cm",
       "class": "O",
-      "requirement": ["SPEC-2.5", "ENV-06"],
+      "requirement": [
+        "SPEC-2.5",
+        "ENV-06"
+      ],
       "description": "Panjang sisi penanda node (lakban hitam persegi). Harus lebih lebar dari lebar baca array IR (sekitar 10 cm) agar status NODE terdeteksi"
     },
     "node_creep_margin_cm": {
       "default": 2,
       "unit": "cm",
       "class": "S",
-      "requirement": ["SPEC-2.5", "SR-24"],
+      "requirement": [
+        "SPEC-2.5",
+        "SR-24"
+      ],
       "description": "Margin anggaran NODE_CREEP: anggaran = ir_offset_cm + node_marker_cm/2 + margin; melebihinya memicu LINE_LOST (NODE_CREEP_LIMIT)"
     },
     "pid_kp": {
       "default": 0.02,
       "unit": "rad/(s*mm)",
       "class": "O",
-      "requirement": ["SPEC-2.2"],
+      "requirement": [
+        "SPEC-2.2"
+      ],
       "description": "Gain proporsional pengikut garis (galat pos_mm ke omega)"
     },
     "pid_ki": {
       "default": 0.0,
       "unit": "rad/(s2*mm)",
       "class": "O",
-      "requirement": ["SPEC-2.2"],
+      "requirement": [
+        "SPEC-2.2"
+      ],
       "description": "Gain integral pengikut garis (anti-windup conditional integration)"
     },
     "pid_kd": {
       "default": 0.001,
       "unit": "rad/mm",
       "class": "O",
-      "requirement": ["SPEC-2.2"],
+      "requirement": [
+        "SPEC-2.2"
+      ],
       "description": "Gain derivatif pengikut garis"
     },
     "pid_w_max": {
       "default": 0.5,
       "unit": "rad/s",
       "class": "S",
-      "requirement": ["SPEC-2.2"],
+      "requirement": [
+        "SPEC-2.2"
+      ],
       "description": "Batas omega perintah pengikut garis"
     },
     "encoder_cpr": {
       "default": 5880,
       "unit": "count/rev",
       "class": "A",
-      "requirement": ["SPEC-2.4"],
+      "requirement": [
+        "SPEC-2.4"
+      ],
       "description": "Tick encoder per putaran roda = PPR x rasio gearbox x 4 (kuadratur). Default 7 x 210 x 4; TODO konfirmasi datasheet atau ukur"
     },
     "rfid_read_radius_mm": {
       "default": 20,
       "unit": "mm",
       "class": "O",
-      "requirement": ["SPEC-2.8", "FR-33"],
+      "requirement": [
+        "SPEC-2.8",
+        "FR-33"
+      ],
       "description": "Jarak poros ke pusat tag saat RFID pertama terbaca. Pose dikoreksi ke (pusat node - radius) pada tepi masuk. Wajib diukur di arena nyata"
     },
     "rfid_search_mm": {
       "default": 80,
       "unit": "mm",
       "class": "S",
-      "requirement": ["SPEC-2.8", "FR-33"],
+      "requirement": [
+        "SPEC-2.8",
+        "FR-33"
+      ],
       "description": "Jarak maksimum melanjutkan pencarian tag setelah odometri menyatakan tiba; melebihinya: POSE_UNKNOWN (reason RFID_NOT_FOUND), tanpa node_reached"
     },
     "psi_align_max_deg": {
       "default": 0.05,
       "unit": "deg",
       "class": "O",
-      "requirement": ["SPEC-2.8"],
+      "requirement": [
+        "SPEC-2.8"
+      ],
       "description": "Kemiringan badan maksimum (diturunkan ke ambang omega) untuk koreksi heading dari garis"
     },
     "gyro_bias_gain": {
       "default": 0.5,
       "unit": "-",
       "class": "O",
-      "requirement": ["SPEC-2.8"],
+      "requirement": [
+        "SPEC-2.8"
+      ],
       "description": "Gain estimasi bias gyro dari residual koreksi heading"
     },
     "node_overhead_s": {
       "default": 0.1,
       "unit": "s",
       "class": "O",
-      "requirement": ["FR-62", "SPEC-2.8"],
+      "requirement": [
+        "FR-62",
+        "SPEC-2.8"
+      ],
       "description": "Acuan KPI: tambahan waktu per node (jeda AT_NODE dan lag motor), terukur di simulator Unity S3"
     },
     "t_turn_90_s": {
-      "default": 3.960,
+      "default": 3.96,
       "unit": "s",
       "class": "O",
-      "requirement": ["FR-50", "FR-62", "SPEC-2.8"],
+      "requirement": [
+        "FR-50",
+        "FR-62",
+        "SPEC-2.8"
+      ],
       "description": "Acuan KPI: waktu belok 90 derajat termasuk fase cari garis dan pengereman, terukur di simulator Unity S6b (17 Nov 2026)"
     },
     "t_turn_180_s": {
       "default": 7.095,
       "unit": "s",
       "class": "O",
-      "requirement": ["FR-50", "FR-62", "SPEC-2.8"],
+      "requirement": [
+        "FR-50",
+        "FR-62",
+        "SPEC-2.8"
+      ],
       "description": "Acuan KPI: waktu putar balik 180 derajat, terukur di simulator Unity S6b (17 Nov 2026)"
     }
   }

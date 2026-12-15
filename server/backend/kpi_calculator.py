@@ -633,26 +633,23 @@ def compute_insights(db: Any, source: str = DEFAULT_SOURCE) -> Dict[str, Any]:
                 })
 
     ewma_errors: List[float] = []
-    reg_errors: List[float] = []
     for m in missions:
         actual = m.get("cycle_time_s")
         eta_ewma = m.get("eta_s")
         if actual is not None and eta_ewma is not None:
             ewma_errors.append(abs(float(actual) - float(eta_ewma)))
-            # Estimasi regresi linear sederhana berbasis panjang rute & belokan
-            route_len = max(1, len(m.get("route", [])) - 1)
-            reg_pred = 40.0 + 5.75 * route_len
-            reg_errors.append(abs(float(actual) - reg_pred))
+
 
     mae_ewma = round(sum(ewma_errors) / len(ewma_errors), 3) if ewma_errors else None
-    mae_reg = round(sum(reg_errors) / len(reg_errors), 3) if reg_errors else None
 
+    trained_eta = (db["intelligence_models"].find_one({"source": source}) or {}).get("eta", {})
     return {
         "anomalies": anomalies,
         "eta_comparison": {
             "sample_missions": len(ewma_errors),
             "mae_ewma_s": mae_ewma,
-            "mae_regression_s": mae_reg,
-            "active_model": "EWMA",
+            "mae_regression_s": trained_eta.get("mae_s"),
+            "validation_baseline_mae_s": trained_eta.get("baseline_mae_s"),
+            "active_model": "RIDGE" if trained_eta.get("active") else "EWMA",
         },
     }

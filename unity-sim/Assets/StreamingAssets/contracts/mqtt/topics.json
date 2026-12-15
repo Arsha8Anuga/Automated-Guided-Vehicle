@@ -1,5 +1,5 @@
 {
-  "contract_version": "1.2.0",
+  "contract_version": "1.4.0",
   "envelope": {
     "v": 1,
     "ts": "epoch_ms_utc (int64)",
@@ -13,7 +13,10 @@
       "sim/1": "Simulator berjalan berdampingan dengan AGV fisik; seluruh topik agv/1/... dicerminkan menjadi sim/1/..."
     },
     "account": "sim",
-    "acl": ["readwrite sim/#", "read arena/#"],
+    "acl": [
+      "readwrite sim/#",
+      "read arena/#"
+    ],
     "rules": [
       "Setiap payload dari simulator membawa \"source\": \"sim\"",
       "Backend menyimpan source di setiap dokumen dan menghitung KPI per source; data real dan sim tidak pernah dicampur",
@@ -42,7 +45,10 @@
         "step": "TO_DROPOFF",
         "pose": {
           "node": null,
-          "edge": ["B", "C"],
+          "edge": [
+            "B",
+            "C"
+          ],
           "s_cm": 42.5,
           "x_cm": 182.5,
           "y_cm": 40.0,
@@ -61,14 +67,19 @@
         "power": {
           "vbat_v": 13.18,
           "ibat_a": 0.92,
-          "cells_v": [3.29, 3.30, 3.28, 3.31],
+          "cells_v": [
+            3.29,
+            3.3,
+            3.28,
+            3.31
+          ],
           "rails_a": {
             "vmot_l": 0.21,
             "vmot_r": 0.19,
             "v5": 0.35,
             "v5_esp": 0.12,
             "v3v3": 0.08,
-            "vhp": 0.60,
+            "vhp": 0.6,
             "chg": 0.0
           }
         },
@@ -96,7 +107,10 @@
         "ml": {
           "anomaly_score": null
         },
-        "route": ["B", "C"],
+        "route": [
+          "B",
+          "C"
+        ],
         "rssi_dbm": -58
       }
     },
@@ -117,7 +131,9 @@
         "ready": false,
         "pose_valid": true,
         "map_version": 1,
-        "active_alarms": ["BATTERY_WARN"],
+        "active_alarms": [
+          "BATTERY_WARN"
+        ],
         "fw": {
           "stm": "0.4.1",
           "esp": "0.3.0",
@@ -212,7 +228,10 @@
         "severity": "WARNING",
         "active": true,
         "data": {
-          "edge": ["E", "H"],
+          "edge": [
+            "E",
+            "H"
+          ],
           "distance_cm": 28
         }
       }
@@ -252,7 +271,11 @@
         "src": "hp",
         "mission_id": "M-0007",
         "status": "ACCEPTED",
-        "route": ["A", "B", "C"],
+        "route": [
+          "A",
+          "B",
+          "C"
+        ],
         "reason": null
       }
     },
@@ -357,6 +380,13 @@
         "result": "LOADED",
         "reason": null
       }
+    },
+    {
+      "topic": "arena/map/active",
+      "direction": "backend -> Unity sim only",
+      "qos": 1,
+      "retain": true,
+      "description": "Konfigurasi dunia simulator dengan target_source=sim, request_id, sha256, ground_truth_map, reviewed_map opsional. Tidak membuat pose valid atau mengaktifkan peta produksi."
     }
   ]
 }

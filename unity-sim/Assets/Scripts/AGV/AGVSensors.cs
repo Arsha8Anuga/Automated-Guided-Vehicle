@@ -136,6 +136,12 @@ namespace AGV.Controller
             UpdateBatteryTelemetry(dt);
         }
 
+        private void FixedUpdate()
+        {
+            // Keputusan LOADING dibaca StateMachine pada tick fisika yang sama.
+            UpdatePayloadState(false);
+        }
+
         /// <summary>
         /// 1. Simulasi ToF Depan (VL53L0X x3): Physics.BoxCast persegi panjang selebar 20 cm
         /// sepanjang obstacle_zone_cm (35 cm default, menyusut ke 20 cm saat APPROACH_NODE).
@@ -273,32 +279,38 @@ namespace AGV.Controller
                     if (distM <= rfidToleranceM)
                     {
                         isAtNodeCenter = true;
-                        detectedNodeId = marker.nodeId;
                         lastRfidUid = marker.rfidUid;
-                        if (marker.nodeType == "station")
+                        var known = mapLoader != null && mapLoader.loadedMap != null
+                            ? mapLoader.loadedMap.nodes.Find(n => n.rfid_uid == lastRfidUid) : null;
+                        detectedNodeId = known != null ? known.id : null;
+                        if (known != null && known.IsStation)
                         {
-                            lastStationId = marker.nodeId;
+                            lastStationId = known.id;
                         }
                         lineLateralErrorMm = Mathf.Round((distM * 1000f) * 10f) / 10f;
                         return;
                     }
                 }
             }
-            else if (mapLoader != null && mapLoader.NodesById.Count > 0)
+            else if (mapLoader != null)
             {
-                foreach (KeyValuePair<string, MapNodeData> kv in mapLoader.NodesById)
+                var world = mapLoader.GetComponent<AGV.Environment.PhysicalArenaMap>();
+                var physicalMap = world != null && world.WorldMap != null ? world.WorldMap : mapLoader.loadedMap;
+                if (physicalMap == null || physicalMap.nodes == null) return;
+                foreach (MapNodeData node in physicalMap.nodes)
                 {
-                    MapNodeData node = kv.Value;
                     Vector3 nodeFlat = node.ToWorldPosition(0f);
                     float distM = Vector3.Distance(agvFlat, nodeFlat);
                     if (distM <= rfidToleranceM)
                     {
                         isAtNodeCenter = true;
-                        detectedNodeId = node.id;
-                        lastRfidUid = mapLoader.GetRfidUid(node.id);
-                        if (node.IsStation)
+                        lastRfidUid = node.rfid_uid;
+                        var known = mapLoader.loadedMap != null
+                            ? mapLoader.loadedMap.nodes.Find(n => n.rfid_uid == lastRfidUid) : null;
+                        detectedNodeId = known != null ? known.id : null;
+                        if (known != null && known.IsStation)
                         {
-                            lastStationId = node.id;
+                            lastStationId = known.id;
                         }
                         lineLateralErrorMm = Mathf.Round((distM * 1000f) * 10f) / 10f;
                         return;
@@ -315,20 +327,20 @@ namespace AGV.Controller
             float clamped = Mathf.Max(0f, weightGrams);
             if (Mathf.Abs(clamped - payloadWeightG) > 1f)
             {
-                _weightChangeTimestamp = Time.time;
+                _weightChangeTimestamp = Time.fixedTime;
             }
             payloadWeightG = clamped;
             UpdatePayloadState();
         }
 
-        private void UpdatePayloadState()
+        private void UpdatePayloadState(bool updateVisual = true)
         {
             isPayloadPresent = payloadWeightG >= payloadPresentThresholdG;
             isOverweight = payloadWeightG > maxPayloadWeightG;
             // Bacaan dianggap stabil setelah 0.3 detik sejak perubahan beban terakhir
-            isWeightStable = (Time.time - _weightChangeTimestamp) >= 0.3f;
+            isWeightStable = (Time.fixedTime - _weightChangeTimestamp) >= 0.3f;
 
-            if (payloadVisualObject != null)
+            if (updateVisual && payloadVisualObject != null)
             {
                 payloadVisualObject.SetActive(isPayloadPresent);
                 if (payloadRenderer != null && payloadRenderer.sharedMaterial != null)

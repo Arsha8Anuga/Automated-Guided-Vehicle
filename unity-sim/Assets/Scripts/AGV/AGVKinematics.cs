@@ -335,6 +335,17 @@ namespace AGV.Controller
                 sensors.isApproachingTargetNode = isApproachingNode;
             }
 
+            if (_explorationDrive)
+            {
+                bool fresh = Time.fixedTime - _explorationCommandTime < 0.05f;
+                double v = fresh ? _explorationV : 0, w = fresh ? _explorationW : 0;
+                double l = _leftMotor.Step(v-w*wheelTrackM*.5,dt);
+                double r = _rightMotor.Step(v+w*wheelTrackM*.5,dt);
+                _currentLinearSpeedMps=(float)((l+r)*.5);
+                _currentAngularSpeedRadps=(float)((r-l)/wheelTrackM);
+                ApplyWheelAndTransformMotion(dt); UpdateReportedPose(); return;
+            }
+
             if (!useLegacyEdgeMotion && _hasTargetTurn)
             {
                 StepWheelTurn(dt);
@@ -459,6 +470,8 @@ namespace AGV.Controller
 
         private void UpdateHeadingFromLine(double deltaEncoderM)
         {
+            // Pemetaan belum memiliki arah edge acuan; jangan memakai peta lama untuk koreksi yaw.
+            if (_explorationDrive) return;
             bool follow = _headingState != null && _headingState.currentSubstate == AGVSubstate.FOLLOW_LINE;
             bool line = irArray != null && irArray.Ready && irArray.Reading.Valid &&
                 irArray.Reading.Status == IrLineSensorModel.LineStatus.LINE;
@@ -1298,6 +1311,7 @@ namespace AGV.Controller
         /// </summary>
         public void StopMotion(bool emergency = false)
         {
+            _explorationDrive = false;
             if (!useLegacyEdgeMotion && emergency) ResetDrive();
             _targetLinearSpeedMps = 0f;
             _targetAngularSpeedRadps = 0f;
@@ -1325,5 +1339,17 @@ namespace AGV.Controller
             _targetLinearSpeedMps = Mathf.Clamp(linearMps, -vManualMaxMps, vManualMaxMps);
             _targetAngularSpeedRadps = Mathf.Clamp(angularRadps, -turnSpeedRadps, turnSpeedRadps);
         }
+
+        private bool _explorationDrive;
+        private float _explorationV, _explorationW, _explorationCommandTime;
+        public void SetExplorationDrive(float v,float w)
+        {
+            if(isEStopLatched)return;
+            _explorationDrive=true;_explorationCommandTime=Time.fixedTime;
+            _explorationV=Mathf.Clamp(v,0,vManualMaxMps);_explorationW=Mathf.Clamp(w,-turnSpeedRadps,turnSpeedRadps);
+            _headingEdgeActive=false;isExecutingSegment=false;_hasTargetTurn=false;
+        }
+        public void EndExplorationDrive()
+        { _explorationDrive=false; StopMotion(true); }
     }
 }

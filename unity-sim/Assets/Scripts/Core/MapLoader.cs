@@ -11,6 +11,7 @@ namespace AGV.Core
     /// sesuai IF-23 (1 unit Unity = 1 meter; Node A = (0.40, 0, 0.40), Node I = (2.40, 0, 2.40)).
     /// </summary>
     [ExecuteAlways]
+    [RequireComponent(typeof(AGV.Environment.PhysicalArenaMap))]
     public class MapLoader : MonoBehaviour
     {
         public const float CM_TO_M = 0.01f;
@@ -39,6 +40,8 @@ namespace AGV.Core
 
         private void Awake()
         {
+            if (Application.isPlaying && GetComponent<AGV.Environment.PhysicalArenaMap>() == null)
+                gameObject.AddComponent<AGV.Environment.PhysicalArenaMap>();
             LoadAllContracts();
         }
 
@@ -67,6 +70,7 @@ namespace AGV.Core
                 loadedMap = BuildDefaultMapV1();
             }
 
+            loadedMap.NormalizeV2();
             AssignDefaultVirtualRfidUids(loadedMap);
             RebuildLookupTables();
 
@@ -132,6 +136,7 @@ namespace AGV.Core
         {
             if (newMap == null || newMap.nodes == null || newMap.nodes.Count == 0) return false;
 
+            newMap.NormalizeV2();
             var previousEdges = new Dictionary<string, MapEdgeData>(_edgesById);
             newMap.map_version = mapVersion;
             AssignDefaultVirtualRfidUids(newMap);
@@ -156,6 +161,9 @@ namespace AGV.Core
             RebuildLookupTables();
             return true;
         }
+
+        public void SetActiveGraph(MapContract map)
+        { ApplyMapFromServer(map, map.map_version); }
 
         public void RebuildLookupTables()
         {

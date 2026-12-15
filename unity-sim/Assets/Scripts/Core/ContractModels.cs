@@ -120,11 +120,32 @@ namespace AGV.Core
     [Serializable]
     public class MapContract
     {
+        public string map_id = "default_3x3";
+        public string name = "Arena Default 3×3";
         public int map_version = 1;
+        public bool explored = true;
         public string units = "cm";
         public string origin = "kiri-bawah";
         public List<MapNodeData> nodes = new List<MapNodeData>();
         public List<MapEdgeData> edges = new List<MapEdgeData>();
+
+        public void NormalizeV2()
+        {
+            if (nodes != null)
+            {
+                for (int i = 0; i < nodes.Count; i++)
+                {
+                    nodes[i]?.SyncV2Fields();
+                }
+            }
+            if (edges != null)
+            {
+                for (int i = 0; i < edges.Count; i++)
+                {
+                    edges[i]?.SyncV2Fields();
+                }
+            }
+        }
     }
 
     [Serializable]
@@ -133,12 +154,62 @@ namespace AGV.Core
         public string id;
         public float x;
         public float y;
+        public float x_cm;
+        public float y_cm;
         public string type;
         public string role;
+        public string station_role;
         public string rfid_uid;
         public float mag_heading_deg;
 
         public bool IsStation => string.Equals(type, "station", StringComparison.OrdinalIgnoreCase);
+
+        public void SyncV2Fields()
+        {
+            if (Mathf.Abs(x) < 0.001f && Mathf.Abs(x_cm) >= 0.001f) x = x_cm;
+            else x_cm = x;
+
+            if (Mathf.Abs(y) < 0.001f && Mathf.Abs(y_cm) >= 0.001f) y = y_cm;
+            else y_cm = y;
+
+            if (string.IsNullOrEmpty(role) && !string.IsNullOrEmpty(station_role) &&
+                !string.Equals(station_role, "junction", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(station_role, "tee", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(station_role, "cross", StringComparison.OrdinalIgnoreCase))
+            {
+                role = station_role;
+            }
+            if (string.IsNullOrEmpty(station_role))
+            {
+                station_role = string.IsNullOrEmpty(role) ? "junction" : role;
+            }
+            if (!string.IsNullOrEmpty(role) && string.IsNullOrEmpty(type))
+            {
+                type = "station";
+            }
+            else if (string.IsNullOrEmpty(type))
+            {
+                type = "tee";
+            }
+        }
+
+        public MapNodeData Clone()
+        {
+            SyncV2Fields();
+            return new MapNodeData
+            {
+                id = id,
+                x = x,
+                y = y,
+                x_cm = x_cm,
+                y_cm = y_cm,
+                type = type,
+                role = role,
+                station_role = station_role,
+                rfid_uid = rfid_uid,
+                mag_heading_deg = mag_heading_deg
+            };
+        }
 
         public Vector3 ToWorldPosition(float yHeight = 0f)
         {
@@ -152,6 +223,8 @@ namespace AGV.Core
         public string id;
         public string a;
         public string b;
+        public string from;
+        public string to;
         public float length_cm = 100f;
         public float heading_deg = 0f;
 
@@ -161,6 +234,38 @@ namespace AGV.Core
         public bool urgent = false;
         public int repeat_count = 0;
         public long reopen_at_ts = 0;
+
+        public void SyncV2Fields()
+        {
+            if (string.IsNullOrEmpty(a) && !string.IsNullOrEmpty(from)) a = from;
+            if (string.IsNullOrEmpty(b) && !string.IsNullOrEmpty(to)) b = to;
+            if (string.IsNullOrEmpty(from)) from = a;
+            if (string.IsNullOrEmpty(to)) to = b;
+            if (string.IsNullOrEmpty(id) && !string.IsNullOrEmpty(a) && !string.IsNullOrEmpty(b))
+            {
+                id = string.CompareOrdinal(a, b) <= 0 ? $"{a}-{b}" : $"{b}-{a}";
+            }
+        }
+
+        public MapEdgeData Clone()
+        {
+            SyncV2Fields();
+            return new MapEdgeData
+            {
+                id = id,
+                a = a,
+                b = b,
+                from = from,
+                to = to,
+                length_cm = length_cm,
+                heading_deg = heading_deg,
+                blocked = blocked,
+                source = source,
+                urgent = urgent,
+                repeat_count = repeat_count,
+                reopen_at_ts = reopen_at_ts
+            };
+        }
     }
 
     // =========================================================================
@@ -170,7 +275,7 @@ namespace AGV.Core
     [Serializable]
     public class EnumsContract
     {
-        public string contract_version = "1.2.0";
+        public string contract_version = "1.4.0";
         public List<string> modes = new List<string>();
         public List<string> severities = new List<string>();
         public List<string> agv_states = new List<string>();
@@ -256,7 +361,7 @@ namespace AGV.Core
     [Serializable]
     public class DefaultParamsContract
     {
-        public string contract_version = "1.2.0";
+        public string contract_version = "1.4.0";
         public ParamClassesDefinition classes;
         public DefaultParamsMap @params;
     }

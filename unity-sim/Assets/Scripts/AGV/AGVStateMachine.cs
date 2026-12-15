@@ -20,6 +20,7 @@ namespace AGV.Controller
         public string to = "C";
         public float payload_max_g = 1000f; // Usulan OPEN-18 (belum final)
         public int map_version = 1;
+        public List<string> route;
     }
 
     /// <summary>
@@ -82,6 +83,12 @@ namespace AGV.Controller
         public bool confirmLoadedReceived = false;
         public bool confirmUnloadedReceived = false;
 
+        [Header("Demo Auto-Station (3s)")]
+        public bool autoStationMode = false;
+        public float autoStationDelaySeconds = 3.0f;
+        public float autoStationCountdown = 0f;
+        private bool _autoStationWeightApplied = false;
+
         // Navigasi segmen internal
         private int _routeIndex = 0;
         private string _edgeStartNode = "A";
@@ -112,6 +119,7 @@ namespace AGV.Controller
         public event Action<string, string, List<string>, string> OnMissionStatusUpdated;
         public event Action<string, Dictionary<string, object>> OnEventTriggered;
         public event Action<string, string, string, bool, Dictionary<string, object>> OnAlarmStateChanged;
+        public event Action<bool> OnAutoStationModeChanged;
 
         private readonly HashSet<string> _raisedAlarms = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -173,6 +181,9 @@ namespace AGV.Controller
 
         private void FixedUpdate()
         {
+            var explorer = GetComponent<AGVExploration>();
+            if (explorer != null && explorer.Running)
+            { explorer.Tick(Time.fixedDeltaTime); UpdateReadinessAndLED(); return; }
             if (kinematics == null || kinematics.useLegacyEdgeMotion || kinematics.isEStopLatched) return;
             StepMotionDecisions(Time.fixedDeltaTime);
             UpdateReadinessAndLED();
@@ -608,6 +619,8 @@ namespace AGV.Controller
             if (currentSubstate == AGVSubstate.LOADING)
             {
                 waitingConfirmLoaded = true;
+                StepAutoStationCountdown(dt, isLoading: true);
+
                 bool payloadOk = sensors != null &&
                                  sensors.isPayloadPresent &&
                                  sensors.isWeightStable &&
@@ -618,6 +631,8 @@ namespace AGV.Controller
                 {
                     confirmLoadedReceived = false;
                     waitingConfirmLoaded = false;
+                    autoStationCountdown = 0f;
+                    _autoStationWeightApplied = false;
                     _carryingPayloadInTransit = true;
 
                     // Mulai tahap TO_DROPOFF menuju node tujuan mission
@@ -634,7 +649,7 @@ namespace AGV.Controller
                         return;
                     }
 
-                    activeRoute = routeRes.nodes;
+                    activeRoute = ValidatedMissionRoute(destNode, routeRes.nodes);
                     _routeIndex = 0;
                     activeMissionStep = "TO_DROPOFF";
                     UpdateMissionStatus(MissionStatus.TO_DROPOFF, activeRoute, null);
@@ -644,18 +659,98 @@ namespace AGV.Controller
             else if (currentSubstate == AGVSubstate.UNLOADING)
             {
                 waitingConfirmUnloaded = true;
+                StepAutoStationCountdown(dt, isLoading: false);
+
                 bool payloadRemoved = sensors == null || !sensors.isPayloadPresent;
 
                 if (confirmUnloadedReceived && payloadRemoved)
                 {
                     confirmUnloadedReceived = false;
                     waitingConfirmUnloaded = false;
+                    autoStationCountdown = 0f;
+                    _autoStationWeightApplied = false;
                     _carryingPayloadInTransit = false;
 
                     // Mission selesai (COMPLETED)
                     UpdateMissionStatus(MissionStatus.COMPLETED, new List<string> { currentNode }, null);
                     ClearActiveMission();
                     EnterState(AGVState.IDLE, AGVSubstate.NONE);
+                }
+            }
+        }
+
+        private void StepAutoStationCountdown(float dt, bool isLoading)
+        {
+            if (!autoStationMode)
+            {
+                autoStationCountdown = 0f;
+                _autoStationWeightApplied = false;
+                return;
+            }
+
+            bool alreadyConfirmed = isLoading ? confirmLoadedReceived : confirmUnloadedReceived;
+            if (alreadyConfirmed) return;
+
+            if (autoStationCountdown <= 0f && !_autoStationWeightApplied)
+            {
+                autoStationCountdown = Mathf.Max(0.5f, autoStationDelaySeconds);
+            }
+
+            autoStationCountdown = Mathf.Max(0f, autoStationCountdown - dt);
+            float halfPointS = Mathf.Max(0.25f, autoStationDelaySeconds * 0.5f);
+
+            if (!_autoStationWeightApplied && autoStationCountdown <= halfPointS)
+            {
+                _autoStationWeightApplied = true;
+                float limitG = activeMission != null && activeMission.payload_max_g > 0f
+                    ? activeMission.payload_max_g
+                    : (sensors != null ? sensors.maxPayloadWeightG : 1000f);
+                // Target simulasi 1500 g, otomatis dibatasi 80% dari max_payload_g (800 g saat batas 1000 g)
+                // agar ConfirmLoaded() tidak ditolak oleh proteksi OVERWEIGHT pada sensor Load Cell.
+                float autoWeightG = Mathf.Min(1500f, limitG * 0.8f);
+                sensors?.SetPayloadWeight(isLoading ? autoWeightG : 0f);
+            }
+
+            if (autoStationCountdown <= 0f)
+            {
+                if (isLoading)
+                {
+                    ConfirmLoaded(out _);
+                }
+                else
+                {
+                    ConfirmUnloaded(out _);
+                }
+            }
+        }
+
+        public void SetAutoStationMode(bool enabled, bool notifyMqttSync = true)
+        {
+            bool changed = autoStationMode != enabled;
+            autoStationMode = enabled;
+
+            if (enabled &&
+                currentState == AGVState.AT_STATION &&
+                (currentSubstate == AGVSubstate.LOADING || currentSubstate == AGVSubstate.UNLOADING))
+            {
+                if (autoStationCountdown <= 0f && !_autoStationWeightApplied)
+                {
+                    autoStationCountdown = Mathf.Max(0.5f, autoStationDelaySeconds);
+                }
+            }
+            else if (!enabled)
+            {
+                autoStationCountdown = 0f;
+                _autoStationWeightApplied = false;
+            }
+
+            if (changed)
+            {
+                Debug.Log($"[AGVStateMachine] Auto-Station Mode -> {(enabled ? "ON (3s)" : "OFF")}");
+                OnStateChanged?.Invoke();
+                if (notifyMqttSync)
+                {
+                    OnAutoStationModeChanged?.Invoke(enabled);
                 }
             }
         }
@@ -1042,6 +1137,8 @@ namespace AGV.Controller
         public bool AcceptMission(MissionAssignment mission, out string rejectReason)
         {
             rejectReason = null;
+            if (AGV.Environment.AGVTerrainManager.Instance != null && AGV.Environment.AGVTerrainManager.Instance.RequiresReview)
+            { rejectReason = "TERRAIN_REVIEW_REQUIRED"; return false; }
             if (mission == null || string.IsNullOrEmpty(mission.mission_id))
             {
                 rejectReason = "INVALID_MISSION_PAYLOAD";
@@ -1707,8 +1804,22 @@ namespace AGV.Controller
             OnStateChanged?.Invoke();
         }
 
+        private List<string> ValidatedMissionRoute(string targetNodeId, List<string> fallback)
+        {
+            if (activeMission == null || targetNodeId != activeMission.to || currentNode != activeMission.from ||
+                activeMission.route == null || activeMission.route.Count < 2 || activeMission.route[0] != currentNode ||
+                activeMission.route[activeMission.route.Count-1] != targetNodeId) return fallback;
+            var seen = new HashSet<string>();
+            foreach (var node in activeMission.route) if (!seen.Add(node)) return fallback;
+            for (int i=1;i<activeMission.route.Count;i++)
+                if (mapLoader.GetEdgeBetween(activeMission.route[i-1],activeMission.route[i]) == null ||
+                    router.IsEdgeBlockedBetween(activeMission.route[i-1],activeMission.route[i])) return fallback;
+            return new List<string>(activeMission.route);
+        }
+
         public bool StartPointToPointNavigation(string targetNodeId)
         {
+            if (AGV.Environment.AGVTerrainManager.Instance != null && AGV.Environment.AGVTerrainManager.Instance.RequiresReview) return false;
             if (string.IsNullOrEmpty(targetNodeId)) return false;
             RouteResult res = router != null ? router.ComputeRoute(currentNode, targetNodeId) : null;
             if (res == null || !res.found || res.nodes.Count == 0)
@@ -1717,7 +1828,7 @@ namespace AGV.Controller
                 return false;
             }
 
-            activeRoute = res.nodes;
+            activeRoute = ValidatedMissionRoute(targetNodeId, res.nodes);
             _routeIndex = 0;
             _currentDestinationNode = targetNodeId;
             EnterState(AGVState.MOVING, AGVSubstate.EDGE_CHECK);
@@ -1833,6 +1944,19 @@ namespace AGV.Controller
             bool changed = (currentState != nextState) || (currentSubstate != nextSubstate);
             currentState = nextState;
             currentSubstate = nextSubstate;
+
+            if (nextState == AGVState.AT_STATION &&
+                (nextSubstate == AGVSubstate.LOADING || nextSubstate == AGVSubstate.UNLOADING))
+            {
+                autoStationCountdown = autoStationMode ? Mathf.Max(0.5f, autoStationDelaySeconds) : 0f;
+                _autoStationWeightApplied = false;
+            }
+            else if (nextState != AGVState.AT_STATION)
+            {
+                autoStationCountdown = 0f;
+                _autoStationWeightApplied = false;
+            }
+
             UpdateReadinessAndLED();
 
             if (changed)
@@ -1853,7 +1977,8 @@ namespace AGV.Controller
 
             // Catatan penting: stmState == STMState.DISABLED saat standby di IDLE adalah normal
             // dan TIDAK boleh menahan isReady menjadi false.
-            isReady = (currentState == AGVState.IDLE) &&
+            isReady = (AGV.Environment.AGVTerrainManager.Instance == null || !AGV.Environment.AGVTerrainManager.Instance.RequiresReview) &&
+                      (currentState == AGVState.IDLE) &&
                       (currentMode == AGVMode.AUTO) &&
                       poseValid &&
                       batteryOkForNewMission &&
@@ -1921,6 +2046,8 @@ namespace AGV.Controller
             waitingConfirmUnloaded = false;
             confirmLoadedReceived = false;
             confirmUnloadedReceived = false;
+            autoStationCountdown = 0f;
+            _autoStationWeightApplied = false;
             _carryingPayloadInTransit = false;
         }
 

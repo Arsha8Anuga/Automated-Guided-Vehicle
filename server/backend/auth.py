@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import logging
 import os
-import secrets
 import time
 from typing import Any, Callable, Dict, List, Optional
 
@@ -27,14 +26,16 @@ except ImportError:
 
 logger = logging.getLogger("agv.auth")
 
-# JWT_SECRET wajib dari environment. Tanpa itu dibuat secret acak per proses (tidak ada default di kode):
-# token lama tidak berlaku setelah restart dan tidak bisa dipakai lintas instance backend.
+DEFAULT_DEV_JWT_SECRET = "agv-kelompok1-dev-secret-key"
+
+# Pakai JWT_SECRET dari environment bila diset; jika kosong (mode development lokal),
+# gunakan nilai default tetap agar sesi login browser tidak hangus (401) saat backend di-restart.
 JWT_SECRET = os.getenv("JWT_SECRET", "").strip()
 if not JWT_SECRET:
-    JWT_SECRET = secrets.token_urlsafe(48)
+    JWT_SECRET = DEFAULT_DEV_JWT_SECRET
     logger.warning(
-        "JWT_SECRET tidak diset di environment: memakai secret acak untuk proses ini saja. "
-        "Semua token menjadi tidak berlaku setiap kali backend di-restart. Set JWT_SECRET untuk pemakaian nyata."
+        "JWT_SECRET tidak diset di environment: memakai secret development bawaan yang tetap. "
+        "Set JWT_SECRET di environment untuk pemakaian nyata/produksi."
     )
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRE_SECONDS = int(os.getenv("JWT_EXPIRE_SECONDS", str(24 * 3600)))

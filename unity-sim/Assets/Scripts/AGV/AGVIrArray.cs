@@ -48,13 +48,14 @@ namespace AGV.Controller
                 _centers[i] = FloorPoint(channels[i].position);
             }
             _shapes.Clear();
-            var map = mapLoader.loadedMap;
+            var physical = mapLoader.GetComponent<AGV.Environment.PhysicalArenaMap>();
+            var map = physical != null && physical.WorldMap != null ? physical.WorldMap : mapLoader.loadedMap;
             if (map.edges != null)
                 foreach (var edge in map.edges)
                 {
                     if (edge == null) continue;
-                    var a = mapLoader.GetNode(edge.a);
-                    var b = mapLoader.GetNode(edge.b);
+                    var a = physical != null && physical.WorldMap != null ? physical.GetNode(edge.a) : mapLoader.GetNode(edge.a);
+                    var b = physical != null && physical.WorldMap != null ? physical.GetNode(edge.b) : mapLoader.GetNode(edge.b);
                     if (a == null || b == null) continue;
                     _shapes.Add(IrLineSensorModel.Shape.Edge(
                         FloorPoint(MapLoader.ArenaCmToWorld(a.x, a.y)),

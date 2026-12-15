@@ -50,6 +50,20 @@ namespace AGV.Environment
             }
         }
 
+        public void RefreshMarkersLookup(List<NodeMarker> activeNodes, List<EdgeMarker> activeEdges)
+        {
+            _nodeMarkersById.Clear();
+            nodeMarkers = activeNodes != null ? new List<NodeMarker>(activeNodes) : new List<NodeMarker>();
+            edgeMarkers = activeEdges != null ? new List<EdgeMarker>(activeEdges) : new List<EdgeMarker>();
+            foreach (NodeMarker nm in nodeMarkers)
+            {
+                if (nm != null && !string.IsNullOrEmpty(nm.nodeId))
+                {
+                    _nodeMarkersById[nm.nodeId] = nm;
+                }
+            }
+        }
+
         public static Shader GetStandardShader()
         {
             Shader s = Shader.Find("Universal Render Pipeline/Lit");

@@ -73,6 +73,8 @@ namespace AGV.Network
         private float _telemetryTimer = 0f;
         private float _statusTimer = 0f;
         private float _supervisorTimer = 0f;
+        private bool _hasPendingAutoStationPublish = false;
+        private bool _pendingAutoStationValue = false;
 
         private void Awake()
         {
@@ -130,6 +132,7 @@ namespace AGV.Network
                 stateMachine.OnMissionStatusUpdated += PublishMissionStatus;
                 stateMachine.OnEventTriggered += PublishDiscreteEvent;
                 stateMachine.OnAlarmStateChanged += PublishAlarmNotification;
+                stateMachine.OnAutoStationModeChanged += PublishAutoStationMode;
             }
         }
 
@@ -147,11 +150,13 @@ namespace AGV.Network
                 stateMachine.OnMissionStatusUpdated -= PublishMissionStatus;
                 stateMachine.OnEventTriggered -= PublishDiscreteEvent;
                 stateMachine.OnAlarmStateChanged -= PublishAlarmNotification;
+                stateMachine.OnAutoStationModeChanged -= PublishAutoStationMode;
             }
         }
 
         private void Start()
         {
+            if (GetComponent<AGVExploration>() == null) gameObject.AddComponent<AGVExploration>();
             RegisterSubscriptions();
         }
 
@@ -198,15 +203,25 @@ namespace AGV.Network
                 new KeyValuePair<string, byte>(AgvTopic("mission"), 1),
                 new KeyValuePair<string, byte>(AgvTopic("cmd"), 1),
                 new KeyValuePair<string, byte>("arena/edges", 1),
-                new KeyValuePair<string, byte>("arena/map", 1)
+                new KeyValuePair<string, byte>("arena/map", 1),
+                new KeyValuePair<string, byte>("arena/map/active", 1),
+                new KeyValuePair<string, byte>("arena/demo/auto_station", 1)
             });
         }
 
         private void HandleMqttConnected()
         {
+            var exploration = GetComponent<AGVExploration>();
+            if (exploration != null && exploration.Status != "IDLE") exploration.Publish();
             RegisterSubscriptions();
             PublishStatusNow();
             PublishSupervisorStatus();
+
+            if (_hasPendingAutoStationPublish)
+            {
+                _hasPendingAutoStationPublish = false;
+                PublishAutoStationMode(_pendingAutoStationValue);
+            }
         }
 
         // =====================================================================
@@ -285,6 +300,15 @@ namespace AGV.Network
             string poseEdgeJson = onEdge
                 ? $"[\"{EscapeJson(kinematics.edgeNodeA)}\",\"{EscapeJson(kinematics.edgeNodeB)}\"]"
                 : "null";
+
+            var explorer = GetComponent<AGVExploration>();
+            if (explorer != null && explorer.Running)
+            {
+                // Tujuan belum diketahui ketika sedang mencari RFID berikutnya.
+                poseEdgeJson = "null";
+                if (explorer.Phase == "FOLLOW" || explorer.Phase == "CENTER" || explorer.Phase == "ARRIVE")
+                    poseNodeJson = "null";
+            }
 
             float socFraction = Mathf.Clamp01(sensors.socPercent / 100f);
             string routeJson = FormatStringArrayJson(stateMachine.activeRoute);
@@ -508,9 +532,17 @@ namespace AGV.Network
             {
                 HandleIncomingArenaEdges(msg.Payload);
             }
+            else if (msg.Topic == "arena/map/active")
+            {
+                HandleIncomingTerrain(msg.Payload);
+            }
             else if (msg.Topic == "arena/map")
             {
                 HandleIncomingArenaMap(msg.Payload);
+            }
+            else if (msg.Topic == "arena/demo/auto_station")
+            {
+                HandleIncomingAutoStation(msg.Payload);
             }
         }
 
@@ -572,6 +604,13 @@ namespace AGV.Network
 
             switch (cmd.type.Trim().ToLowerInvariant())
             {
+                case "explore_start":
+                    ok = GetComponent<AGVExploration>().Begin(out reason);
+                    ackResult = ok ? "accepted" : "rejected";
+                    break;
+                case "explore_stop":
+                    ok = GetComponent<AGVExploration>().StopAtNextNode(out reason);
+                    break;
                 case "start":
                     ok = stateMachine.StartCommand(out reason);
                     ackResult = ok ? "accepted" : "rejected";
@@ -710,10 +749,49 @@ namespace AGV.Network
             public MapContract map;
         }
 
+        [Serializable]
+        private class TerrainEnvelopeDto
+        {
+            public string target_source, request_id, sha256, map_id, name, start_node;
+            public int map_version;
+            public MapContract ground_truth_map, reviewed_map;
+            public string reviewed_sha256;
+        }
+
+        private void HandleIncomingTerrain(string json)
+        {
+            var payload = JsonUtility.FromJson<TerrainEnvelopeDto>(json);
+            if (payload == null || payload.target_source != "sim" || dataSource != "sim" || payload.ground_truth_map == null) return;
+            if (string.IsNullOrEmpty(payload.request_id) || string.IsNullOrEmpty(payload.sha256) || payload.map_version < 1) return;
+            string result = "LOADED", reason = null;
+            try
+            {
+                var terrain = AGV.Environment.AGVTerrainManager.EnsureInstance();
+                if (terrain.LastRequestId != payload.request_id)
+                {
+                    terrain.ApplyRemoteTerrain(payload.map_id, payload.name, payload.map_version,
+                        payload.start_node, false, payload.ground_truth_map, null);
+                    terrain.LastRequestId = payload.request_id;
+                }
+                if (payload.reviewed_map != null && payload.reviewed_map.map_version > payload.map_version)
+                    HandleIncomingArenaMap(JsonUtility.ToJson(new ArenaMapEnvelopeDto {
+                        map_version = payload.reviewed_map.map_version, sha256 = payload.reviewed_sha256,
+                        state = "ACTIVE", map = payload.reviewed_map }));
+            }
+            catch (Exception ex) { result = "REJECTED"; reason = ex.Message; }
+            PublishDiscreteEvent("terrain_loaded", new Dictionary<string, object> {
+                {"request_id",payload.request_id},{"sha256",payload.sha256},{"result",result},{"reason",reason},
+                {"map_version",payload.map_version},{"map_id",payload.map_id} });
+            PublishStatusNow();
+        }
+
         private void HandleIncomingArenaMap(string json)
         {
             var payload = JsonUtility.FromJson<ArenaMapEnvelopeDto>(json);
             if (payload == null || payload.map == null) return;
+            var terrain = AGV.Environment.AGVTerrainManager.Instance;
+            if (terrain != null && terrain.RequiresReview && payload.map_version <= terrain.ActiveMapVersion)
+            { PublishMapAck(payload.map_version, payload.sha256, "REJECTED", "TERRAIN_REVIEW_REQUIRED"); return; }
 
             // Peta versi ini sudah dimuat (pesan retained `arena/map` datang lagi setiap kali tersambung):
             // cukup ack ulang LOADED. Dulu, bila AGV sedang menjalankan mission, pesan ulang ini dibalas
@@ -746,11 +824,71 @@ namespace AGV.Network
 
             if (stateMachine != null)
             {
+                if (terrain != null) terrain.MarkReviewed(payload.map_version);
                 stateMachine.NotifyMapLoaded(payload.map_version);
             }
 
             PublishMapAck(payload.map_version, payload.sha256, "LOADED", null);
             PublishStatusNow();
+        }
+
+        [Serializable]
+        private class AutoStationDto
+        {
+            public string src;
+            public bool enabled;
+        }
+
+        public void PublishAutoStationMode(bool enabled)
+        {
+            if (mqttClient == null || !mqttClient.IsConnected)
+            {
+                _hasPendingAutoStationPublish = true;
+                _pendingAutoStationValue = enabled;
+                return;
+            }
+
+            const string topic = "arena/demo/auto_station";
+            long ts = EpochMsUtc();
+            int seq = NextSeq(topic);
+
+            string json = $"{{\"v\":1,\"ts\":{ts},\"seq\":{seq},\"src\":\"hp\",\"enabled\":{BoolJson(enabled)}}}";
+            mqttClient.Publish(topic, json, qos: 1, retain: true);
+        }
+
+        private void HandleIncomingAutoStation(string json)
+        {
+            if (stateMachine == null || string.IsNullOrWhiteSpace(json)) return;
+
+            bool? enabled = null;
+            string trimmed = json.Trim();
+            if (trimmed.StartsWith("{"))
+            {
+                if (trimmed.IndexOf("\"enabled\"", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    var dto = JsonUtility.FromJson<AutoStationDto>(trimmed);
+                    if (dto != null)
+                    {
+                        if (string.Equals(dto.src, "hp", StringComparison.OrdinalIgnoreCase) &&
+                            stateMachine.autoStationMode == dto.enabled)
+                        {
+                            // Abaikan gema pesan sendiri dari broker untuk mencegah loop
+                            return;
+                        }
+                        enabled = dto.enabled;
+                    }
+                }
+            }
+            else if (bool.TryParse(trimmed, out bool parsedBool))
+            {
+                enabled = parsedBool;
+            }
+
+            if (enabled.HasValue)
+            {
+                _hasPendingAutoStationPublish = false;
+                stateMachine.SetAutoStationMode(enabled.Value, notifyMqttSync: false);
+            }
         }
 
         // =====================================================================

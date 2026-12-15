@@ -12,13 +12,14 @@ Mengelola:
 
 from __future__ import annotations
 
+import threading
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from fastapi import HTTPException, status
 
 try:
     from .auth import record_audit_log
-    from .database import CONTRACTS, now_ms, strip_mongo_id, strip_mongo_ids
+    from .database import get_active_edges, CONTRACTS, now_ms, strip_mongo_id, strip_mongo_ids
     from .kpi_calculator import (
         DEFAULT_SOURCE,
         VALID_SOURCES,
@@ -30,10 +31,11 @@ try:
         find_shortest_route,
         source_query,
     )
+    from .terrain_presets import extract_discovered_stations, build_workflow_steps_from_map
     from .ws_hub import WebSocketHub
 except ImportError:
     from auth import record_audit_log
-    from database import CONTRACTS, now_ms, strip_mongo_id, strip_mongo_ids
+    from database import get_active_edges, CONTRACTS, now_ms, strip_mongo_id, strip_mongo_ids
     from kpi_calculator import (
         DEFAULT_SOURCE,
         VALID_SOURCES,
@@ -45,6 +47,7 @@ except ImportError:
         find_shortest_route,
         source_query,
     )
+    from terrain_presets import extract_discovered_stations, build_workflow_steps_from_map
     from ws_hub import WebSocketHub
 
 ACTIVE_MISSION_STATUSES = {
@@ -90,9 +93,118 @@ class MESService:
         self.publish_mqtt = mqtt_publisher
         self._wo_seq = self.db["work_orders"].count_documents({})
         self._mission_seq = self.db["missions"].count_documents({})
+        self.auto_station_mode: bool = False
+        self.auto_station_delay_s: float = 3.0
+        self._auto_station_lock = threading.RLock()
+        self._auto_station_timers: Dict[str, threading.Timer] = {}
 
     def set_mqtt_publisher(self, publisher: Callable[..., Any]) -> None:
         self.publish_mqtt = publisher
+
+    # -------------------------------------------------------------------------
+    # Mode Demo Auto-Station (3s)
+    # -------------------------------------------------------------------------
+    def get_auto_station_status(self) -> Dict[str, Any]:
+        with self._auto_station_lock:
+            return {
+                "enabled": bool(self.auto_station_mode),
+                "delay_s": float(self.auto_station_delay_s),
+            }
+
+    def set_auto_station_mode(
+        self,
+        enabled: bool,
+        user: Optional[Dict[str, Any]] = None,
+        publish_mqtt: bool = True,
+        src: str = "backend",
+        ts: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        op_ts = ts if ts is not None else now_ms()
+        with self._auto_station_lock:
+            self.auto_station_mode = bool(enabled)
+            if self.auto_station_mode:
+                self._schedule_pending_auto_station_steps()
+            else:
+                self.cancel_all_auto_station_timers()
+
+        if publish_mqtt and self.publish_mqtt:
+            self.publish_mqtt(
+                "arena/demo/auto_station",
+                {"enabled": bool(self.auto_station_mode), "ts": op_ts},
+                1,
+                True,
+                src,
+            )
+
+        if user:
+            record_audit_log(
+                self.db,
+                user,
+                "set_auto_station_mode",
+                {"enabled": bool(self.auto_station_mode), "delay_s": self.auto_station_delay_s},
+                ts=op_ts,
+            )
+
+        payload = {
+            "enabled": bool(self.auto_station_mode),
+            "delay_s": float(self.auto_station_delay_s),
+            "src": src,
+            "ts": op_ts,
+        }
+        self.ws_hub.broadcast("auto_station", payload)
+        return payload
+
+    def _schedule_pending_auto_station_steps(self) -> None:
+        if not self.auto_station_mode:
+            return
+        active_units = list(self.db["units"].find({"status": "IN_PROGRESS"}))
+        for unit in active_units:
+            for st in unit.get("steps", []):
+                if st.get("type") == "process" and st.get("status") == "WAITING_PROCESS":
+                    self._schedule_auto_station_step(str(st.get("step_id", "")))
+
+    def _schedule_auto_station_step(self, step_id: str, delay_s: Optional[float] = None) -> None:
+        with self._auto_station_lock:
+            if not self.auto_station_mode or not step_id:
+                return
+            if step_id in self._auto_station_timers:
+                return
+            wait_s = max(0.05, float(delay_s if delay_s is not None else self.auto_station_delay_s))
+            timer = threading.Timer(wait_s, self._auto_station_timer_callback, args=(step_id,))
+            timer.daemon = True
+            self._auto_station_timers[step_id] = timer
+            timer.start()
+
+    def _cancel_auto_station_step(self, step_id: str) -> None:
+        with self._auto_station_lock:
+            timer = self._auto_station_timers.pop(step_id, None)
+            if timer is not None:
+                timer.cancel()
+
+    def cancel_all_auto_station_timers(self) -> None:
+        with self._auto_station_lock:
+            for timer in list(self._auto_station_timers.values()):
+                timer.cancel()
+            self._auto_station_timers.clear()
+
+    def _auto_station_timer_callback(self, step_id: str) -> None:
+        with self._auto_station_lock:
+            self._auto_station_timers.pop(step_id, None)
+            if not self.auto_station_mode:
+                return
+        try:
+            unit_doc = self.db["units"].find_one({"steps.step_id": step_id, "status": "IN_PROGRESS"})
+            if not unit_doc:
+                return
+            target = next((s for s in unit_doc.get("steps", []) if s.get("step_id") == step_id), None)
+            if not target or target.get("status") != "WAITING_PROCESS":
+                return
+            self.complete_station_step(
+                step_id=step_id,
+                user={"username": "auto_station", "role": "system"},
+            )
+        except Exception:
+            pass
 
     def _next_wo_id(self) -> str:
         self._wo_seq += 1
@@ -111,7 +223,7 @@ class MESService:
         return {d["key"]: d["value"] for d in docs if "key" in d}
 
     def _get_edges_list(self) -> List[Dict[str, Any]]:
-        return strip_mongo_ids(list(self.db["edges"].find({})))
+        return get_active_edges(self.db)
 
     def _get_active_map_version(self) -> int:
         active_map = self.db["maps"].find_one({"state": "ACTIVE"})
@@ -122,6 +234,15 @@ class MESService:
     # -------------------------------------------------------------------------
     # Templates
     # -------------------------------------------------------------------------
+    def sync_stations_from_active_map(self, active_map_doc=None):
+        doc = active_map_doc or self.db['maps'].find_one({'state': 'ACTIVE'}) or {}
+        steps = build_workflow_steps_from_map(doc.get('map') or {})
+        if steps:
+            self.db['templates'].update_one({'name': 'PRODUK-STD'}, {'$set': {
+                'steps': steps, 'map_version': doc.get('map_version'), 'updated_at': now_ms(),
+                'description': 'Alur produksi dari peran stasiun pada peta yang sudah dikonfirmasi AGV.'}}, upsert=True)
+        return steps
+
     def list_templates(self) -> List[Dict[str, Any]]:
         return strip_mongo_ids(list(self.db["templates"].find({})))
 
@@ -237,7 +358,7 @@ class MESService:
         to_node = step_obj["to"]
         edges = self._get_edges_list()
         params = self._get_params_dict()
-        route = find_shortest_route(from_node, to_node, edges) or [from_node, to_node]
+        route = (self.intelligence.best_route(from_node, to_node, doc_source(wo_doc)) if hasattr(self, "intelligence") else find_shortest_route(from_node, to_node, edges)) or [from_node, to_node]
         eta_info = calculate_mission_eta(route, edges, params)
         active_map_version = self._get_active_map_version()
 
@@ -313,6 +434,10 @@ class MESService:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"Work Order '{wo_id}' tidak ditemukan",
             )
+        if doc_source(wo_doc) == 'sim':
+            terrain = self.db['terrain_sessions'].find_one({'source': 'sim'}, sort=[('created_at', -1), ('map_version', -1)])
+            if terrain and terrain['status'] != 'REVIEWED':
+                raise HTTPException(409, 'Arena simulator belum selesai dipetakan, ditinjau, dan dikonfirmasi.')
         if wo_doc["status"] != "DRAFT":
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -385,6 +510,8 @@ class MESService:
 
             self.db["units"].insert_one(dict(unit_doc))
             created_units.append(unit_doc)
+            if first_step["status"] == "WAITING_PROCESS":
+                self._schedule_auto_station_step(first_step["step_id"])
 
         if user:
             record_audit_log(
@@ -436,6 +563,10 @@ class MESService:
             {"wo_id": wo_id, "status": {"$ne": "COMPLETED"}},
             {"$set": {"status": "CANCELLED"}},
         )
+        for u_doc in self.db["units"].find({"wo_id": wo_id}):
+            for st in u_doc.get("steps", []):
+                if st.get("step_id"):
+                    self._cancel_auto_station_step(str(st["step_id"]))
         # Batalkan seluruh mission QUEUED milik WO ini
         queued_missions = list(self.db["missions"].find({"wo_id": wo_id, "status": "QUEUED"}))
         for qm in queued_missions:
@@ -542,6 +673,14 @@ class MESService:
 
         agv = self.get_agv_state(source)
         soc_now = (agv.get("battery") or {}).get("soc")
+        try:
+            from .intelligence import capture_input
+        except ImportError:
+            from intelligence import capture_input
+        if hasattr(self, 'intelligence'):
+            baseline = calculate_mission_eta(next_mission.get('route') or [], self.intelligence.edges(source), self._get_params_dict())
+            next_mission = dict(next_mission, eta_s=baseline['eta_s'], eta_detail=baseline)
+        prediction_input = capture_input(next_mission, agv)
 
         timeline = dict(next_mission.get("timeline") or {})
         timeline["DISPATCHED"] = dispatch_ts
@@ -556,6 +695,7 @@ class MESService:
                     "map_version": active_map_ver,
                     "timeline": timeline,
                     "operational_stats.battery_soc_start": soc_now,
+                    "prediction_input": prediction_input,
                 }
             },
         )
@@ -587,6 +727,7 @@ class MESService:
             "unit": next_mission.get("unit", 1),
             "from": next_mission["from"],
             "to": next_mission["to"],
+            "route": next_mission.get("route"),
             "payload_max_g": int(next_mission.get("payload_max_g", DEFAULT_PAYLOAD_MAX_G)),
             "map_version": active_map_ver,
         }
@@ -665,6 +806,8 @@ class MESService:
                 detail=f"Langkah sebelumnya ('{steps[target_idx - 1].get('step_id')}') belum selesai",
             )
 
+        self._cancel_auto_station_step(str(target_step["step_id"]))
+
         if not target_step.get("started_at"):
             target_step["started_at"] = complete_ts
         target_step["status"] = "COMPLETED"
@@ -705,6 +848,8 @@ class MESService:
         )
 
         self._check_and_complete_work_order(unit_doc["wo_id"], complete_ts)
+        if next_idx < len(steps) and steps[next_idx].get("status") == "WAITING_PROCESS":
+            self._schedule_auto_station_step(str(steps[next_idx]["step_id"]))
 
         if user:
             record_audit_log(
@@ -884,6 +1029,12 @@ class MESService:
                     )
                     if wo_id and new_status == "COMPLETED":
                         self._check_and_complete_work_order(wo_id, ts)
+                    if (
+                        new_status == "COMPLETED"
+                        and step_idx + 1 < len(steps)
+                        and steps[step_idx + 1].get("status") == "WAITING_PROCESS"
+                    ):
+                        self._schedule_auto_station_step(str(steps[step_idx + 1]["step_id"]))
 
         updated_mission = strip_mongo_id(self.db["missions"].find_one({"mission_id": mission_id}))
         self.ws_hub.broadcast("mission", updated_mission)
@@ -929,7 +1080,7 @@ class MESService:
         created_ts = ts if ts is not None else now_ms()
         edges = self._get_edges_list()
         params = self._get_params_dict()
-        route = find_shortest_route(from_node, to_node, edges) or [from_node, to_node]
+        route = self.intelligence.best_route(from_node, to_node, source) if hasattr(self, "intelligence") else find_shortest_route(from_node, to_node, edges) or [from_node, to_node]
         eta_info = calculate_mission_eta(route, edges, params)
         mission_id = self._next_mission_id()
         active_map_version = self._get_active_map_version()
@@ -1070,7 +1221,7 @@ class MESService:
         return updated
 
     def get_edge_stats(self) -> List[Dict[str, Any]]:
-        return strip_mongo_ids(list(self.db["edges"].find({})))
+        return get_active_edges(self.db)
 
     def get_kpi(
         self,

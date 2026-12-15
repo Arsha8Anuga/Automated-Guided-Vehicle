@@ -1,5 +1,5 @@
 {
-  "contract_version": "1.2.0",
+  "contract_version": "1.4.0",
   "modes": [
     "AUTO",
     "SEMI_AUTO",
@@ -106,7 +106,12 @@
       "source": "STM32",
       "requirement": "SR-16, SR-27",
       "data": {
-        "side": ["FRONT", "LEFT", "RIGHT", "UNKNOWN"]
+        "side": [
+          "FRONT",
+          "LEFT",
+          "RIGHT",
+          "UNKNOWN"
+        ]
       },
       "note": "v1.1: payload alarm membawa data.side (sisi bumper yang tertekan)"
     },
@@ -237,7 +242,9 @@
     "manual_vel",
     "shutdown_hp",
     "learn_node",
-    "set_param"
+    "set_param",
+    "explore_start",
+    "explore_stop"
   ],
   "decision_choices": [
     "WAIT",
@@ -266,7 +273,9 @@
     "payload_removed",
     "reroute",
     "pose_set",
-    "node_learned"
+    "node_learned",
+    "exploration_progress",
+    "terrain_loaded"
   ],
   "user_roles": [
     "viewer",

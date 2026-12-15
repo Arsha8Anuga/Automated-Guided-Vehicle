@@ -28,6 +28,38 @@ namespace AGV.Environment
             "A-D", "D-G", "B-E", "E-H", "C-F", "F-I"
         };
 
+        public List<string> GetAvailableEdgeIds()
+        {
+            EnsureReferences();
+            var list = new List<string>();
+            if (arenaBuilder != null && arenaBuilder.edgeMarkers != null && arenaBuilder.edgeMarkers.Count > 0)
+            {
+                foreach (EdgeMarker em in arenaBuilder.edgeMarkers)
+                {
+                    if (em != null && !string.IsNullOrEmpty(em.edgeId) && !list.Contains(em.edgeId))
+                    {
+                        list.Add(em.edgeId);
+                    }
+                }
+            }
+            else if (mapLoader != null && mapLoader.loadedMap != null && mapLoader.loadedMap.edges != null && mapLoader.loadedMap.edges.Count > 0)
+            {
+                foreach (MapEdgeData e in mapLoader.loadedMap.edges)
+                {
+                    if (e != null && !string.IsNullOrEmpty(e.id) && !list.Contains(e.id))
+                    {
+                        list.Add(e.id);
+                    }
+                }
+            }
+
+            if (list.Count == 0)
+            {
+                list.AddRange(ALL_EDGE_IDS);
+            }
+            return list;
+        }
+
         [Header("Referensi")]
         public MapLoader mapLoader;
         public ArenaBuilder arenaBuilder;
@@ -225,6 +257,16 @@ namespace AGV.Environment
         public Vector3 GetEdgeMidpointWorld(string edgeId)
         {
             EnsureReferences();
+            if (arenaBuilder != null && arenaBuilder.edgeMarkers != null)
+            {
+                foreach (EdgeMarker em in arenaBuilder.edgeMarkers)
+                {
+                    if (em != null && string.Equals(em.edgeId, edgeId, System.StringComparison.OrdinalIgnoreCase))
+                    {
+                        return em.centerWorld;
+                    }
+                }
+            }
             if (mapLoader != null)
             {
                 MapEdgeData edge = mapLoader.GetEdge(edgeId);

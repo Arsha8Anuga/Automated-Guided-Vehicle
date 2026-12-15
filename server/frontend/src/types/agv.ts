@@ -11,6 +11,7 @@ export type AGVState =
   | 'VERIFY_POSE'
   | 'IDLE'
   | 'MOVING'
+  | 'EXPLORING'
   | 'AT_STATION'
   | 'WAIT_OBSTACLE'
   | 'WAIT_DECISION'
@@ -32,6 +33,9 @@ export type AGVSubstate =
   | 'MANUAL_DRIVE'
   | 'LOADING'
   | 'UNLOADING'
+  | 'EXPLORE_SCAN'
+  | 'EXPLORE_LINE'
+  | 'EXPLORE_BACKTRACK'
   | null
 
 export type BatteryLevel = 'OK' | 'WARNING' | 'LOW' | 'CRITICAL'
@@ -80,6 +84,10 @@ export interface AGVSnapshot {
     level: BatteryLevel | null
   }
   power?: PowerBlock | null
+  line?: { status?: string; pos_mm?: number | null } | null
+  enc?: { ticks_l?: number; ticks_r?: number; cpr?: number } | null
+  imu?: { yaw_deg?: number; bias_est_dps?: number } | null
+  ml?: { anomaly_score?: number | null } | null
   payload: {
     present: boolean
     weight_g: number | null
@@ -116,16 +124,21 @@ export interface MapNode {
   id: string
   x: number
   y: number
+  x_cm?: number
+  y_cm?: number
   type: 'station' | 'tee' | 'cross' | string
   role: string | null
+  station_role?: string | null
   rfid_uid: string
-  mag_heading_deg?: number
+  mag_heading_deg?: number | null
 }
 
 export interface MapEdge {
   id: string
   a: string
   b: string
+  from?: string
+  to?: string
   length_cm: number
   heading_deg: number
   blocked?: boolean
@@ -141,17 +154,58 @@ export interface MapEdge {
   sim_avg_time_s?: number | null
 }
 
+export interface DiscoveredStationsSummary {
+  gudang_bahan?: string | null
+  proses?: string[]
+  gudang_jadi?: string | null
+  all_stations?: string[]
+}
+
+export interface WorkflowTemplateStep {
+  step_no: number
+  type: 'transport' | 'process'
+  from?: string
+  to?: string
+  station?: string
+}
+
 export interface ActiveMapDoc {
+  map_id?: string
+  name?: string
+  description?: string
   map_version: number
   sha256: string
   state: string
+  exploration_status?: 'UNEXPLORED' | 'EXPLORING' | 'STOPPED' | 'COMPLETED' | string
+  explored?: boolean
+  progress_pct?: number
+  discovered_nodes?: number
+  total_nodes?: number
+  discovered_edges?: number
+  total_edges?: number
+  start_node?: string
+  stations_workflow?: WorkflowTemplateStep[]
+  discovered_stations?: DiscoveredStationsSummary
   map: {
+    map_id?: string
+    name?: string
     map_version: number
     units: string
     origin: string
     nodes: MapNode[]
     edges: MapEdge[]
   }
+}
+
+export interface TerrainPresetItem {
+  map_id: string
+  name: string
+  description: string
+  start_node: string
+  default_explored: boolean
+  node_count: number
+  edge_count: number
+  station_count: number
 }
 
 export interface AlarmItem {

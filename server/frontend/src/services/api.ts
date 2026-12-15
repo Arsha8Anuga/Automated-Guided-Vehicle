@@ -1,4 +1,5 @@
 import { reactive } from 'vue'
+import { appendAgvLog, recordAgvEnvelope } from './observability'
 import type {
   ActiveMapDoc,
   AGVSnapshot,
@@ -164,6 +165,13 @@ export const appStore = reactive({
   missions: [] as MissionItem[],
   kpi: makeEmptyKpi(storedSource) as KpiMetrics,
 
+  // Mode Auto-Station (3s)
+  autoStationMode: false,
+  autoStationLoading: false,
+
+  recentlyDiscoveredNodes: {} as Record<string, number>,
+  recentlyDiscoveredEdges: {} as Record<string, number>,
+
   // Notifikasi UI singkat
   toastMessage: '',
   toastType: 'info' as 'info' | 'success' | 'error',
@@ -184,11 +192,11 @@ export function showToast(message: string, type: 'info' | 'success' | 'error' = 
 // ============================================================================
 
 // Menambahkan `?source=real|sim` sesuai sumber data yang sedang dilihat
-function withSource(path: string): string {
-  return `${path}${path.includes('?') ? '&' : '?'}source=${appStore.source}`
+function withSource(path: string, source: DataSource = appStore.source): string {
+  return `${path}${path.includes('?') ? '&' : '?'}source=${source}`
 }
 
-async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
+export async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers || {})
   if (!headers.has('Content-Type') && options.body) {
     headers.set('Content-Type', 'application/json')
@@ -290,8 +298,9 @@ export async function ensureAuthenticatedDefault() {
 
 export async function fetchAllInitialData() {
   if (!appStore.token) return
+  const requestSource = appStore.source
   try {
-    const [agv, edges, activeAlarms, allAlarms, mapDoc, mapSync, params, wos, missions, kpi] =
+    const [agv, edges, activeAlarms, allAlarms, mapDoc, mapSync, params, wos, missions, kpi, autoStation] =
       await Promise.all([
         apiRequest<AGVSnapshot>(withSource('/api/agv/1')),
         apiRequest<MapEdge[]>('/api/edges'),
@@ -309,8 +318,10 @@ export async function fetchAllInitialData() {
         apiRequest<WorkOrder[]>(withSource('/api/mes/work-orders')),
         apiRequest<MissionItem[]>(withSource('/api/mes/missions')),
         apiRequest<KpiMetrics>(withSource('/api/mes/kpi')),
+        apiRequest<{ enabled: boolean; delay_s?: number }>('/api/mes/auto-station'),
       ])
 
+    if (requestSource !== appStore.source) return
     if (agv) appStore.agv = agv
     if (edges && edges.length > 0) appStore.edges = edges
     if (activeAlarms) appStore.activeAlarms = activeAlarms
@@ -327,6 +338,9 @@ export async function fetchAllInitialData() {
     if (wos) appStore.workOrders = wos
     if (missions) appStore.missions = missions
     if (kpi) appStore.kpi = kpi
+    if (autoStation && typeof autoStation.enabled === 'boolean') {
+      appStore.autoStationMode = autoStation.enabled
+    }
   } catch (err) {
     // Jika gagal ambil sebagian data, biarkan snapshot WS mengisi
     console.warn('[API] Sebagian fetch awal gagal:', err)
@@ -335,12 +349,14 @@ export async function fetchAllInitialData() {
 
 export async function refreshMesData() {
   if (!appStore.token) return
+  const requestSource = appStore.source
   try {
     const [wos, missions, kpi] = await Promise.all([
       apiRequest<WorkOrder[]>(withSource('/api/mes/work-orders')),
       apiRequest<MissionItem[]>(withSource('/api/mes/missions')),
       apiRequest<KpiMetrics>(withSource('/api/mes/kpi')),
     ])
+    if (requestSource !== appStore.source) return
     appStore.workOrders = wos
     appStore.missions = missions
     appStore.kpi = kpi
@@ -351,11 +367,13 @@ export async function refreshMesData() {
 
 export async function refreshAlarmsData() {
   if (!appStore.token) return
+  const requestSource = appStore.source
   try {
     const [activeAlarms, allAlarms] = await Promise.all([
       apiRequest<AlarmItem[]>(withSource('/api/alarms?active=true')),
       apiRequest<AlarmItem[]>(withSource('/api/alarms')),
     ])
+    if (requestSource !== appStore.source) return
     appStore.activeAlarms = activeAlarms
     appStore.alarmHistory = allAlarms
   } catch {
@@ -367,10 +385,10 @@ export async function refreshAlarmsData() {
 // Aksi SCADA & MES via REST API
 // ============================================================================
 
-export async function sendAgvCommand(type: string, args: Record<string, unknown> = {}) {
+export async function sendAgvCommand(type: string, args: Record<string, unknown> = {}, source: DataSource = appStore.source) {
   const cmdId = `C-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 5).toUpperCase()}`
   // Balasan berstatus `pending`: state AGV baru berubah setelah AGV sendiri melaporkannya
-  const res = await apiRequest<Record<string, unknown>>(withSource('/api/agv/1/commands'), {
+  const res = await apiRequest<Record<string, unknown>>(withSource('/api/agv/1/commands', source), {
     method: 'POST',
     body: JSON.stringify({
       cmd_id: cmdId,
@@ -378,6 +396,7 @@ export async function sendAgvCommand(type: string, args: Record<string, unknown>
       args,
     }),
   })
+  appendAgvLog(source, 'command', 'INFO', `${type} · ${String(res.status || 'pending')} · ${cmdId}`, 'SCADA')
   return res
 }
 
@@ -495,6 +514,27 @@ export async function cancelMissionById(missionId: string, followUp = 'NEAREST_N
   await refreshMesData()
 }
 
+export async function toggleAutoStationMode(enabled?: boolean) {
+  const target = enabled !== undefined ? enabled : !appStore.autoStationMode
+  appStore.autoStationLoading = true
+  try {
+    const res = await apiRequest<{ enabled: boolean; delay_s?: number }>('/api/mes/auto-station', {
+      method: 'POST',
+      body: JSON.stringify({ enabled: target }),
+    })
+    appStore.autoStationMode = Boolean(res.enabled)
+    showToast(
+      appStore.autoStationMode
+        ? 'Mode Auto-Station (3s) AKTIF — Loading/Unloading & Proses C/G otomatis!'
+        : 'Mode Auto-Station (3s) NONAKTIF (Konfirmasi Manual)',
+      appStore.autoStationMode ? 'success' : 'info',
+    )
+    return res
+  } finally {
+    appStore.autoStationLoading = false
+  }
+}
+
 // ============================================================================
 // Koneksi Tunggal WebSocket Real-Time (/ws) — Tanpa Koneksi MQTT Langsung
 // ============================================================================
@@ -524,13 +564,17 @@ export function connectRealtimeWebSocket() {
   }
 
   const thisWs = wsInstance
+  const connectionSource = appStore.source
 
   thisWs.onopen = () => {
+    if (wsInstance !== thisWs) return
+    appendAgvLog(connectionSource, 'connection', 'INFO', 'WebSocket terhubung · menunggu laporan AGV', 'SERVER')
     appStore.wsConnected = true
     appStore.lastWsMessageTs = Date.now()
   }
 
   thisWs.onmessage = (event) => {
+    if (wsInstance !== thisWs) return
     appStore.lastWsMessageTs = Date.now()
     try {
       const msg = JSON.parse(event.data)
@@ -544,6 +588,7 @@ export function connectRealtimeWebSocket() {
     // Abaikan penutupan soket lama yang sudah diganti (ganti token / ganti sumber data)
     if (wsInstance !== thisWs) return
     appStore.wsConnected = false
+    appendAgvLog(connectionSource, 'connection', 'WARN', 'WebSocket terputus · mencoba menghubungkan kembali', 'SERVER')
     scheduleWsReconnect()
   }
 
@@ -582,6 +627,8 @@ function handleIncomingWsEnvelope(type: string, data: any) {
   // Pesan ber-`source` lain (mis. data simulator saat melihat AGV nyata) diabaikan: tidak pernah dicampur.
   // Pesan tanpa `source` (edges, params, map) dipakai bersama.
   if (!Array.isArray(data) && data.source && data.source !== appStore.source) return
+  if (type === 'snapshot' && data.agv?.source && data.agv.source !== appStore.source) return
+  if (!Array.isArray(data)) recordAgvEnvelope(type, data, appStore.source)
 
   switch (type) {
     case 'snapshot':
@@ -594,6 +641,9 @@ function handleIncomingWsEnvelope(type: string, data: any) {
       if (data.work_orders) appStore.workOrders = data.work_orders
       if (data.missions) appStore.missions = data.missions
       if (data.kpi) appStore.kpi = data.kpi
+      if (typeof data.auto_station_mode === 'boolean') {
+        appStore.autoStationMode = data.auto_station_mode
+      }
       break
 
     case 'telemetry':
@@ -632,6 +682,12 @@ function handleIncomingWsEnvelope(type: string, data: any) {
     case 'map':
       if (data.map) {
         appStore.activeMap = data
+      }
+      break
+
+    case 'auto_station':
+      if (typeof data.enabled === 'boolean') {
+        appStore.autoStationMode = data.enabled
       }
       break
   }

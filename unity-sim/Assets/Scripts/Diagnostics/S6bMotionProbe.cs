@@ -71,7 +71,7 @@ namespace AGV.Diagnostics
         [Serializable] public sealed class Result
         {
             public string test, outcome, route, endState, endSubstate, endMissionStatus, reason, poseDigest;
-            public bool headingFromLine, legacy, onlineThroughout = true;
+            public bool headingFromLine, legacy, diagnosticOffline, onlineThroughout = true;
             public List<AGVKinematics.ConsistencyCheck> consistency;
             public double lostEncoderM, lostPhysicalM, lostAtRecoveryM;
             public int firstLostTick = -1, recoveryTick = -1;
@@ -107,6 +107,7 @@ namespace AGV.Diagnostics
         private int _preparationTicks;
         private int _tick, _headingCount, _correctionCount;
         private bool _started, _completed, _cancelled, _returned, _injected, _turnActive;
+        private bool _diagnosticOffline;
         private double _requestedBias, _postStartTravel, _previousImuYaw;
         private double _lostStartTravel;
         private Vector3 _lostStartPosition;
@@ -137,10 +138,17 @@ namespace AGV.Diagnostics
         }
 
         public string Arm(string test, string from = "A", string destination = "E",
-            bool heading = true, float bias = 0, int assumed = 5880, bool legacy = false, int trueCpr = 5880)
+            bool heading = true, float bias = 0, int assumed = 5880, bool legacy = false, int trueCpr = 5880, bool diagnosticOffline = false)
         {
             if (Running) return "BUSY";
-            if (_mqtt == null || !_mqtt.IsConnected) return "REFUSED_HUD_OFFLINE";
+            if (!diagnosticOffline && (_mqtt == null || !_mqtt.IsConnected)) return "REFUSED_HUD_OFFLINE";
+            _diagnosticOffline = diagnosticOffline;
+            if (_diagnosticOffline)
+            {
+                // Diagnostik Play Mode saja: siklus misi tetap identik, koneksi tidak diklaim teruji.
+                GetComponent<AGVMqttBridge>().enabled = false;
+                _sm.NotifyMqttConnectionState(true, 0);
+            }
             RestoreGeometry();
             _kind = test; _from = from; _dest = destination;
             _k.StopMotion(true);
@@ -160,10 +168,17 @@ namespace AGV.Diagnostics
             _k.headingFromLine = heading; _k.bias_dps = 0; _k.noise_dps = 0;
             _requestedBias = bias;
             _sm.currentMode = AGVMode.AUTO;
-            _sm.SetPose(from, from == "G" ? "G-H" : (from == "I" ? "I-F" : "A-B"), "s5_probe");
+            string facing = from == "G" ? "G-H" : (from == "I" ? "I-F" : "A-B");
+            if (from != "A" && from != "G" && from != "I")
+            {
+                var edge = _sm.mapLoader.loadedMap.edges.Find(e => e.a == from || e.b == from);
+                if (edge != null) facing = from + "-" + (edge.a == from ? edge.b : edge.a);
+            }
+            _sm.SetPose(from, facing, "s5_probe");
             _sensors.SetBatterySoC(95); _sensors.SetPayloadWeight(800);
             result = new Result { test = test, biasDps = bias, headingFromLine = heading,
-                cprTrue = _k.encoderCprTrue, cprAssumed = _k.encoderCprAssumed, initialErrorMm = _k.InitialPoseErrorMm, legacy = legacy };
+                cprTrue = _k.encoderCprTrue, cprAssumed = _k.encoderCprAssumed, initialErrorMm = _k.InitialPoseErrorMm, legacy = legacy,
+                diagnosticOffline = _diagnosticOffline, onlineThroughout = !_diagnosticOffline };
             result.consistency = _k.CheckContractConsistency();
             _lostRestored = false;
             _preparationTicks = 0;
@@ -180,7 +195,7 @@ namespace AGV.Diagnostics
         {
             if (_sm.currentState != AGVState.IDLE || !_sm.poseValid)
             { Finish("PREPARATION_NOT_READY"); return; }
-            if (_mqtt == null || !_mqtt.IsConnected) { Finish("OFFLINE"); return; }
+            if (!_diagnosticOffline && (_mqtt == null || !_mqtt.IsConnected)) { Finish("OFFLINE"); return; }
             // Terapkan sesaat sebelum misi: pesan arena/edges dapat memperbarui blokir saat persiapan.
             if (_kind == "TWO_TURN" || _kind.StartsWith("BIAS"))
             {

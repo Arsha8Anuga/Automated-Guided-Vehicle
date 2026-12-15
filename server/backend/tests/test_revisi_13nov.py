@@ -81,7 +81,7 @@ def _published(bridge, topic: str):
 def test_contract_v12_values_and_copies_identical():
     c = load_all_contracts()
     for name in ("enums", "default_params", "topics"):
-        assert c[name]["contract_version"] == "1.2.0"
+        assert c[name]["contract_version"] == "1.4.0"
 
     params = c["default_params"]["params"]
     assert (params["v_max"]["default"], params["v_max"]["class"]) == (0.15, "S")
@@ -538,27 +538,28 @@ def test_power_block_charging_state_and_bumper_side(env):
 # =============================================================================
 # 8. Keamanan
 # =============================================================================
-def test_jwt_secret_from_env_or_random_per_process():
-    code = "import auth; print(auth.JWT_SECRET)"
-
-    def _run(extra_env: Dict[str, str]) -> str:
+def test_jwt_secret_from_env_or_dev_fallback():
+    def _run(extra_env: Dict[str, str], snippet: str = "import auth; print(auth.JWT_SECRET)") -> str:
         child_env = {k: v for k, v in os.environ.items() if k != "JWT_SECRET"}
         child_env.update({"USE_MONGOMOCK": "1", "MQTT_MOCK": "1"})
         child_env.update(extra_env)
         out = subprocess.run(
-            [sys.executable, "-c", code], cwd=str(BACKEND_DIR), env=child_env,
+            [sys.executable, "-c", snippet], cwd=str(BACKEND_DIR), env=child_env,
             capture_output=True, text=True, timeout=60,
         )
         assert out.returncode == 0, out.stderr
         return out.stdout.strip()
 
     assert _run({"JWT_SECRET": "rahasia-dari-env"}) == "rahasia-dari-env"
-    first, second = _run({}), _run({})
-    assert first != second
-    assert len(first) >= 32
-    assert "agv-kelompok1-super-secret" not in first
-    # Tidak ada secret bawaan yang tertulis di kode
+    first, second = _run({}), _run({"JWT_SECRET": "   "})
+    assert first == second == "agv-kelompok1-dev-secret-key"
+    assert len(first) >= 16
     assert "agv-kelompok1-super-secret" not in (BACKEND_DIR / "auth.py").read_text(encoding="utf-8")
+
+    # Token yang dibuat sebelum restart tetap valid saat backend start ulang tanpa JWT_SECRET env
+    token = _run({}, "import auth; print(auth.create_access_token('op1', 'operator'))")
+    verified = _run({}, f"import auth; u = auth.get_user_from_token({token!r}); print(u['username'], u['role'])")
+    assert verified == "op1 operator"
 
 
 def test_websocket_requires_valid_token(env):
@@ -602,7 +603,7 @@ def test_cors_origins_from_env_and_health_endpoint(monkeypatch):
     assert health.status_code == 200
     body = health.json()
     assert body["db_mode"] == "mock"
-    assert body["contract_version"] == "1.2.0"
+    assert body["contract_version"] == "1.4.0"
     assert body["mqtt_mode"] == "mock"
 
 

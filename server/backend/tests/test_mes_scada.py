@@ -762,3 +762,68 @@ def test_alarms_map_sync_and_dispatcher_guards(test_env):
     assert sync_status["backend_map_version"] == 2
     assert sync_status["agv_map_version"] == 2
 
+
+def test_auto_station_mode_toggle_mqtt_sync_and_auto_complete(test_env):
+    import time
+
+    client = test_env["client"]
+    mqtt_bridge = test_env["mqtt_bridge"]
+    mes_service = test_env["mes_service"]
+    db = test_env["db"]
+
+    viewer_hdr = _login_headers(client, "viewer1", "viewer123")
+    operator_hdr = _login_headers(client, "operator1", "operator123")
+
+    # Viewer hanya boleh GET, dilarang POST toggle
+    assert client.get("/api/mes/auto-station", headers=viewer_hdr).json()["enabled"] is False
+    assert client.post("/api/mes/auto-station", json={"enabled": True}, headers=viewer_hdr).status_code == 403
+
+    # Percepat delay khusus uji unit agar eksekusi tetap singkat
+    mes_service.auto_station_delay_s = 0.2
+
+    # Operator menyalakan Mode Auto-Station -> retained MQTT + WS
+    r_on = client.post("/api/mes/auto-station", json={"enabled": True}, headers=operator_hdr)
+    assert r_on.status_code == 200
+    assert r_on.json()["enabled"] is True
+    demo_msgs = [m for m in mqtt_bridge.published_messages if m["topic"] == "arena/demo/auto_station"]
+    assert demo_msgs and demo_msgs[-1]["retain"] is True
+    assert demo_msgs[-1]["payload"]["enabled"] is True
+
+    # Pastikan AGV READY dan buat Work Order PRODUK-STD (1 unit)
+    mqtt_bridge.handle_incoming_message(
+        "agv/1/status",
+        {"ts": 2000000, "state": "IDLE", "substate": None, "stm_state": "DISABLED", "mode": "AUTO", "ready": True, "pose_valid": True, "map_version": 1, "active_alarms": []},
+    )
+    wo = client.post("/api/mes/work-orders", json={"template": "PRODUK-STD", "qty": 1}, headers=operator_hdr).json()
+    rel = client.post(f"/api/mes/work-orders/{wo['wo_id']}/release", headers=operator_hdr).json()
+    m1_id = rel["queued_missions"][0]
+
+    # Simulasikan AGV menyelesaikan mission 1 (A->C) sehingga Step 2 (Proses C) menjadi WAITING_PROCESS
+    mqtt_bridge.handle_incoming_message(
+        "agv/1/mission/status",
+        {"ts": 2005000, "mission_id": m1_id, "status": "COMPLETED", "route": ["A", "B", "C"]},
+    )
+    mqtt_bridge.handle_incoming_message(
+        "agv/1/status",
+        {"ts": 2005100, "state": "IDLE", "substate": None, "stm_state": "DISABLED", "mode": "AUTO", "ready": True, "pose_valid": True, "map_version": 1, "active_alarms": []},
+    )
+
+    # Tunggu sebentar agar background timer auto-station menuntaskan Proses C dan men-dispatch C->G
+    deadline = time.monotonic() + 2.0
+    next_m = None
+    while time.monotonic() < deadline:
+        next_m = db["missions"].find_one({"from": "C", "to": "G"})
+        if next_m and next_m.get("status") == "DISPATCHED":
+            break
+        time.sleep(0.05)
+
+    assert next_m is not None
+    assert next_m["status"] == "DISPATCHED"
+
+    # Sinkronisasi dua arah dari Unity ("src": "hp") mematikan toggle
+    mqtt_bridge.handle_incoming_message(
+        "arena/demo/auto_station",
+        {"v": 1, "ts": 2006000, "seq": 1, "src": "hp", "enabled": False},
+    )
+    assert client.get("/api/mes/auto-station", headers=viewer_hdr).json()["enabled"] is False
+

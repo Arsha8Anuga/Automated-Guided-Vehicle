@@ -29,7 +29,7 @@ import paho.mqtt.client as mqtt
 
 try:
     from .auth import record_audit_log
-    from .database import CONTRACTS, compute_canonical_map_sha256, now_ms, strip_mongo_id, strip_mongo_ids
+    from .database import CONTRACTS, compute_canonical_map_sha256, get_active_edges, now_ms, strip_mongo_id, strip_mongo_ids
     from .kpi_calculator import (
         DEFAULT_SOURCE,
         INCIDENT_ALARM_CODES,
@@ -44,7 +44,7 @@ try:
     from .ws_hub import WebSocketHub
 except ImportError:
     from auth import record_audit_log
-    from database import CONTRACTS, compute_canonical_map_sha256, now_ms, strip_mongo_id, strip_mongo_ids
+    from database import CONTRACTS, compute_canonical_map_sha256, get_active_edges, now_ms, strip_mongo_id, strip_mongo_ids
     from kpi_calculator import (
         DEFAULT_SOURCE,
         INCIDENT_ALARM_CODES,
@@ -80,6 +80,8 @@ SUBSCRIBED_TOPICS: List[tuple[str, int]] = [
     (f"{prefix}/{suffix}", qos)
     for prefix in (TOPIC_PREFIX_REAL, TOPIC_PREFIX_SIM)
     for suffix, qos in _AGV_TO_SERVER_TOPICS
+] + [
+    ("arena/demo/auto_station", 1),
 ]
 
 
@@ -281,6 +283,11 @@ class MQTTBridge:
         for topic, qos in SUBSCRIBED_TOPICS:
             client.subscribe(topic, qos=qos)
         self.publish_arena_map()
+        terrain = getattr(self, 'terrain_service', None)
+        if terrain:
+            session = terrain.latest('sim')
+            if session and session['status'] in ('REQUESTED', 'LOADED', 'REVIEWED'):
+                terrain.publish(session)
         self.publish_arena_edges()
 
     def _on_disconnect(self, client: Any, userdata: Any, *args: Any) -> None:
@@ -354,7 +361,7 @@ class MQTTBridge:
         """
         active_map = self.db["maps"].find_one({"state": "ACTIVE"}) or self.db["maps"].find_one({"status": "ACTIVE"})
         map_version = int(active_map["map_version"]) if active_map else 1
-        edges_docs = strip_mongo_ids(list(self.db["edges"].find({})))
+        edges_docs = get_active_edges(self.db)
 
         edges_payload = [
             {
@@ -478,7 +485,7 @@ class MQTTBridge:
         )
 
         self.publish_arena_edges(ts=event_ts)
-        all_edges = strip_mongo_ids(list(self.db["edges"].find({})))
+        all_edges = get_active_edges(self.db)
         self.ws_hub.broadcast("edges", all_edges)
         return strip_mongo_id(edge_doc)
 
@@ -518,7 +525,7 @@ class MQTTBridge:
 
         if reopened_ids:
             self.publish_arena_edges(ts=now_val)
-            all_edges = strip_mongo_ids(list(self.db["edges"].find({})))
+            all_edges = get_active_edges(self.db)
             self.ws_hub.broadcast("edges", all_edges)
 
         return reopened_ids
@@ -578,7 +585,7 @@ class MQTTBridge:
             )
 
         self.publish_arena_edges(ts=op_ts)
-        all_edges = strip_mongo_ids(list(self.db["edges"].find({})))
+        all_edges = get_active_edges(self.db)
         self.ws_hub.broadcast("edges", all_edges)
         return strip_mongo_id(edge_doc)
 
@@ -634,6 +641,10 @@ class MQTTBridge:
           prefix `agv/1`, supaya simulator yang berjalan berdampingan di `sim/1` tidak memblokir edge
           atau mengganti peta AGV fisik.
         """
+        if topic == "arena/demo/auto_station":
+            if not isinstance(payload, dict):
+                return None
+            return self._handle_auto_station(payload)
         if topic.startswith(TOPIC_PREFIX_SIM + "/"):
             prefix = TOPIC_PREFIX_SIM
         elif topic.startswith(TOPIC_PREFIX_REAL + "/"):
@@ -905,6 +916,8 @@ class MQTTBridge:
         ts = int(payload.get("ts") or now_ms())
         event_type = payload.get("event")
         data = payload.get("data") or {}
+        if event_type == 'terrain_loaded' and getattr(self, 'terrain_service', None):
+            self.terrain_service.loaded(data, source)
 
         event_doc = {
             "ts": ts,
@@ -935,7 +948,7 @@ class MQTTBridge:
                 if resolved:
                     edge_id = resolved["id"]
             elif prev_node and node_id and prev_node != node_id:
-                edges_all = strip_mongo_ids(list(self.db["edges"].find({})))
+                edges_all = get_active_edges(self.db)
                 candidate = canonical_edge_id(prev_node, node_id, edges_all)
                 if self.db["edges"].find_one({"id": candidate}):
                     edge_id = candidate
@@ -970,7 +983,7 @@ class MQTTBridge:
             if mission_id:
                 update_q: Dict[str, Any] = {"$inc": {"reroute_count": 1}}
                 if new_route:
-                    edges = strip_mongo_ids(list(self.db["edges"].find({})))
+                    edges = get_active_edges(self.db)
                     params = {d["key"]: d["value"] for d in self.db["params"].find({})}
                     eta_info = calculate_mission_eta(new_route, edges, params)
                     update_q["$set"] = {
@@ -1350,6 +1363,13 @@ class MQTTBridge:
                 if "MAP_MISMATCH" in agv["active_alarms"]:
                     agv["active_alarms"].remove("MAP_MISMATCH")
 
+            if target_map.get('terrain_session_id'):
+                self.db['terrain_sessions'].update_one({'request_id': target_map['terrain_session_id'], 'source': source},
+                    {'$set': {'status': 'REVIEWED', 'reviewed_map_version': map_version}})
+            if self.mes_service:
+                self.mes_service.sync_stations_from_active_map(target_map)
+                self.ws_hub.broadcast('templates', self.mes_service.list_templates())
+            self.ws_hub.broadcast('map', strip_mongo_id(self.db['maps'].find_one({'_id': target_map['_id']})))
             self.publish_arena_map()
             self.publish_arena_edges(ts=ts)
             if self.mes_service:
@@ -1367,3 +1387,37 @@ class MQTTBridge:
 
         self.ws_hub.broadcast("status", self.get_agv_snapshot(source))
         return ack_info
+
+    def _handle_auto_station(self, payload: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        """Sinkronisasi toggle Mode Auto-Station (3s) dari Unity atau retained broker."""
+        enabled: Optional[bool] = None
+        if "enabled" in payload:
+            raw_val = payload.get("enabled")
+            if isinstance(raw_val, bool):
+                enabled = raw_val
+            elif isinstance(raw_val, (int, float)):
+                enabled = bool(raw_val)
+            elif isinstance(raw_val, str):
+                enabled = raw_val.strip().lower() in ("true", "1", "on", "yes")
+        elif "status" in payload:
+            raw_status = str(payload.get("status", "")).strip().lower()
+            if raw_status in ("true", "1", "on", "yes"):
+                enabled = True
+            elif raw_status in ("false", "0", "off", "no"):
+                enabled = False
+
+        if enabled is None:
+            return None
+
+        src = str(payload.get("src") or "mqtt")
+        ts = int(payload.get("ts") or now_ms())
+        if self.mes_service:
+            if src == "backend" and self.mes_service.auto_station_mode == enabled:
+                return {"enabled": enabled, "delay_s": self.mes_service.auto_station_delay_s}
+            return self.mes_service.set_auto_station_mode(
+                enabled=enabled,
+                publish_mqtt=False,
+                src=src,
+                ts=ts,
+            )
+        return {"enabled": enabled}

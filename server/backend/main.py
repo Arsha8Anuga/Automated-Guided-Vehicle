@@ -31,6 +31,7 @@ try:
     from .mes_service import DEFAULT_PAYLOAD_MAX_G, MESService, normalize_source
     from .mqtt_bridge import MQTTBridge
     from .scada_service import SCADAService
+    from .terrain_service import TerrainService
     from .ws_hub import WebSocketHub
 except ImportError:
     from auth import create_access_token, get_user_from_token, record_audit_log, require_role
@@ -47,6 +48,7 @@ except ImportError:
     from mes_service import DEFAULT_PAYLOAD_MAX_G, MESService, normalize_source
     from mqtt_bridge import MQTTBridge
     from scada_service import SCADAService
+    from terrain_service import TerrainService
     from ws_hub import WebSocketHub
 
 logger = logging.getLogger("agv.main")
@@ -101,6 +103,10 @@ class MissionCancelRequest(BaseModel):
     node: Optional[str] = None
 
 
+class AutoStationRequest(BaseModel):
+    enabled: bool
+
+
 # -----------------------------------------------------------------------------
 # Factory Aplikasi FastAPI
 # -----------------------------------------------------------------------------
@@ -140,6 +146,14 @@ def create_app(db: Optional[Any] = None, mock_mqtt: bool = False) -> FastAPI:
     )
     mqtt_bridge.set_mes_service(mes_service)
     scada_service = SCADAService(db=active_db, mqtt_bridge=mqtt_bridge, ws_hub=ws_hub)
+    terrain_service = TerrainService(active_db, mqtt_bridge)
+    mqtt_bridge.terrain_service = terrain_service
+    try:
+        from .intelligence import IntelligenceService
+    except ImportError:
+        from intelligence import IntelligenceService
+    intelligence = IntelligenceService(active_db, mes_service)
+    mes_service.intelligence = intelligence
 
     def build_full_snapshot(source: str = "real") -> Dict[str, Any]:
         """Snapshot lengkap SATU sumber data ("real" atau "sim"); edge, peta, dan parameter dipakai bersama."""
@@ -154,6 +168,7 @@ def create_app(db: Optional[Any] = None, mock_mqtt: bool = False) -> FastAPI:
             "work_orders": mes_service.list_work_orders(source=source),
             "missions": mes_service.list_missions(source=source),
             "kpi": mes_service.get_kpi(source=source),
+            "auto_station_mode": mes_service.auto_station_mode,
         }
 
     ws_hub.set_snapshot_provider(build_full_snapshot)
@@ -183,6 +198,7 @@ def create_app(db: Optional[Any] = None, mock_mqtt: bool = False) -> FastAPI:
         finally:
             stop_event.set()
             bg_task.cancel()
+            mes_service.cancel_all_auto_station_timers()
             mqtt_bridge.stop()
 
     application = FastAPI(
@@ -209,6 +225,60 @@ def create_app(db: Optional[Any] = None, mock_mqtt: bool = False) -> FastAPI:
     application.state.mqtt_bridge = mqtt_bridge
     application.state.mes_service = mes_service
     application.state.scada_service = scada_service
+    application.state.intelligence = intelligence
+
+    @application.get('/api/intelligence/routes')
+    async def predict_routes(from_node: str = Query(alias='from'), to_node: str = Query(alias='to'),
+                             source: str = Query(default='real'), user=Depends(require_role('viewer'))):
+        src = normalize_source(source)
+        candidates = intelligence.routes(from_node, to_node, src)
+        return {'source':src, 'candidates':candidates, 'advisory':True}
+
+    @application.get('/api/intelligence')
+    async def get_intelligence(source: str = Query(default='real'), user=Depends(require_role('viewer'))):
+        return intelligence.snapshot(normalize_source(source))
+
+    @application.post('/api/intelligence/train')
+    async def train_intelligence(source: str = Query(default='real'), user=Depends(require_role('engineer'))):
+        try:
+            result = await asyncio.to_thread(intelligence.train, normalize_source(source))
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        record_audit_log(active_db, user, 'train_intelligence', {'source': source})
+        return result
+
+    @application.post('/api/intelligence/exploration/draft')
+    async def review_exploration(request: Request, source: str = Query(default='sim'),
+                                 user=Depends(require_role('engineer'))):
+        body = await request.json()
+        if not isinstance(body, dict):
+            raise HTTPException(400, 'Isi peninjauan harus berupa objek.')
+        return scada_service.review_exploration_map(body, user, normalize_source(source))
+
+    @application.get('/api/intelligence/dataset')
+    async def export_intelligence_dataset(source: str = Query(default='real'),
+                                         kind: str = Query(default='missions', pattern='^(missions|telemetry)$'),
+                                         limit: int = Query(default=1000, ge=1, le=10000),
+                                         user=Depends(require_role('engineer'))):
+        return {'source': normalize_source(source), 'kind': kind,
+                'rows': intelligence.dataset(normalize_source(source), kind, limit)}
+
+    @application.post('/api/intelligence/label-normal')
+    async def label_normal_telemetry(request: Request, source: str = Query(default='real'),
+                                    user=Depends(require_role('engineer'))):
+        body = await request.json()
+        try:
+            start, end = int(body['from_ts']), int(body['to_ts'])
+        except (KeyError, TypeError, ValueError):
+            raise HTTPException(status_code=422, detail='from_ts dan to_ts wajib berupa timestamp ms.')
+        if end <= start or end-start > 3600000:
+            raise HTTPException(status_code=422, detail='Pilih rentang normal maksimal satu jam.')
+        src = normalize_source(source)
+        result = active_db['telemetry'].update_many(
+            {'source': src, 'ts': {'$gte': start, '$lte': end}, 'state': 'MOVING', 'substate': 'FOLLOW_LINE'},
+            {'$set': {'training_label': 'normal', 'labeled_by': user['username']}})
+        record_audit_log(active_db, user, 'label_normal', {'source':src,'from_ts':start,'to_ts':end})
+        return {'source':src, 'labeled':result.modified_count}
 
     # Pastikan bridge sudah diinisialisasi bahkan sebelum lifespan dipanggil
     mqtt_bridge.start()
@@ -359,6 +429,28 @@ def create_app(db: Optional[Any] = None, mock_mqtt: bool = False) -> FastAPI:
     # -------------------------------------------------------------------------
     # 6. SCADA — Peta & Sinkronisasi Bagian 9b (`/api/map`, `/api/map/sync-status`, `/api/map/drafts`)
     # -------------------------------------------------------------------------
+    @application.get('/api/map/presets')
+    async def terrain_presets(user=Depends(require_role('viewer'))):
+        return terrain_service.presets()
+
+    @application.get('/api/map/terrain')
+    async def current_terrain(source: str = Query(default='sim'), user=Depends(require_role('viewer'))):
+        return terrain_service.public(terrain_service.latest(normalize_source(source)))
+
+    @application.post('/api/map/generate')
+    async def generate_terrain(request: Request, source: str = Query(default='sim'), user=Depends(require_role('engineer'))):
+        body = await request.json()
+        if not isinstance(body, dict): raise HTTPException(400, 'Definisi arena harus objek.')
+        return terrain_service.generate(body, normalize_source(source), user)
+
+    @application.post('/api/map/explore/start')
+    async def start_terrain_exploration(source: str = Query(default='sim'), user=Depends(require_role('engineer'))):
+        return scada_service.send_command('explore_start', {}, user, source=normalize_source(source))
+
+    @application.post('/api/map/explore/stop')
+    async def stop_terrain_exploration(source: str = Query(default='sim'), user=Depends(require_role('engineer'))):
+        return scada_service.send_command('explore_stop', {}, user, source=normalize_source(source))
+
     @application.get("/api/map")
     async def get_map(user: Dict[str, Any] = Depends(require_role("viewer"))):
         return scada_service.get_active_map()
@@ -509,6 +601,22 @@ def create_app(db: Optional[Any] = None, mock_mqtt: bool = False) -> FastAPI:
         user: Dict[str, Any] = Depends(require_role("viewer")),
     ):
         return mes_service.get_insights(source=source)
+
+    @application.get("/api/mes/auto-station")
+    async def get_mes_auto_station(user: Dict[str, Any] = Depends(require_role("viewer"))):
+        return mes_service.get_auto_station_status()
+
+    @application.post("/api/mes/auto-station")
+    async def post_mes_auto_station(
+        req: AutoStationRequest,
+        user: Dict[str, Any] = Depends(require_role("operator")),
+    ):
+        return mes_service.set_auto_station_mode(
+            enabled=req.enabled,
+            user=user,
+            publish_mqtt=True,
+            src="backend",
+        )
 
     @application.get("/api/audit-logs")
     async def get_audit_logs(user: Dict[str, Any] = Depends(require_role("viewer"))):

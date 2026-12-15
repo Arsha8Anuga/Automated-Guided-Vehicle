@@ -1,164 +1,89 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
-import { RouterLink, RouterView, useRoute } from 'vue-router'
+import { computed, h, onBeforeUnmount, onMounted, ref } from 'vue'
+import { RouterView, useRoute, useRouter } from 'vue-router'
+import { darkTheme, NAlert, NButton, NConfigProvider, NGlobalStyle, NMenu, NPopover, NSelect, NTag, NTooltip, type MenuOption } from 'naive-ui'
+import { Motion, MotionConfig } from 'motion-v'
+import { Activity, Box, ChevronRight, CircleHelp, Command, Cpu, Hexagon, LayoutDashboard, Moon, Radio, ShieldCheck, Sun, TerminalSquare, TriangleAlert, Wifi, WifiOff } from '@lucide/vue'
+import { useWindowSize } from '@vueuse/core'
 import LoginModal from './components/LoginModal.vue'
-import {
-  appStore,
-  connectRealtimeWebSocket,
-  ensureAuthenticatedDefault,
-  setDataSource,
-} from './services/api'
+import { useTheme } from './composables/useTheme'
+import { appStore, connectRealtimeWebSocket, ensureAuthenticatedDefault, setDataSource } from './services/api'
 
 const route = useRoute()
-
+const router = useRouter()
+const { isDark, themeOverrides, toggleTheme } = useTheme()
+const { width } = useWindowSize()
+const now = ref(new Date())
+let clockTimer: ReturnType<typeof setInterval> | undefined
+const clock = computed(() => now.value.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).replace('.', ':'))
+const icon = (component: typeof Activity) => () => h(component, { size: 18, strokeWidth: 1.6 })
+const menuOptions: MenuOption[] = [
+  { label: 'Monitoring', key: '/scada', icon: icon(LayoutDashboard) },
+  { label: 'Produksi MES', key: '/mes', icon: icon(Box) },
+]
+const toolOptions: MenuOption[] = [
+  { label: 'Console AGV', key: '/scada#console', icon: icon(TerminalSquare) },
+  { label: 'Alarm & kejadian', key: '/scada#alarms', icon: icon(TriangleAlert) },
+]
+const activeMenu = computed(() => route.path + route.hash)
+const sourceOptions = [{ label: 'AGV nyata', value: 'real' }, { label: 'Simulasi Unity', value: 'sim' }]
+const roleLabel = computed(() => ({ operator: 'Operator', engineer: 'Engineer', viewer: 'Viewer' })[appStore.role])
+const usernameInitial = computed(() => (appStore.username || 'A').slice(0, 1).toUpperCase())
+function navigate(key: string) { router.push(key) }
 onMounted(async () => {
-  // /ws mewajibkan token JWT: autentikasi dulu, baru sambungkan WebSocket
+  clockTimer = setInterval(() => { now.value = new Date() }, 1000)
   await ensureAuthenticatedDefault()
   connectRealtimeWebSocket()
 })
+onBeforeUnmount(() => { if (clockTimer) clearInterval(clockTimer) })
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-    <!-- Top Navigation Bar -->
-    <header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-900/95 backdrop-blur">
-      <div class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <!-- Brand & Navigasi Halaman -->
-        <div class="flex items-center gap-6">
-          <div class="flex items-center gap-2.5">
-            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 font-extrabold text-white shadow">
-              AGV
+  <NConfigProvider :theme="isDark ? darkTheme : null" :theme-overrides="themeOverrides">
+    <NGlobalStyle />
+    <MotionConfig reduced-motion="user">
+      <div class="app-frame">
+        <aside class="sidebar" aria-label="Navigasi utama">
+          <a href="#" class="brand" aria-label="AGV workspace" @click.prevent="navigate('/scada')">
+            <span class="brand-mark"><Hexagon :size="22" :stroke-width="1.6" /></span>
+            <div class="brand-copy"><div class="brand-name">agv<span> / one</span></div><div class="brand-caption">OPERATIONS WORKSPACE</div></div>
+          </a>
+          <div class="nav-section eyebrow">Workspace</div>
+          <NMenu :value="activeMenu" :options="menuOptions" :collapsed="width <= 1020" :collapsed-width="56" :collapsed-icon-size="20" @update:value="navigate" />
+          <div class="nav-section eyebrow">Observabilitas</div>
+          <NMenu :value="activeMenu" :options="toolOptions" :collapsed="width <= 1020" :collapsed-width="56" :collapsed-icon-size="20" @update:value="navigate" />
+          <div class="sidebar-bottom">
+            <div class="device-summary">
+              <div class="eyebrow">Koneksi perangkat</div>
+              <div class="device-line"><span><Radio :size="13" style="display:inline;margin-right:6px;vertical-align:middle" />HP Agent</span><span><i class="status-dot" :class="{ online: appStore.agv.conn?.hp === 'online' }" />{{ appStore.agv.conn?.hp === 'online' ? 'Online' : 'Offline' }}</span></div>
+              <div class="device-line"><span><Cpu :size="13" style="display:inline;margin-right:6px;vertical-align:middle" />ESP32</span><span><i class="status-dot" :class="{ online: appStore.agv.conn?.esp === 'online' }" />{{ appStore.agv.conn?.esp === 'online' ? 'Online' : 'Offline' }}</span></div>
             </div>
-            <div>
-              <h1 class="text-sm font-extrabold tracking-tight text-white">
-                AGV KELOMPOK 1 — SCADA &amp; MES
-              </h1>
-              <p class="text-[11px] text-slate-400">
-                Single WebSocket (`/ws`) + REST API JWT · Grid 3×3
-              </p>
+            <div class="sidebar-foot"><ShieldCheck :size="17" /><span>Kelompok 1 <span class="muted">· Kontrak 1.2</span></span></div>
+          </div>
+        </aside>
+        <div class="workspace">
+          <header class="topbar">
+            <div class="breadcrumb"><Command :size="16" /><span>Workspace</span><ChevronRight :size="12" /><b>{{ route.path === '/mes' ? 'Produksi MES' : 'Monitoring SCADA' }}</b></div>
+            <div class="topbar-actions">
+              <NPopover trigger="hover">
+                <template #trigger><span class="clock-label connection-label"><component :is="appStore.wsConnected ? Wifi : WifiOff" :size="14" :class="appStore.wsConnected ? 'success' : 'muted'" />{{ appStore.wsConnected ? 'Server terhubung' : 'Server terputus' }}</span></template>
+                <span>{{ appStore.wsConnected ? 'Aliran WebSocket aktif. Status perangkat ditampilkan terpisah.' : 'Menunggu koneksi ke server SCADA.' }}</span>
+              </NPopover>
+              <NSelect class="source-select" aria-label="Sumber data" :value="appStore.source" :options="sourceOptions" size="small" @update:value="setDataSource" />
+              <NTooltip><template #trigger><NButton quaternary circle :aria-label="isDark ? 'Aktifkan light mode' : 'Aktifkan dark mode'" @click="toggleTheme"><template #icon><Sun v-if="isDark" :size="17" /><Moon v-else :size="17" /></template></NButton></template>{{ isDark ? 'Light mode' : 'Dark mode' }}</NTooltip>
+              <NButton class="user-button" secondary @click="appStore.showLoginModal = true"><template #icon><span class="user-avatar">{{ usernameInitial }}</span></template><span class="account-name">{{ appStore.username || 'Masuk' }} <span class="muted" style="margin-left:5px;font-size:11px">{{ roleLabel }}</span></span></NButton>
             </div>
-          </div>
-
-          <nav class="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-950 p-1">
-            <RouterLink
-              to="/scada"
-              class="rounded-md px-3.5 py-1.5 text-xs font-bold transition"
-              :class="
-                route.path.startsWith('/scada')
-                  ? 'bg-emerald-600 text-white shadow'
-                  : 'text-slate-400 hover:text-white'
-              "
-            >
-              📡 SCADA Supervisi (/scada)
-            </RouterLink>
-            <RouterLink
-              to="/mes"
-              class="rounded-md px-3.5 py-1.5 text-xs font-bold transition"
-              :class="
-                route.path.startsWith('/mes')
-                  ? 'bg-sky-600 text-white shadow'
-                  : 'text-slate-400 hover:text-white'
-              "
-            >
-              🏭 MES &amp; KPI OEE (/mes)
-            </RouterLink>
-          </nav>
+          </header>
+          <main class="workspace-main">
+            <nav class="mobile-navigation" aria-label="Halaman"><NButton :type="route.path === '/scada' ? 'primary' : 'default'" size="small" secondary @click="navigate('/scada')"><template #icon><Activity :size="15" /></template>SCADA</NButton><NButton :type="route.path === '/mes' ? 'primary' : 'default'" size="small" secondary @click="navigate('/mes')"><template #icon><Box :size="15" /></template>MES</NButton></nav>
+            <NAlert v-if="appStore.source === 'sim'" class="simulation-banner" type="info" :bordered="false"><b>DATA SIMULASI</b><span style="margin-left:8px">Simulator Unity · Acuan teoretis · Terpisah dari AGV nyata</span></NAlert>
+            <RouterView v-slot="{ Component }"><Motion :key="route.path" as="div" :initial="{ opacity: 0, y: 8 }" :animate="{ opacity: 1, y: 0 }" :transition="{ duration: 0.28 }"><component :is="Component" /></Motion></RouterView>
+            <footer class="app-footer"><span>AGV / ONE <span style="margin:0 8px">·</span> SCADA &amp; Manufacturing Execution System</span><span class="mono">{{ clock }} WIB <span style="margin:0 8px">/</span> {{ appStore.source.toUpperCase() }}</span></footer>
+          </main>
         </div>
-
-        <!-- Status WebSocket, Ringkasan State AGV, & Akun RBAC -->
-        <div class="flex flex-wrap items-center gap-2.5 text-xs">
-          <!-- Status WebSocket /ws -->
-          <span
-            class="flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold"
-            :class="
-              appStore.wsConnected
-                ? 'bg-emerald-950/90 text-emerald-300 border border-emerald-700/70'
-                : 'bg-rose-950/90 text-rose-300 border border-rose-700/70'
-            "
-          >
-            <span
-              class="h-2 w-2 rounded-full"
-              :class="appStore.wsConnected ? 'bg-emerald-400 animate-ping' : 'bg-rose-400'"
-            ></span>
-            WS: {{ appStore.wsConnected ? 'CONNECTED' : 'RECONNECTING' }}
-          </span>
-
-          <!-- Pilihan Sumber Data: AGV nyata / simulator Unity (berlaku untuk SCADA & MES) -->
-          <div class="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 p-1">
-            <button
-              type="button"
-              class="rounded-md px-2.5 py-1 font-bold transition"
-              :class="appStore.source === 'real' ? 'bg-emerald-600 text-white shadow' : 'text-slate-400 hover:text-white'"
-              @click="setDataSource('real')"
-            >
-              AGV Nyata
-            </button>
-            <button
-              type="button"
-              class="rounded-md px-2.5 py-1 font-bold transition"
-              :class="appStore.source === 'sim' ? 'bg-fuchsia-600 text-white shadow' : 'text-slate-400 hover:text-white'"
-              @click="setDataSource('sim')"
-            >
-              Simulasi
-            </button>
-          </div>
-
-          <!-- Ringkasan State AGV -->
-          <span class="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1 text-slate-300">
-            AGV-1: <b class="text-cyan-400">{{ appStore.agv.state }}</b>
-            ({{ appStore.agv.mode === 'UNKNOWN' ? 'mode belum diketahui' : appStore.agv.mode }})
-          </span>
-
-          <!-- Tombol Akun Uji & Ganti Peran RBAC -->
-          <button
-            type="button"
-            class="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:border-emerald-500 hover:bg-slate-700"
-            @click="appStore.showLoginModal = true"
-          >
-            <span>👤 {{ appStore.username || 'Belum Login' }}</span>
-            <span
-              class="rounded px-1.5 py-0.5 text-[10px] font-bold uppercase"
-              :class="{
-                'bg-sky-950 text-sky-300': appStore.role === 'viewer',
-                'bg-emerald-950 text-emerald-300': appStore.role === 'operator',
-                'bg-amber-950 text-amber-300': appStore.role === 'engineer',
-              }"
-            >
-              {{ appStore.role }}
-            </span>
-            <span class="text-[10px] text-slate-400">▼ Ganti Peran</span>
-          </button>
-        </div>
+        <Motion v-if="appStore.toastMessage" class="toast" :initial="{ opacity: 0, y: 12 }" :animate="{ opacity: 1, y: 0 }"><NAlert :type="appStore.toastType" closable @close="appStore.toastMessage = ''">{{ appStore.toastMessage }}</NAlert></Motion>
+        <LoginModal />
       </div>
-    </header>
-
-    <!-- Label jelas saat data yang ditampilkan berasal dari simulator (kontrak v1.1) -->
-    <div
-      v-if="appStore.source === 'sim'"
-      class="border-b-2 border-fuchsia-500 bg-fuchsia-950 px-4 py-1.5 text-center text-xs font-extrabold uppercase tracking-widest text-fuchsia-200"
-    >
-      DATA SIMULASI — sumber: simulator Unity (acuan teoretis tanpa noise), bukan AGV nyata
-    </div>
-
-    <!-- Toast Feedback -->
-    <div
-      v-if="appStore.toastMessage"
-      class="fixed bottom-5 right-5 z-50 rounded-xl px-4 py-3 text-xs font-bold shadow-2xl border transition"
-      :class="{
-        'bg-emerald-950/95 text-emerald-200 border-emerald-600': appStore.toastType === 'success',
-        'bg-rose-950/95 text-rose-200 border-rose-600': appStore.toastType === 'error',
-        'bg-slate-900/95 text-slate-200 border-slate-700': appStore.toastType === 'info',
-      }"
-    >
-      {{ appStore.toastMessage }}
-    </div>
-
-    <!-- Konten Utama -->
-    <main class="mx-auto w-full max-w-[1600px] flex-1 p-4">
-      <RouterView />
-    </main>
-
-    <!-- Modal Login & Ganti Peran RBAC -->
-    <LoginModal />
-  </div>
+    </MotionConfig>
+  </NConfigProvider>
 </template>
